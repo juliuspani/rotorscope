@@ -1,0 +1,10 @@
+# Rotorscope
+
+Diagnóstico de maquinaria rotativa por vibración: alarmas calibradas (conformal) bajo hipótesis explícitas, evidencia
+física y abstención cuando no hay información suficiente. **En desarrollo (v0.1.0 en curso).**
+
+- Datos: `uv run python scripts/get_data.py` (ver `DATA.md`).
+- Protocolo de evaluación: `PROTOCOL.md`. Progreso: `PROGRESS.md`.
+- Desarrollo (CWRU): `uv run python -m rotorscope.bench.dev`. Evaluación final (Ottawa): `uv run python -m rotorscope.bench.final`.
+
+Licencia MIT.

@@ -1,0 +1,45 @@
+# CLAUDE.md — Rotorscope
+## Qué es
+Motor open source de diagnóstico de maquinaria rotativa por vibración. Detección de anomalías calibrada (conformal)
+respecto a una línea base sana, evidencia física (envolvente, orden de giro, frecuencias de defecto) e identificación
+con abstención explícita. Industria primero; drones como extensión experimental. Plan: ROTORSCOPE_MASTER_PLAN.md.
+## Reglas científicas (no negociables)
+1. La unidad independiente es el rodamiento, la grabación o el vuelo, nunca la ventana. Los IC se calculan por unidad.
+2. PROTOCOL.md (o la sección del paso) se guarda en el repositorio ANTES de cualquier evaluación final. Los datos de test
+   solo se cargan con rotorscope.bench.final, que comprueba que PROTOCOL.md no tiene cambios sin guardar y registra el
+   hash del commit.
+3. Prohibido cambiar el protocolo, umbrales o tests después de ver el test. Los cambios se declaran como PROTOCOL_vN.
+4. Conformal: la garantía P(p ≤ α) ≤ α es marginal, por ventana y solo bajo intercambiabilidad entre los sanos de
+   calibración y los de test. No implica nada por máquina, por grabación, por hora ni bajo cambio de condiciones.
+   "No hay violación significativa" NO es una prueba de garantía.
+5. Las puntuaciones no son probabilidades. Solo se usan "p-valor conformal" (con sus hipótesis) y "score".
+6. Nunca se inventan geometrías ni metadatos: cada uno lleva su fuente o queda verified=false, y eso provoca
+   ABSTAIN en la identificación.
+7. Tres niveles de validación: (1) laboratorio, mismo banco; (2) bancos distintos; (3) equipos industriales reales.
+   El proyecto solo demuestra (1) y (2).
+8. Ningún número sin un script reejecutable con semilla. Si algo falla tras 2 intentos honestos: para, documenta y
+   marca BLOQUEADO.
+9. Código mínimo: nada de abstracciones sin un segundo uso real. Tipado y tests en todo lo que va en src/.
+## Inicio de sesión
+Lee PROGRESS.md (último estado y siguiente paso), comprueba que el estado esperado del paso se cumple y, si no,
+para y explica.
+## Cierre de sesión (SIEMPRE, también si hay bloqueo)
+1. `uv run ruff check .` y `uv run pytest`. Si fallan, NO marques el paso como completado.
+2. PROGRESS.md: añade arriba una entrada con fecha, paso, estado (COMPLETADO | REVISAR | BLOQUEADO), resultados (con la
+   ruta a results/), decisiones pendientes para Julián y el siguiente paso.
+3. Visuales: copia a docs/assets/candidates/ solo las figuras reales útiles para el README, con una entrada en
+   docs/assets/ASSETS.md (archivo, script que la genera, run_id).
+4. Obsidian: lee la ruta en .vault_path. Si existe y puedes escribir en ella, actualiza SOLO notas dentro de esa carpeta
+   (Projects/Rotorscope). Si no, escribe las mismas notas en obsidian_outbox/ y avísame. Reglas:
+   - Notas: "00 - Visión del proyecto", "01 - Roadmap", "02 - Diario de desarrollo", "03 - Arquitectura y decisiones",
+     "04 - IA, DSP y conceptos aprendidos", "05 - Experimentos y resultados", "06 - Problemas y soluciones",
+     "07 - Ideas futuras", "08 - Recursos y referencias", "09 - Próximo paso".
+   - Añade entradas fechadas y breves (≤ 15 líneas por nota y sesión). Enlaza con [[nombre de nota]]. Referencia los
+     archivos del repo por su ruta relativa (p. ej. `results/s1/report.md`).
+   - Solo hechos de esta sesión: qué se construyó, qué se aprendió (explicado para estudiar), por qué se decidió, los
+     resultados reales con IC, los errores y su solución, lo pendiente. No inventes aprendizajes. No copies logs ni código.
+   - No crees notas vacías. Nunca toques archivos fuera de Projects/Rotorscope/. Nada de secretos, claves ni rutas de
+     datos personales en el repo público.
+   - "09 - Próximo paso" se REESCRIBE entera con el paso siguiente y qué debe revisar Julián.
+5. Mensaje final: resumen, resultados clave, errores, decisiones pendientes y la línea
+   "¿PUEDO CONTINUAR? SÍ — PASO N" o "¿PUEDO CONTINUAR? NO — motivo".

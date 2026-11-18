@@ -1,0 +1,73 @@
+"""Ottawa UORED-VAFCLS (Mendeley Data, DOI 10.17632/y2px5tg92h). Conjunto de TEST: solo lo carga bench.final.
+
+Estructura documentada (Sehri, Dumond y Bouchard, Data in Brief 49:109327, 2023):
+- Ficheros brutos "{Letra}-{rodamiento}-{estado}": letra H/I/O/B/C; estado 0 = sano, 1 = en desarrollo, 2 = fallo.
+- 5 columnas: acelerómetro, micrófono, velocidad (RPM), carga, temperatura. 42 kHz, 10 s.
+- Rodamientos 1–5 pista interna, 6–10 externa, 11–15 bola, 16–20 jaula.
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import scipy.io as sio
+
+from rotorscope.io import Recording
+
+FS = 42000.0
+NOMINAL_RPM = 1750.0
+NAME_RE = re.compile(r"^([HIOBC])-(\d{1,2})-([012])$")
+STATES = {0: "healthy", 1: "developing", 2: "faulty"}
+FAULT_TYPES = {"I": "inner", "O": "outer", "B": "ball", "C": "cage"}
+BEARING_FAULT = {**{i: "inner" for i in range(1, 6)}, **{i: "outer" for i in range(6, 11)},
+                 **{i: "ball" for i in range(11, 16)}, **{i: "cage" for i in range(16, 21)}}
+# Modelo por rodamiento: SOLO si la documentación lo asigna explícitamente. Vacío = verified=false (ver DATA.md).
+MODEL_BY_BEARING: dict[int, str] = {}
+
+
+def _read_matrix(path: Path) -> np.ndarray:
+    if path.suffix.lower() == ".mat":
+        m = sio.loadmat(path)
+        arrays = [np.asarray(v) for k, v in m.items() if not k.startswith("__") and np.asarray(v).ndim == 2]
+        arr = max(arrays, key=lambda a: a.size)
+        return arr if arr.shape[0] >= arr.shape[1] else arr.T
+    df = pd.read_csv(path, header=None)
+    if not np.issubdtype(df.dtypes.iloc[0], np.number):
+        df = pd.read_csv(path)
+    return df.to_numpy(dtype=np.float64)
+
+
+def load(path: Path) -> Recording:
+    m = NAME_RE.match(path.stem)
+    if m is None:
+        raise ValueError(f"Nombre no reconocido: {path.name}")
+    letter, bearing, state = m.group(1), int(m.group(2)), int(m.group(3))
+    data = _read_matrix(path)
+    speed = data[:, 2] if data.shape[1] >= 3 else np.array([np.nan])
+    rpm_med = float(np.nanmedian(speed))
+    rpm_ok = 1000.0 <= rpm_med <= 2500.0
+    meta: dict[str, object] = {
+        "bearing_id": f"ottawa-{bearing:02d}", "bearing": bearing,
+        "model": MODEL_BY_BEARING.get(bearing, "unknown"), "model_verified": bearing in MODEL_BY_BEARING,
+        "state": STATES[state], "fault_type": "none" if state == 0 else FAULT_TYPES[letter],
+        "bearing_fault_type": BEARING_FAULT[bearing],
+        "rpm": rpm_med if rpm_ok else NOMINAL_RPM, "rpm_source": "speed_channel" if rpm_ok else "nominal",
+        "load_median": float(np.nanmedian(data[:, 3])) if data.shape[1] >= 4 else float("nan"),
+        "n_columns": int(data.shape[1]), "file": path.name,
+    }
+    return Recording(np.asarray(data[:, 0], dtype=np.float64), FS, meta)
+
+
+def find_files(root: Path) -> dict[tuple[int, int], Path]:
+    """(rodamiento, estado) → fichero. Prefiere .mat sobre .csv si existen ambos."""
+    out: dict[tuple[int, int], Path] = {}
+    for p in sorted(root.rglob("*")):
+        m = NAME_RE.match(p.stem)
+        if m and p.suffix.lower() in {".mat", ".csv"}:
+            key = (int(m.group(2)), int(m.group(3)))
+            if key not in out or p.suffix.lower() == ".mat":
+                out[key] = p
+    return out

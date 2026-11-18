@@ -1,0 +1,224 @@
+"""Evaluación FINAL en Ottawa (test). Uso: uv run python -m rotorscope.bench.final
+
+Se niega a ejecutarse si PROTOCOL.md no está guardado en git sin cambios, o si results/s1/ ya existe (una sola vez).
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import yaml
+
+from rotorscope.bench.baselines import METHODS
+from rotorscope.bench.evaluate import CONFIG, Unit, make_unit, run_all
+from rotorscope.io import ottawa
+from rotorscope.viz import envelope_spectrum_figure, fpr_vs_alpha_figure, pvalues_time_figure
+
+ROOT = Path(__file__).resolve().parents[3]
+OUT = ROOT / "results" / "s1"
+LABELS = ["developing", "faulty"]
+FIG_BEARING = 6  # primer rodamiento de pista externa (regla fijada en PROTOCOL.md)
+
+
+class ProtocolNotFrozen(RuntimeError):
+    pass
+
+
+def _git(repo: Path, *args: str) -> str:
+    return subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True, check=True).stdout.strip()
+
+
+def check_protocol_committed(repo: Path) -> str:
+    """Devuelve el hash de HEAD si PROTOCOL.md está versionado y sin cambios; si no, lanza ProtocolNotFrozen."""
+    try:
+        _git(repo, "ls-files", "--error-unmatch", "PROTOCOL.md")
+    except subprocess.CalledProcessError as e:
+        raise ProtocolNotFrozen("PROTOCOL.md no está guardado en el repositorio") from e
+    if _git(repo, "status", "--porcelain", "--", "PROTOCOL.md"):
+        raise ProtocolNotFrozen("PROTOCOL.md tiene cambios sin guardar: haz commit antes de evaluar")
+    return _git(repo, "rev-parse", "HEAD")
+
+
+def scenario_group(bearing: int) -> str:
+    """Grupo del escenario II (PROTOCOL.md): modelo si está verificado; si no, condición de carga documentada."""
+    if len(ottawa.MODEL_BY_BEARING) == 20:
+        return ottawa.MODEL_BY_BEARING[bearing]
+    return "0N_bola_11-15" if 11 <= bearing <= 15 else "400N"
+
+
+def load_units(root: Path) -> tuple[list[Unit], dict[str, Any]]:
+    files = ottawa.find_files(root)
+    missing = [(b, s) for b in range(1, 21) for s in range(3) if (b, s) not in files]
+    if missing:
+        raise SystemExit(f"Faltan ficheros de Ottawa: {missing[:6]}... Ejecuta scripts/get_data.py")
+    units, audit = [], {}
+    for b in range(1, 21):
+        recs = {s: ottawa.load(files[(b, s)]) for s in range(3)}
+        keys = ("file", "rpm", "rpm_source", "load_median", "n_columns")
+        audit[f"{b:02d}"] = {ottawa.STATES[s]: {k: r.meta[k] for k in keys} | {"n": len(r.signal)}
+                             for s, r in recs.items()}
+        units.append(make_unit(f"ottawa-{b:02d}", scenario_group(b), recs[0], {"developing": recs[1],
+                                                                              "faulty": recs[2]}))
+    return units, audit
+
+
+def verdict(res: dict[str, Any]) -> tuple[str, list[str]]:
+    """Aplica literalmente la regla de decisión de PROTOCOL.md (S1)."""
+    rI = res["I"]["methods"]
+    viol_I = [a for a, v in rI["rotorscope"]["by_alpha"].items() if v["validity"]["violation"]]
+    det = rI["rotorscope"]["by_alpha"][str(CONFIG["alpha_operational"])]["detect_faulty"]["rate"]
+    viol_II = [a for a, v in res["II"]["methods"]["rotorscope"]["by_alpha"].items()
+               if v["validity"]["violation"]] if "methods" in res["II"] else []
+    refs = [m for m in METHODS if m != "rotorscope"]
+    best = max(refs, key=lambda m: rI[m]["auroc_faulty"]["mean"])
+    au_r, au_b = rI["rotorscope"]["auroc_faulty"]["mean"], rI[best]["auroc_faulty"]["mean"]
+    diff_hi = res["I"]["paired"][best]["faulty"]["auroc_diff"]["hi"]
+    reasons = [f"violaciones I: {viol_I or 'ninguna'}", f"detección 'fallo' (I, α=0,05) = {det:.3f}",
+               f"violaciones II: {viol_II or 'ninguna'}",
+               f"AUROC I rotorscope = {au_r:.3f} vs mejor referencia ({best}) = {au_b:.3f}; "
+               f"IC sup. de la diferencia = {diff_hi:.3f}"]
+    if viol_I or det < 0.50:
+        return "NO-GO", reasons
+    beats = au_r >= au_b and diff_hi >= 0
+    if det >= 0.80 and beats and not viol_II:
+        return "GO", reasons
+    why = []
+    if viol_II:
+        why.append("violación en II → la línea base por máquina pasa a ser requisito documentado")
+    if not beats:
+        why.append("no supera a la mejor referencia → el valor está en la calibración y la abstención")
+    if det < 0.80:
+        why.append("detección de 'fallo' entre 0,50 y 0,80")
+    return "REVISAR", reasons + why
+
+
+def _fmt_ci(d: dict[str, float], key: str = "mean") -> str:
+    return f"{d[key]:.3f} [{d['lo']:.3f}, {d['hi']:.3f}]"
+
+
+def _fmt_cp(d: dict[str, float]) -> str:
+    return f"{d['k']}/{d['n']} = {d['rate']:.2f} [{d['lo']:.2f}, {d['hi']:.2f}]"
+
+
+def report(res: dict[str, Any], v: tuple[str, list[str]], commit: str, groups: dict[str, list[str]]) -> str:
+    L = ["# Rotorscope · S1 — Ottawa UORED-VAFCLS (test)", "",
+         f"Protocolo: `PROTOCOL.md` (S1) congelado en el commit `{commit}`. Ventanas de {CONFIG['win_s']} s; "
+         f"alarma de grabación = ≥ {CONFIG['alarm_k']} ventanas con p < α en el tramo 7–10 s; "
+         f"IC 95 %: bootstrap de rodamientos ({CONFIG['n_boot']} réplicas, semilla {CONFIG['seed']}) "
+         "o Clopper-Pearson.",
+         "", f"## Veredicto: **{v[0]}**", "", *[f"- {r}" for r in v[1]], ""]
+    L += ["Grupos del escenario II: " + "; ".join(f"{g}: {len(ids)} rodamientos" for g, ids in groups.items()), ""]
+    for scen in ("I", "II"):
+        if "methods" not in res[scen]:
+            L += [f"## Escenario {scen}: omitido ({res[scen]['skipped']})", ""]
+            continue
+        M = res[scen]["methods"]
+        n = M["rotorscope"]["n_units"]
+        L += [f"## Escenario {scen} ({'intra-unidad' if scen == 'I' else 'entre unidades, leave-one-bearing-out'})"
+              f" · n = {n} rodamientos · p_min = {M['rotorscope']['p_min']:.4f}", ""]
+        L += ["### Validez: FPR por ventana en test sano (media de FPR por rodamiento, IC bootstrap)", "",
+              "| método | " + " | ".join(f"α = {a}" for a in CONFIG["alphas"]) + " |",
+              "|---|" + "---|" * len(CONFIG["alphas"])]
+        for m in METHODS:
+            cells = []
+            for a in CONFIG["alphas"]:
+                vv = M[m]["by_alpha"][str(a)]["validity"]
+                flag = " **VIOLACIÓN**" if vv["violation"] else ("" if vv["attainable"] else " (α < p_min)")
+                cells.append(_fmt_ci(vv) + flag)
+            L.append(f"| {m} | " + " | ".join(cells) + " |")
+        L += ["", "### FPR por unidad (rodamientos sanos con alarma de grabación, Clopper-Pearson)", "",
+              "| método | " + " | ".join(f"α = {a}" for a in CONFIG["alphas"]) + " |",
+              "|---|" + "---|" * len(CONFIG["alphas"])]
+        for m in METHODS:
+            L.append(f"| {m} | " + " | ".join(_fmt_cp(M[m]["by_alpha"][str(a)]["unit_fpr"])
+                                              for a in CONFIG["alphas"]) + " |")
+        L += ["", "### Detección por unidad con α = 0,05 (Clopper-Pearson) y AUROC por ventana (media por rodamiento,"
+              " IC bootstrap)", "",
+              "| método | detección 'en desarrollo' | detección 'fallo' | AUROC sano vs 'en desarrollo' | "
+              "AUROC sano vs 'fallo' |", "|---|---|---|---|---|"]
+        for m in METHODS:
+            b = M[m]["by_alpha"]["0.05"]
+            L.append(f"| {m} | {_fmt_cp(b['detect_developing'])} | {_fmt_cp(b['detect_faulty'])} | "
+                     f"{_fmt_ci(M[m]['auroc_developing'])} | {_fmt_ci(M[m]['auroc_faulty'])} |")
+        L += ["", "### Comparación pareada (Rotorscope − referencia), por rodamiento", "",
+              "| referencia | estado | McNemar b/c (p exacto) | ΔAUROC [IC bootstrap pareado] |", "|---|---|---|---|"]
+        for m, pp in res[scen]["paired"].items():
+            for lab in LABELS:
+                q = pp[lab]
+                L.append(f"| {m} | {lab} | {q['mcnemar_b']}/{q['mcnemar_c']} (p = {q['mcnemar_p']:.3f}) | "
+                         f"{_fmt_ci(q['auroc_diff'])} |")
+        L.append("")
+    L += ["b = rodamientos que solo detecta Rotorscope; c = rodamientos que solo detecta la referencia.", "",
+          "## Figuras", "",
+          "- `fig1_envelope_outer.png` — espectro de envolvente, rodamiento 6 (pista externa), 'fallo'.",
+          "- `fig2_pvalues_time.png` — p-valores conformales en el tiempo (escenario I, rodamiento 6).",
+          "- `fig3_fpr_vs_alpha.png` — FPR empírico frente a α por escenario (Rotorscope).", "",
+          "## Qué NO demuestra este resultado", "",
+          "- La garantía conformal es marginal y por ventana, y solo bajo intercambiabilidad entre los sanos de "
+          "calibración y los de test. No dice nada por máquina, por grabación, por hora ni con condiciones distintas.",
+          "- \"Sin violación significativa\" no prueba la garantía: con n ≈ 20 rodamientos (o menos por grupo) los IC "
+          "son anchos y el test tiene poca potencia.",
+          "- Las ventanas de una grabación están correlacionadas; la alarma de grabación (≥ 3 de 30 ventanas) tiene "
+          "un FPR por unidad mayor que α incluso con p-valores válidos (≈ 0,19 a α = 0,05 si fueran independientes).",
+          "- Es validación de nivel 1 (laboratorio, mismo banco). No demuestra el nivel 2 (otros bancos) ni el 3 "
+          "(equipos industriales reales).",
+          "- Los fallos de Ottawa se aceleraron (sin sellos, sin grasa) y el estado 'fallo' es severo: la detección "
+          "aquí no indica la sensibilidad a defectos incipientes en planta.",
+          "- Los scores no son probabilidades de fallo. No hay identificación del tipo de defecto (Paso 2).",
+          "- El escenario II no agrupa por modelo de rodamiento si la asignación modelo↔rodamiento no está "
+          "verificada (ver DATA.md); en ese caso se agrupa por la condición de carga documentada.", ""]
+    return "\n".join(L)
+
+
+def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+    commit = check_protocol_committed(ROOT)
+    if (OUT / "git_hash.txt").exists():
+        raise SystemExit("results/s1/ ya existe: bench.final se ejecuta una vez (declara PROTOCOL_v2 para repetir)")
+    units, audit = load_units(ROOT / "data" / "ottawa")
+    res = run_all(units, LABELS, fault_label="faulty")
+    v = verdict(res)
+    groups: dict[str, list[str]] = {}
+    for u in units:
+        groups.setdefault(u.group, []).append(u.id)
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "git_hash.txt").write_text(commit + "\n")
+    (OUT / "config.yaml").write_text(yaml.safe_dump({**CONFIG, "groups_II": groups, "methods": METHODS,
+                                                     "fig_bearing": FIG_BEARING}, allow_unicode=True))
+    manifest = json.loads((ROOT / "data" / "MANIFEST.json").read_text())
+    (OUT / "data_versions.json").write_text(json.dumps(
+        {"files": {k: v for k, v in manifest.items() if k.startswith("ottawa/")}, "audit": audit}, indent=1))
+    clean = {k: {kk: vv for kk, vv in val.items() if kk != "_raw"} for k, val in res.items()}
+    (OUT / "metrics.json").write_text(json.dumps({"verdict": v[0], "reasons": v[1], "results": clean}, indent=1))
+    # Figuras
+    files = ottawa.find_files(ROOT / "data" / "ottawa")
+    rec = ottawa.load(files[(FIG_BEARING, 2)])
+    envelope_spectrum_figure(rec, None, "", f"Ottawa rodamiento {FIG_BEARING}, pista externa, estado 'fallo'",
+                             OUT / "fig1_envelope_outer.png")
+    r6 = next(r for r in res["I"]["_raw"]["rotorscope"] if r.id == f"ottawa-{FIG_BEARING:02d}")
+    pvalues_time_figure(r6.p["healthy"], r6.p["faulty"], CONFIG["win_s"], CONFIG["test_block"][0], 0.05,
+                        f"Escenario I · rodamiento {FIG_BEARING} · Rotorscope S1 (n_cal = {r6.n_cal})",
+                        OUT / "fig2_pvalues_time.png")
+    rows, pmin = {}, {}
+    for scen in ("I", "II"):
+        if "methods" in res[scen]:
+            mm = res[scen]["methods"]["rotorscope"]
+            rows[scen] = [(a, *(mm["by_alpha"][str(a)]["validity"][k] for k in ("mean", "lo", "hi")))
+                          for a in CONFIG["alphas"]]
+            pmin[scen] = mm["p_min"]
+    fpr_vs_alpha_figure(rows, pmin, OUT / "fig3_fpr_vs_alpha.png")
+    (OUT / "report.md").write_text(report(res, v, commit, groups), encoding="utf-8")
+    print(f"Veredicto: {v[0]}")
+    for r in v[1]:
+        print(" -", r)
+    print(f"→ {OUT}")
+
+
+if __name__ == "__main__":
+    np.seterr(all="ignore")
+    main()
