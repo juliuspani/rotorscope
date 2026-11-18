@@ -1,0 +1,41 @@
+confounded_bearings:
+- 11
+- 12
+- 13
+- 14
+- 15
+cwru_min_precision: 0.9
+f_max_env: 1000.0
+geometries:
+  6203ZZ:
+    contact_angle_deg: 0.0
+    d_ball: 6.747
+    d_pitch: 28.5
+    n_balls: 8
+    name: NSK 6203ZZ
+    source: 'Catálogo NSK 6203ZZ (https://www.nsk.com/engineering/6203zz-dgbb-sr.html):
+      Z = 8, Dw = 6,747 mm, d = 17 mm, D = 40 mm. dm = (d + D)/2 = 28,5 mm (aproximación
+      estándar; NSK no publica dm). Ángulo 0°: rodamiento rígido de bolas radial (NSK,
+      ''Types of Rolling Bearings'').'
+    verified: true
+  FAFNIR_203KD:
+    contact_angle_deg: 0.0
+    d_ball: 6.77
+    d_pitch: 28.5
+    n_balls: 8
+    name: FAFNIR 203KD
+    source: 'Timken/Fafnir NO publica el número ni el diámetro de las bolas del 203KD
+      (catálogo Timken de rodamientos de bolas y ficha CAD 203K consultados). Fuente:
+      artículo del dataset (Sehri et al., Data in Brief 49:109327, 2023): 8 bolas,
+      6,77 mm, dm 28,50 mm ''para ambos modelos''. Ángulo 0° (rodamiento rígido radial).'
+    verified: true
+m_min: 5.0
+min_coverage: 0.3
+n_boot: 2000
+protocol: PROTOCOL.md v2 (S2)
+seed: 20261118
+states:
+- developing
+- faulty
+tol: 0.02
+z_min: 25.0

@@ -5,6 +5,41 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 
 ---
 
+## 2026-11-18 · Paso 2 · **REVISAR** (veredicto del protocolo S2)
+
+**Hecho**
+- (A) Anexo de S1 sin reevaluar (`scripts/s1_addendum.py`): detección de "en desarrollo" por escenario y nota de la
+  carga confundida en 11–15.
+- (B) PROTOCOL_v2 + §S2 guardados en `76eba64` (hash en DECISIONS.md) antes de evaluar. Geometrías: 6203ZZ (catálogo
+  NSK) y FAFNIR 203KD (artículo del dataset: Timken no publica las bolas).
+- `physics.py` (geometría, frecuencias de defecto, evidencia con z frente al suelo local), `identify.py` (ABSTAIN
+  con motivos, regla de las dos geometrías), `bench/s2.py`. 26 tests en verde.
+- z_min = 25 y m_min = 5 fijados SOLO con CWRU (`results/dev/s2_calibration.json`).
+- `bench.final --step s2` → `results/s2/`. La primera ejecución abortó por un error de código antes de escribir nada
+  (anotado en DECISIONS.md). Resultados de la segunda y única ejecución completa.
+
+**Resultados** (`results/s2/report.md`; análisis principal: 15 rodamientos, 30 grabaciones)
+- Cobertura 0,333 [0,133; 0,533]. Precisión condicionada 0,600 [0,000; 0,909]. "Siempre diagnosticar" 0,333
+  [0,133; 0,533]. Diferencia pareada +0,267 [−0,100; 0,489] → **REVISAR** (el IC incluye valores negativos).
+- Pista externa 6/6 bien diagnosticadas cuando se diagnostica (rodamientos 6, 9 y 10). Pista interna: 3 diagnósticos,
+  los 3 como "bola". Jaula: 1 diagnóstico, como "bola". 20/30 abstenciones (16 weak_evidence, 3 ambiguous,
+  1 geometry_ambiguous).
+- Confundidos (bola 11–15): 10/10 abstenciones (weak_evidence).
+- A posteriori (descriptivo): en los rodamientos 1–5, la línea 1x observada está 0,27–0,72 Hz por debajo de la
+  velocidad registrada, y los armónicos pares del eje se cuelan en la ventana de BSF (≈ 1,99·f_eje). Explicación
+  plausible de los errores "interna → bola" (`results/s2/posthoc/shaft.json`).
+
+**Decisiones pendientes para Julián**
+1. Geometría del FAFNIR 203KD: no hay catálogo. ¿Aceptas la del artículo, o hay que pedírsela a Timken o al autor?
+2. Identificabilidad: ¿añadir en un PROTOCOL_v3 un motivo de abstención cuando una frecuencia de defecto está a menos
+   de la tolerancia de un armónico del eje (BSF ≈ 2·f_eje en Ottawa)? ¿O esperar al Paso 7 (velocidad estimada)?
+3. Los umbrales de CWRU (z_min = 25) dejan una cobertura justa (0,33 frente al mínimo de 0,30).
+
+**Siguiente paso**: Paso 3 (referencias completas, severidad ordinal, BENCHMARK v1), incluyendo lo apuntado como
+decisión C (score revisado con protocolo nuevo; alarma calibrada por grabación).
+
+---
+
 ## 2026-11-18 (2.ª sesión) · Paso 1 · **REVISAR** (veredicto del protocolo)
 
 **Hecho**

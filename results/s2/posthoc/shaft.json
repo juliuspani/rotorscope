@@ -1,0 +1,242 @@
+[
+ {
+  "bearing": 1,
+  "state": 1,
+  "f_shaft_recorded": 30.317,
+  "peak_1x_observed": 29.6,
+  "diff_hz": -0.717,
+  "diff_2x_hz": -1.433
+ },
+ {
+  "bearing": 1,
+  "state": 2,
+  "f_shaft_recorded": 30.317,
+  "peak_1x_observed": 29.700000000000003,
+  "diff_hz": -0.617,
+  "diff_2x_hz": -1.233
+ },
+ {
+  "bearing": 2,
+  "state": 1,
+  "f_shaft_recorded": 30.0,
+  "peak_1x_observed": 29.6,
+  "diff_hz": -0.4,
+  "diff_2x_hz": -0.8
+ },
+ {
+  "bearing": 2,
+  "state": 2,
+  "f_shaft_recorded": 29.833,
+  "peak_1x_observed": 29.400000000000002,
+  "diff_hz": -0.433,
+  "diff_2x_hz": -0.867
+ },
+ {
+  "bearing": 3,
+  "state": 1,
+  "f_shaft_recorded": 29.833,
+  "peak_1x_observed": 29.5,
+  "diff_hz": -0.333,
+  "diff_2x_hz": -0.667
+ },
+ {
+  "bearing": 3,
+  "state": 2,
+  "f_shaft_recorded": 29.833,
+  "peak_1x_observed": 29.5,
+  "diff_hz": -0.333,
+  "diff_2x_hz": -0.667
+ },
+ {
+  "bearing": 4,
+  "state": 1,
+  "f_shaft_recorded": 29.817,
+  "peak_1x_observed": 29.5,
+  "diff_hz": -0.317,
+  "diff_2x_hz": -0.633
+ },
+ {
+  "bearing": 4,
+  "state": 2,
+  "f_shaft_recorded": 29.867,
+  "peak_1x_observed": 29.6,
+  "diff_hz": -0.267,
+  "diff_2x_hz": -0.533
+ },
+ {
+  "bearing": 5,
+  "state": 1,
+  "f_shaft_recorded": 29.983,
+  "peak_1x_observed": 29.700000000000003,
+  "diff_hz": -0.283,
+  "diff_2x_hz": -0.567
+ },
+ {
+  "bearing": 5,
+  "state": 2,
+  "f_shaft_recorded": 29.917,
+  "peak_1x_observed": 29.6,
+  "diff_hz": -0.317,
+  "diff_2x_hz": -0.633
+ },
+ {
+  "bearing": 6,
+  "state": 1,
+  "f_shaft_recorded": 30.3,
+  "peak_1x_observed": 33.0,
+  "diff_hz": 2.7,
+  "diff_2x_hz": 5.4
+ },
+ {
+  "bearing": 6,
+  "state": 2,
+  "f_shaft_recorded": 30.3,
+  "peak_1x_observed": 29.700000000000003,
+  "diff_hz": -0.6,
+  "diff_2x_hz": -1.2
+ },
+ {
+  "bearing": 7,
+  "state": 1,
+  "f_shaft_recorded": 31.333,
+  "peak_1x_observed": 29.700000000000003,
+  "diff_hz": -1.633,
+  "diff_2x_hz": -3.267
+ },
+ {
+  "bearing": 7,
+  "state": 2,
+  "f_shaft_recorded": 36.5,
+  "peak_1x_observed": 33.4,
+  "diff_hz": -3.1,
+  "diff_2x_hz": -6.2
+ },
+ {
+  "bearing": 8,
+  "state": 1,
+  "f_shaft_recorded": 32.467,
+  "peak_1x_observed": 33.4,
+  "diff_hz": 0.933,
+  "diff_2x_hz": 1.867
+ },
+ {
+  "bearing": 8,
+  "state": 2,
+  "f_shaft_recorded": 32.417,
+  "peak_1x_observed": 29.8,
+  "diff_hz": -2.617,
+  "diff_2x_hz": -5.233
+ },
+ {
+  "bearing": 9,
+  "state": 1,
+  "f_shaft_recorded": 30.0,
+  "peak_1x_observed": 29.700000000000003,
+  "diff_hz": -0.3,
+  "diff_2x_hz": -0.6
+ },
+ {
+  "bearing": 9,
+  "state": 2,
+  "f_shaft_recorded": 30.0,
+  "peak_1x_observed": 32.1,
+  "diff_hz": 2.1,
+  "diff_2x_hz": 4.2
+ },
+ {
+  "bearing": 10,
+  "state": 1,
+  "f_shaft_recorded": 29.933,
+  "peak_1x_observed": 29.700000000000003,
+  "diff_hz": -0.233,
+  "diff_2x_hz": -0.467
+ },
+ {
+  "bearing": 10,
+  "state": 2,
+  "f_shaft_recorded": 29.933,
+  "peak_1x_observed": 29.700000000000003,
+  "diff_hz": -0.233,
+  "diff_2x_hz": -0.467
+ },
+ {
+  "bearing": 16,
+  "state": 1,
+  "f_shaft_recorded": 29.667,
+  "peak_1x_observed": 26.900000000000002,
+  "diff_hz": -2.767,
+  "diff_2x_hz": -5.533
+ },
+ {
+  "bearing": 16,
+  "state": 2,
+  "f_shaft_recorded": 28.333,
+  "peak_1x_observed": 28.700000000000003,
+  "diff_hz": 0.367,
+  "diff_2x_hz": 0.733
+ },
+ {
+  "bearing": 17,
+  "state": 1,
+  "f_shaft_recorded": 30.0,
+  "peak_1x_observed": 30.0,
+  "diff_hz": 0.0,
+  "diff_2x_hz": 0.0
+ },
+ {
+  "bearing": 17,
+  "state": 2,
+  "f_shaft_recorded": 28.833,
+  "peak_1x_observed": 26.1,
+  "diff_hz": -2.733,
+  "diff_2x_hz": -5.467
+ },
+ {
+  "bearing": 18,
+  "state": 1,
+  "f_shaft_recorded": 29.667,
+  "peak_1x_observed": 28.900000000000002,
+  "diff_hz": -0.767,
+  "diff_2x_hz": -1.533
+ },
+ {
+  "bearing": 18,
+  "state": 2,
+  "f_shaft_recorded": 29.667,
+  "peak_1x_observed": 26.900000000000002,
+  "diff_hz": -2.767,
+  "diff_2x_hz": -5.533
+ },
+ {
+  "bearing": 19,
+  "state": 1,
+  "f_shaft_recorded": 29.75,
+  "peak_1x_observed": 30.1,
+  "diff_hz": 0.35,
+  "diff_2x_hz": 0.7
+ },
+ {
+  "bearing": 19,
+  "state": 2,
+  "f_shaft_recorded": 29.75,
+  "peak_1x_observed": 28.3,
+  "diff_hz": -1.45,
+  "diff_2x_hz": -2.9
+ },
+ {
+  "bearing": 20,
+  "state": 1,
+  "f_shaft_recorded": 29.633,
+  "peak_1x_observed": 29.700000000000003,
+  "diff_hz": 0.067,
+  "diff_2x_hz": 0.133
+ },
+ {
+  "bearing": 20,
+  "state": 2,
+  "f_shaft_recorded": 29.45,
+  "peak_1x_observed": 29.5,
+  "diff_hz": 0.05,
+  "diff_2x_hz": 0.1
+ }
+]
