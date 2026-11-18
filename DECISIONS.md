@@ -8,3 +8,21 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
 |---|---|---|---|
 
 ## Decisiones
+
+### 2026-11-18 · S1
+- **PROTOCOL v1 (S1)** guardado en el commit `62db617051ea67c112c996ca2c8880a8f307e4ef` (blob de PROTOCOL.md
+  `44b6d61375028ddf621aa010f030211135d2fb50`), antes de cualquier evaluación en Ottawa.
+- **Ventanas de 0,1 s en lugar de 1 s.** Con 1 s, la calibración del escenario I tiene 2 ventanas y p_min = 1/3, así
+  que ninguna alarma es posible para α ≤ 0,10. Con 0,1 s, p_min = 1/21. Se deduce de la aritmética, sin mirar datos.
+  **Pendiente de que Julián lo valide.**
+- **Tramo de test 7–10 s también en las grabaciones de fallo**, para que la alarma de grabación (≥ 3 de 30 ventanas)
+  sea simétrica entre sanos y fallos.
+- **Escenario II, línea base y calibración separadas por rodamiento** (alternando por número), no por tiempo: la
+  calibración debe contener rodamientos que la línea base no ha visto.
+- **Grupos del escenario II por condición de carga documentada** ({11–15} a 0 N, resto a 400 N), porque la asignación
+  rodamiento↔modelo (6203ZZ / FAFNIR) no está verificada (regla 6).
+- **AUROC por rodamiento y promediado**: en el escenario I cada rodamiento tiene su propia línea base, y sus scores no
+  son comparables entre rodamientos.
+- **CWRU "normal" a 48 kHz** (hallazgo A1 de DATA.md) → se remuestrea a 12 kHz; 97.mat (5 s) se excluye del dev.
+- **Una violación en II impide el GO** (interpretación literal: el plan pone "validez en I pero violación en II" en
+  REVISAR).
