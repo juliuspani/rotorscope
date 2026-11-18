@@ -43,3 +43,11 @@ para y explica.
    - "09 - Próximo paso" se REESCRIBE entera con el paso siguiente y qué debe revisar Julián.
 5. Mensaje final: resumen, resultados clave, errores, decisiones pendientes y la línea
    "¿PUEDO CONTINUAR? SÍ — PASO N" o "¿PUEDO CONTINUAR? NO — motivo".
+6. EXPLICACIÓN PARA JULIÁN (obligatoria, al final del mensaje final y también en Obsidian, en la nota
+   "10 - Explicado fácil" con una entrada fechada):
+   - Escrita para alguien sin conocimientos técnicos, en español sencillo, máximo 15 líneas.
+   - Sin jerga; si un término es imprescindible, explícalo con una comparación cotidiana.
+   - Debe responder: 1) ¿Qué hemos intentado hoy y por qué? 2) ¿Qué ha salido (bien y mal), con números redondos?
+     3) ¿Qué significa el veredicto? 4) ¿Qué haremos después y por qué?
+   - Añade "Palabra del día": un concepto técnico explicado en 2–3 líneas, para ir aprendiendo.
+   - Nunca exageres los resultados para que suenen mejor.
