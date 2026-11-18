@@ -8,6 +8,7 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
 |---|---|---|---|
 | 2026-11-18 | PROTOCOL v1 (S1) | `62db617051ea67c112c996ca2c8880a8f307e4ef` | antes de evaluar S1 en Ottawa |
 | 2026-11-18 | PROTOCOL_v2 (S2) | `76eba64247781d6ceab1cd8a00cf673e92fe8808` | antes de evaluar S2 en Ottawa |
+| 2026-11-18 | PROTOCOL_v3 (S3) | `89f5e0a9be8d5a8b3e5456180bbc4134af16db59` | antes de evaluar S3 en Ottawa |
 
 ## Decisiones
 
@@ -79,3 +80,21 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
   espectros y los p-valores del rodamiento 6 se recalculan de forma determinista con el mismo código (el escenario I
   es intra-rodamiento, así que no depende de los demás). Las puntuaciones de los tres casos de S2 se comprueban contra
   metrics.json, y el hash de metrics.json y report.md se comprueba antes y después.
+
+### 2026-11-18 · Paso 3 (decisiones de Julián tras el REVISAR de S2; PROTOCOL_v3)
+
+- **A.** Geometría FAFNIR 203KD aceptada; fuente en DATA.md = "autores del dataset (no publicada por Timken)".
+- **B.** Todo metrics.json guarda desde S3 los resultados por unidad (test en `tests/test_s3.py`).
+- **C1.** Regla de armónicos del eje. El texto "si un defecto se queda sin líneas utilizables → ABSTAIN" se lee de
+  forma literal como regla principal ("any") y se declara una secundaria ("exclude"). Su consecuencia en Ottawa
+  (abstención en todas las grabaciones con la principal) se calculó solo con la geometría y se escribió en el
+  protocolo antes de evaluar. Re-evaluación de S2 marcada como no independiente.
+- **C2.** El RMS relativo coincide con la referencia RMS (mismos p-valores). Combinado de Bonferroni como primario.
+  En desarrollo (CWRU) se vio que el AUROC del combinado, calculado sobre su p-valor, se satura frente a los scores
+  brutos. Por eso el AUROC y la severidad principales de S3 se calculan sobre −log10 p para todos los métodos (misma
+  calibración); los del score bruto quedan como secundarios. Decidido antes de evaluar en Ottawa.
+- **C3.** Alarma por grabación con p-valor conformal leave-one-out sobre las grabaciones sanas completas; α_rec = 0,10
+  porque con 14 rodamientos de calibración la p mínima es 1/15 (0,05 no es alcanzable).
+- **Source-only.** XGBoost entrenado con todo CWRU; en Ottawa se remuestrea a 12 kHz y se usan las ventanas comunes
+  de 0,1 s (no las de 2048 muestras del entrenamiento) para mantener la misma calibración y ventanas que el resto.
+
