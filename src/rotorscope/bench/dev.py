@@ -65,6 +65,37 @@ def main_s3() -> None:
     print(f"[S3 dev] source-only: {info['class_counts']}, exactitud de entrenamiento {info['train_accuracy']:.3f}")
 
 
+def main_s4() -> None:
+    """S4 en CWRU (desarrollo): valida el estimador de f_eje y recalibra z_min/m_min con la regla C1 revisada
+    (tolerancia física, principal) y con el 2 % fijo (transparencia), ambas con f_eje estimada y regla "any"."""
+    from rotorscope.bench import s4
+    from rotorscope.bench.s2 import calibrate_cwru
+
+    recs = cwru.load_all(ROOT / "data" / "cwru")
+    rows = s4.speed_rows(recs)
+    sv = {**s4.speed_summary(rows), "rows": rows}
+    a, r = sv["abs_err_hz"], sv["rel_err"]
+    print(f"[S4 dev] f̂ en CWRU (n = {sv['n']}): error abs. mediana {a['median']:.4f} Hz, p90 {a['p90']:.4f}, máx "
+          f"{a['max']:.4f} (relativo: mediana {100 * r['median']:.3f} %, máx {100 * r['max']:.3f} %); σ_f mediana "
+          f"{sv['sigma_f_median']:.4f} Hz; |error| ≤ 3σ_f en {100 * sv['frac_within_3sigma']:.0f} %; "
+          f"máximo en el borde: {sv['n_at_edge']}")
+    k = s4.CONFIG["shaft_k_max"]
+    cal = {"physical": calibrate_cwru(ROOT / "data" / "cwru", k, "any", estimated_speed=True,
+                                      seed=s4.CONFIG["seed"])}
+    cal["fixed2pct"] = calibrate_cwru(ROOT / "data" / "cwru", k, "any", estimated_speed=True, seed=s4.CONFIG["seed"],
+                                      physical=False)
+    for rule, c in cal.items():
+        ch = c["chosen"]
+        print(f"[S4 dev] C1 '{rule}': z_min = {ch['z_min']}, m_min = {ch['m_min']} → cobertura {ch['coverage']:.3f}, "
+              f"precisión {ch['precision']:.3f} ({c['rule']})")
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "s4_calibration.json").write_text(json.dumps(
+        {"speed_validation_cwru": sv,
+         "c1": {r: {k2: v for k2, v in c.items() if k2 != "grid"} for r, c in cal.items()}},
+        indent=1, ensure_ascii=False, default=float), encoding="utf-8")
+    print(f"→ {OUT / 's4_calibration.json'}")
+
+
 def dev_figure(recs: list[Any]) -> None:
     or021 = next(r for r in recs if r.meta["bearing_id"] == "cwru-OR021-0hp")
     envelope_spectrum_figure(or021, cwru.DEFECT_MULTIPLES["BPFO"], "pista exterior (BPFO)",
@@ -75,6 +106,10 @@ def dev_figure(recs: list[Any]) -> None:
 def main() -> None:
     if "--replot" in sys.argv:  # solo presentación: rehace la figura de dev sin reevaluar
         dev_figure(cwru.load_all(ROOT / "data" / "cwru"))
+        return
+    if "--step" in sys.argv and sys.argv[sys.argv.index("--step") + 1] == "s4":
+        sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+        main_s4()
         return
     if "--step" in sys.argv and sys.argv[sys.argv.index("--step") + 1] == "s3":
         sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]

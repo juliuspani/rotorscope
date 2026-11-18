@@ -1,0 +1,966 @@
+{
+ "speed_validation_cwru": {
+  "n": 40,
+  "abs_err_hz": {
+   "median": 0.009829218125066319,
+   "p90": 0.038544744530855726,
+   "max": 0.1588822170829225
+  },
+  "rel_err": {
+   "median": 0.0003309067171398607,
+   "p90": 0.001340447829046306,
+   "max": 0.005535965752018206
+  },
+  "sigma_f_median": 0.008952412946277941,
+  "frac_within_3sigma": 0.95,
+  "n_at_edge": 0,
+  "rows": [
+   {
+    "id": "cwru-normal-0hp/healthy",
+    "f_ref": 29.933333333333334,
+    "f_hat": 29.94438290315654,
+    "sigma_f": 0.06216285183318326,
+    "abs_err": 0.01104956982320715,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-normal-1hp/healthy",
+    "f_ref": 29.533333333333335,
+    "f_hat": 29.589587081937076,
+    "sigma_f": 0.07217166198865642,
+    "abs_err": 0.05625374860374066,
+    "at_edge": false,
+    "rpm_source": "nominal"
+   },
+   {
+    "id": "cwru-normal-2hp/healthy",
+    "f_ref": 29.166666666666668,
+    "f_hat": 29.070444577641343,
+    "sigma_f": 0.0463703056444346,
+    "abs_err": 0.09622208902532492,
+    "at_edge": false,
+    "rpm_source": "nominal"
+   },
+   {
+    "id": "cwru-normal-3hp/healthy",
+    "f_ref": 28.75,
+    "f_hat": 28.788431048627537,
+    "sigma_f": 0.05137558281934888,
+    "abs_err": 0.03843104862753677,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-IR007-0hp/fault",
+    "f_ref": 29.95,
+    "f_hat": 29.93205280407263,
+    "sigma_f": 0.011606399713785987,
+    "abs_err": 0.01794719592736982,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-IR007-1hp/fault",
+    "f_ref": 29.533333333333335,
+    "f_hat": 29.522318539740525,
+    "sigma_f": 0.00981071888400225,
+    "abs_err": 0.011014793592810435,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-IR007-2hp/fault",
+    "f_ref": 29.133333333333333,
+    "f_hat": 29.13828186987857,
+    "sigma_f": 0.012937629818504636,
+    "abs_err": 0.004948536545235527,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-IR007-3hp/fault",
+    "f_ref": 28.683333333333334,
+    "f_hat": 28.67665231324025,
+    "sigma_f": 0.008606433736546145,
+    "abs_err": 0.006681020093083134,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-B007-0hp/fault",
+    "f_ref": 29.933333333333334,
+    "f_hat": 29.92732766495234,
+    "sigma_f": 0.00437712658842776,
+    "abs_err": 0.0060056683809932565,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-B007-1hp/fault",
+    "f_ref": 29.533333333333335,
+    "f_hat": 29.546495505268986,
+    "sigma_f": 0.008177183905354778,
+    "abs_err": 0.013162171935650946,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-B007-2hp/fault",
+    "f_ref": 29.133333333333333,
+    "f_hat": 29.138369797773773,
+    "sigma_f": 0.02255037393457282,
+    "abs_err": 0.005036464440440369,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-B007-3hp/fault",
+    "f_ref": 28.7,
+    "f_hat": 28.858882217082922,
+    "sigma_f": 0.08439182544970693,
+    "abs_err": 0.1588822170829225,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-OR007-0hp/fault",
+    "f_ref": 29.933333333333334,
+    "f_hat": 29.93988124352873,
+    "sigma_f": 0.017416399029929204,
+    "abs_err": 0.006547910195397577,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-OR007-1hp/fault",
+    "f_ref": 29.55,
+    "f_hat": 29.551448032415504,
+    "sigma_f": 0.00786628178188157,
+    "abs_err": 0.0014480324155030644,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-OR007-2hp/fault",
+    "f_ref": 29.166666666666668,
+    "f_hat": 29.16023776214003,
+    "sigma_f": 0.007568583608977965,
+    "abs_err": 0.006428904526636359,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-OR007-3hp/fault",
+    "f_ref": 28.75,
+    "f_hat": 28.749396804267494,
+    "sigma_f": 0.005120265621563045,
+    "abs_err": 0.000603195732505668,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-IR014-0hp/fault",
+    "f_ref": 29.933333333333334,
+    "f_hat": 29.929365648094976,
+    "sigma_f": 0.0032184655220039125,
+    "abs_err": 0.0039676852383578876,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-IR014-1hp/fault",
+    "f_ref": 29.566666666666666,
+    "f_hat": 29.55549718873125,
+    "sigma_f": 0.004698385875167295,
+    "abs_err": 0.011169477935418115,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-IR014-2hp/fault",
+    "f_ref": 29.2,
+    "f_hat": 29.194787554885945,
+    "sigma_f": 0.004824985096484815,
+    "abs_err": 0.005212445114054276,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-IR014-3hp/fault",
+    "f_ref": 28.8,
+    "f_hat": 28.839568007660727,
+    "sigma_f": 0.022728139273237562,
+    "abs_err": 0.03956800766072632,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-B014-0hp/fault",
+    "f_ref": 29.933333333333334,
+    "f_hat": 29.93015012040633,
+    "sigma_f": 0.006236289979356421,
+    "abs_err": 0.003183212927002188,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-B014-1hp/fault",
+    "f_ref": 29.533333333333335,
+    "f_hat": 29.541976975990657,
+    "sigma_f": 0.007026375081029075,
+    "abs_err": 0.008643642657322204,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-B014-2hp/fault",
+    "f_ref": 29.15,
+    "f_hat": 29.14312177537958,
+    "sigma_f": 0.007683513822211262,
+    "abs_err": 0.006878224620418649,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-B014-3hp/fault",
+    "f_ref": 28.733333333333334,
+    "f_hat": 28.731849346586042,
+    "sigma_f": 0.017225063014900385,
+    "abs_err": 0.0014839867472922208,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-OR014-0hp/fault",
+    "f_ref": 29.933333333333334,
+    "f_hat": 29.92153972393698,
+    "sigma_f": 0.018649999961666785,
+    "abs_err": 0.011793609396352878,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-OR014-1hp/fault",
+    "f_ref": 29.533333333333335,
+    "f_hat": 29.535782779008194,
+    "sigma_f": 0.02552226134422285,
+    "abs_err": 0.002449445674859163,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-OR014-2hp/fault",
+    "f_ref": 29.15,
+    "f_hat": 29.127100083756208,
+    "sigma_f": 0.008124221523625838,
+    "abs_err": 0.02289991624379084,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-OR014-3hp/fault",
+    "f_ref": 28.716666666666665,
+    "f_hat": 28.75466811054049,
+    "sigma_f": 0.03707775910066047,
+    "abs_err": 0.038001443873824314,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-IR021-0hp/fault",
+    "f_ref": 29.95,
+    "f_hat": 29.930223437510904,
+    "sigma_f": 0.006543799647992013,
+    "abs_err": 0.01977656248909554,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-IR021-1hp/fault",
+    "f_ref": 29.566666666666666,
+    "f_hat": 29.563629818628176,
+    "sigma_f": 0.009048450743863396,
+    "abs_err": 0.0030368480384908025,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-IR021-2hp/fault",
+    "f_ref": 29.2,
+    "f_hat": 29.19765073339114,
+    "sigma_f": 0.008117721804765301,
+    "abs_err": 0.0023492666088600345,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-IR021-3hp/fault",
+    "f_ref": 28.8,
+    "f_hat": 28.78466378438199,
+    "sigma_f": 0.009809719924102657,
+    "abs_err": 0.01533621561801013,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-B021-0hp/fault",
+    "f_ref": 29.933333333333334,
+    "f_hat": 29.948687656633954,
+    "sigma_f": 0.013220924356934897,
+    "abs_err": 0.015354323300620365,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-B021-1hp/fault",
+    "f_ref": 29.566666666666666,
+    "f_hat": 29.55226757204299,
+    "sigma_f": 0.008784747008986064,
+    "abs_err": 0.014399094623676945,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-B021-2hp/fault",
+    "f_ref": 29.233333333333334,
+    "f_hat": 29.211007639388498,
+    "sigma_f": 0.011600785209654386,
+    "abs_err": 0.02232569394483619,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-B021-3hp/fault",
+    "f_ref": 28.816666666666666,
+    "f_hat": 28.80321223530625,
+    "sigma_f": 0.010920794161239082,
+    "abs_err": 0.013454431360415242,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-OR021-0hp/fault",
+    "f_ref": 29.933333333333334,
+    "f_hat": 29.9364744782439,
+    "sigma_f": 0.008856375148692489,
+    "abs_err": 0.0031411449105647193,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-OR021-1hp/fault",
+    "f_ref": 29.516666666666666,
+    "f_hat": 29.52493465890722,
+    "sigma_f": 0.0054584461257978605,
+    "abs_err": 0.008267992240554634,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-OR021-2hp/fault",
+    "f_ref": 29.133333333333333,
+    "f_hat": 29.125277133206467,
+    "sigma_f": 0.007602162617006196,
+    "abs_err": 0.008056200126866031,
+    "at_edge": false,
+    "rpm_source": "file"
+   },
+   {
+    "id": "cwru-OR021-3hp/fault",
+    "f_ref": 28.683333333333334,
+    "f_hat": 28.647120821724307,
+    "sigma_f": 0.0073936819902515605,
+    "abs_err": 0.036212511609026166,
+    "at_edge": false,
+    "rpm_source": "file"
+   }
+  ]
+ },
+ "c1": {
+  "physical": {
+   "chosen": {
+    "z_min": 25.0,
+    "m_min": 5.0,
+    "coverage": 0.6111111111111112,
+    "precision": 0.9090909090909091
+   },
+   "rule": "máx. cobertura con precisión ≥ 0,90",
+   "n_recordings": 36,
+   "rows": [
+    {
+     "unit": "cwru-IR007-0hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR007-1hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR007-2hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR007-3hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-B007-0hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-B007-1hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-B007-2hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-B007-3hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-OR007-0hp",
+     "truth": "outer",
+     "pred": "outer",
+     "reasons": [],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-OR007-1hp",
+     "truth": "outer",
+     "pred": "outer",
+     "reasons": [],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-OR007-2hp",
+     "truth": "outer",
+     "pred": "outer",
+     "reasons": [],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-OR007-3hp",
+     "truth": "outer",
+     "pred": "outer",
+     "reasons": [],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-IR014-0hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR014-1hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR014-2hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR014-3hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-B014-0hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "cage"
+    },
+    {
+     "unit": "cwru-B014-1hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "cage"
+    },
+    {
+     "unit": "cwru-B014-2hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "cage"
+    },
+    {
+     "unit": "cwru-B014-3hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "cage"
+    },
+    {
+     "unit": "cwru-OR014-0hp",
+     "truth": "outer",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-OR014-1hp",
+     "truth": "outer",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-OR014-2hp",
+     "truth": "outer",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-OR014-3hp",
+     "truth": "outer",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-IR021-0hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR021-1hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR021-2hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR021-3hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-B021-0hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-B021-1hp",
+     "truth": "ball",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-B021-2hp",
+     "truth": "ball",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-B021-3hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-OR021-0hp",
+     "truth": "outer",
+     "pred": "outer",
+     "reasons": [],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-OR021-1hp",
+     "truth": "outer",
+     "pred": "outer",
+     "reasons": [],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-OR021-2hp",
+     "truth": "outer",
+     "pred": "outer",
+     "reasons": [],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-OR021-3hp",
+     "truth": "outer",
+     "pred": "outer",
+     "reasons": [],
+     "always": "outer"
+    }
+   ]
+  },
+  "fixed2pct": {
+   "chosen": {
+    "z_min": 25.0,
+    "m_min": 5.0,
+    "coverage": 0.6111111111111112,
+    "precision": 0.9090909090909091
+   },
+   "rule": "máx. cobertura con precisión ≥ 0,90",
+   "n_recordings": 36,
+   "rows": [
+    {
+     "unit": "cwru-IR007-0hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR007-1hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR007-2hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR007-3hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-B007-0hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-B007-1hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-B007-2hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-B007-3hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-OR007-0hp",
+     "truth": "outer",
+     "pred": "outer",
+     "reasons": [],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-OR007-1hp",
+     "truth": "outer",
+     "pred": "outer",
+     "reasons": [],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-OR007-2hp",
+     "truth": "outer",
+     "pred": "outer",
+     "reasons": [],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-OR007-3hp",
+     "truth": "outer",
+     "pred": "outer",
+     "reasons": [],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-IR014-0hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR014-1hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR014-2hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR014-3hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-B014-0hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "cage"
+    },
+    {
+     "unit": "cwru-B014-1hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "cage"
+    },
+    {
+     "unit": "cwru-B014-2hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "cage"
+    },
+    {
+     "unit": "cwru-B014-3hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "cage"
+    },
+    {
+     "unit": "cwru-OR014-0hp",
+     "truth": "outer",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-OR014-1hp",
+     "truth": "outer",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-OR014-2hp",
+     "truth": "outer",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-OR014-3hp",
+     "truth": "outer",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-IR021-0hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR021-1hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR021-2hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR021-3hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-B021-0hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-B021-1hp",
+     "truth": "ball",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-B021-2hp",
+     "truth": "ball",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-B021-3hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-OR021-0hp",
+     "truth": "outer",
+     "pred": "outer",
+     "reasons": [],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-OR021-1hp",
+     "truth": "outer",
+     "pred": "outer",
+     "reasons": [],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-OR021-2hp",
+     "truth": "outer",
+     "pred": "outer",
+     "reasons": [],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-OR021-3hp",
+     "truth": "outer",
+     "pred": "outer",
+     "reasons": [],
+     "always": "outer"
+    }
+   ]
+  }
+ }
+}

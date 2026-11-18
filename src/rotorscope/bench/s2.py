@@ -52,16 +52,24 @@ class RecEvidence:
     clipped: bool
 
 
-def recording_evidence(rec: Recording, geoms: dict[str, BearingGeometry], policy_clip: float,
-                       shaft_k_max: int = 0) -> RecEvidence:
-    """Espectro de envolvente de la grabación COMPLETA en la banda de máxima SK, y evidencia con cada geometría."""
-    rpm = rec.meta["rpm"]
-    assert isinstance(rpm, float)
+def envelope_of(rec: Recording) -> tuple[Array, Array, tuple[float, float]]:
+    """Espectro de envolvente de la grabación COMPLETA en la banda de máxima SK, hasta f_max_env."""
     band = max_sk_band(rec.signal, rec.fs)
     f, a = envelope_spectrum(rec.signal, rec.fs, band)
     sel = f <= CONFIG["f_max_env"]
-    f, a = f[sel], a[sel]
-    ev = {name: evidence(a, f, rpm / 60.0, g, CONFIG["tol"], shaft_k_max) for name, g in geoms.items()}
+    return f[sel], a[sel], band
+
+
+def recording_evidence(rec: Recording, geoms: dict[str, BearingGeometry], policy_clip: float,
+                       shaft_k_max: int = 0, f_shaft: float | None = None,
+                       sigma_f: float | None = None) -> RecEvidence:
+    """Espectro de envolvente de la grabación COMPLETA en la banda de máxima SK, y evidencia con cada geometría.
+    Por defecto f_eje = velocidad registrada; PROTOCOL_v4 pasa f_eje estimada y σ_f (tolerancia física de C1)."""
+    rpm = rec.meta["rpm"]
+    assert isinstance(rpm, float)
+    fsh = rpm / 60.0 if f_shaft is None else f_shaft
+    f, a, band = envelope_of(rec)
+    ev = {name: evidence(a, f, fsh, g, CONFIG["tol"], shaft_k_max, sigma_f) for name, g in geoms.items()}
     return RecEvidence(f, a, band, ev, is_clipped(rec.signal, policy_clip))
 
 
@@ -89,13 +97,23 @@ def _apply(rows: list[dict[str, Any]], evs: list[RecEvidence], geoms: dict[str, 
 
 
 # ----------------------------------------------------------------------------------------------- CWRU (desarrollo)
-def calibrate_cwru(root: Path, shaft_k_max: int = 0, overlap_rule: str = "none") -> dict[str, Any]:
+def calibrate_cwru(root: Path, shaft_k_max: int = 0, overlap_rule: str = "none",
+                   estimated_speed: bool = False, seed: int = 20261118, physical: bool = True) -> dict[str, Any]:
     """Regla fijada de antemano: máxima cobertura con precisión ≥ 0,90 en CWRU; empate → mayor z_min y m_min.
     Si ningún par llega a 0,90: el de mayor precisión con cobertura ≥ 0,30. Con shaft_k_max/overlap_rule se calibra
-    la variante con la regla C1 (PROTOCOL_v3)."""
+    la variante con la regla C1 (PROTOCOL_v3). Con estimated_speed (PROTOCOL_v4) f_eje = f̂ del espectro y el solape
+    se decide con la tolerancia física (σ_f por bootstrap de segmentos); con physical=False, con el 2 % fijo."""
+    from rotorscope.speed import estimate_shaft_frequency
+
     geoms = {"cwru": cwru.GEOMETRY}
     recs = [r for r in cwru.load_all(root) if r.meta["state"] == "fault"]
-    evs = [recording_evidence(r, geoms, 1e-4, shaft_k_max) for r in recs]
+    if estimated_speed:
+        ests = [estimate_shaft_frequency(r.signal, r.fs, float(r.meta["rpm"]) / 60.0, seed=seed)  # type: ignore[arg-type]
+                for r in recs]
+        evs = [recording_evidence(r, geoms, 1e-4, shaft_k_max, e.f_hat, e.sigma_f if physical else None)
+               for r, e in zip(recs, ests, strict=True)]
+    else:
+        evs = [recording_evidence(r, geoms, 1e-4, shaft_k_max) for r in recs]
     base = [{"unit": str(r.meta["bearing_id"]), "state": "fault", "truth": str(r.meta["fault_type"]), "alarm": True,
              "rpm": float(r.meta["rpm"]), } for r in recs]  # type: ignore[arg-type]
     fs = [r.fs for r in recs]

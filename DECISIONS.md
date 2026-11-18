@@ -101,3 +101,48 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
   subtítulo de `fig_recording_alarm.png` (salía cortado) y el eje de `fig_severity.png` desde metrics.json; `--replot`
   incluye ahora S3. Ningún número cambia.
 
+
+### 2026-11-18 · Paso 4 (decisiones de Julián tras el GO de S3; PROTOCOL_v4, antes de evaluar Paderborn)
+
+- **0. CI en el cierre de sesión.** CLAUDE.md, punto 1: tras el push, `gh run list --limit 3` y reportar su estado; si
+  falla, arreglarlo antes de marcar COMPLETADO. Comprobado al empezar el paso: los 3 últimos runs (hasta `209a446`)
+  en verde.
+- **1. Escenario I: no se cambia α.** El combinado de Bonferroni requiere **n_cal ≥ 2/α − 1 ventanas sanas de
+  calibración (39 para α = 0,05)**. En Ottawa-I hay 20 (2 s de calibración con ventanas de 0,1 s): inalcanzable por el
+  diseño del dataset, no por el método. Documentado en BENCHMARK.md (`scripts/make_benchmark.py`) y en PROTOCOL_v4.
+  En S4 el reparto de sanos se eligió para cumplirlo: 2 rodamientos de calibración = 40 mediciones (p mínima del
+  combinado por medición 2/41 = 0,049).
+- **2. Severidad sobre scores continuos** (RMS relativo bruto y Mahalanobis bruto): τ_b de Kendall entre el nivel de
+  extensión del daño y la mediana del score por rodamiento (PROTOCOL_v4 §S4). Pre-registrada, descriptiva.
+- **3. Regla C1 revisada** (PROTOCOL_v4): f_eje estimada del espectro con σ_f por bootstrap de segmentos
+  (`rotorscope/speed.py`); tolerancia física tol_k = max(2·Δf_bin, 3·k·σ_f); regla principal "any" con esa tolerancia
+  y "any" con el 2 % fijo por transparencia. **Motivada por los resultados de Ottawa (S2/S3); Paderborn es su primera
+  prueba independiente.** Validación del estimador en CWRU (desarrollo): error absoluto mediano 0,010 Hz, máximo
+  0,16 Hz, |error| ≤ 3σ_f en el 95 % (`results/dev/s4_calibration.json`). En Ottawa se valida dentro de
+  `bench.final --step s4` (solo se reporta). z_min = 25 y m_min = 5 con las dos reglas, recalibrados solo con CWRU.
+- **4. Persistencia.** `results/<paso>/per_window.parquet` (zstd) para lo que es por ventana; metrics.json con
+  agregados y resultados por unidad. **Migración de S3 sin reevaluar** (`scripts/migrate_s3_parquet.py`): 25 200
+  ventanas → parquet de 158 kB; metrics.json de 1,8 MB a 763 kB; metrics.json nuevo + parquet reproducen exactamente
+  el original, y los agregados por unidad (medianas, p mínima observada, ventanas bajo cada α, alarma ≥ 3 de 30,
+  AUROC sobre p) coinciden. **Hallazgo preexistente en S3**: los scores por ventana se habían guardado redondeados a 6
+  decimales y, en el XGBoost source-only (scores ≈ 0), eso crea empates: 18 AUROC por unidad guardados (calculados
+  antes de redondear) no se reproducen desde los scores guardados (diferencia máxima 0,014). No cambia ningún número
+  publicado; el parquet de pasos nuevos guarda float64 sin redondear.
+- **Datos de Paderborn**: no requieren registro (servidor oficial de la universidad); descargados con permiso de
+  Julián (`scripts/get_paderborn.py`, SHA-256 registrados). **Licencia CC BY-NC 4.0** (uso académico no comercial con
+  cita): Rotorscope no redistribuye los datos.
+- **Auditoría antes de evaluar** (`scripts/audit_paderborn.py`, solo metadatos y hojas de datos; nunca la vibración):
+  2560 ficheros; `N15_M01_F10_KA08_2.mat` ilegible → excluido; mediciones de 39–46 ventanas; par registrado ≠ nominal
+  (no se usa). **Las hojas de datos dan dos geometrías**: 29,05 mm de diámetro primitivo (IBU, MTK) y 28,55 mm (FAG:
+  KA04, KA15, KB24, KB27, KI16, KI21) → geometría por rodamiento. Consecuencia calculada solo con la geometría y
+  escrita en el protocolo antes de evaluar: en los FAG la BSF (1,997·f_eje) cae sobre 2·f_eje incluso con la
+  tolerancia física → esos 6 rodamientos se abstendrán siempre con "any" (cobertura máxima del análisis principal
+  7/11); con el 2 % fijo se abstiene todo.
+- **Reparto de sanos de S4** (fijado antes de evaluar): línea base K001, calibración K002 y K003, test K004–K006.
+- **Escenario C**: "intra-medición" no es viable (40 ventanas por medición; los dañados no tienen tramo sano) →
+  bloques temporales de mediciones consecutivas del mismo rodamiento (1–10 / 11–15 / 16–20), solo validez. Declarado
+  como desviación en PROTOCOL_v4.
+- **Prueba del código antes de congelar**: `s4.run_final` se ejecutó de punta a punta con mediciones SINTÉTICAS (no
+  Paderborn). Reveló que, con un único conjunto de calibración, el FPR por ventana condicionado a esa calibración varía
+  ±0,013 alrededor de 0,047 aunque los datos sean intercambiables (simulación con 30 semillas); el IC jerárquico no
+  incluye esa variabilidad. Se mantiene la regla de violación de S1–S3 y se declara la limitación en el protocolo.

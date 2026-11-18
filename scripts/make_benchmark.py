@@ -1,4 +1,4 @@
-"""Genera BENCHMARK.md SOLO a partir de results/s1, results/s2 y results/s3 (ningún número escrito a mano).
+"""Genera BENCHMARK.md SOLO a partir de results/s1–s4 (ningún número escrito a mano).
 
 Uso: uv run python scripts/make_benchmark.py
 """
@@ -94,20 +94,100 @@ def ident(s2: dict[str, Any], s3: dict[str, Any]) -> list[str]:
             f"{ci(x['xgb_minus_s2_always'], 'point')}. Predicciones del XGBoost: {x['xgb_pred_counts']}."]
 
 
+COND_ES = {"N15_M07_F10": "1500 rpm · 0,7 Nm · 1000 N", "N09_M07_F10": "900 rpm · 0,7 Nm · 1000 N",
+           "N15_M01_F10": "1500 rpm · 0,1 Nm · 1000 N", "N15_M07_F04": "1500 rpm · 0,7 Nm · 400 N"}
+
+
+def _v(d: dict[str, Any]) -> str:
+    if not d.get("attainable", True):
+        return "no alcanzable"
+    return ci(d) + (" **violación**" if d.get("violation") else "")
+
+
+def _nan(x: Any) -> bool:
+    return x is None or (isinstance(x, float) and math.isnan(x))
+
+
+def paderborn(s4: dict[str, Any], h4: str) -> list[str]:
+    c0 = "N15_M07_F10"
+    A = s4["A"]
+    L = ["## Paderborn (banco independiente, Paso 4)", "",
+         f"Generado desde `results/s4` (commit de evaluación `{h4}`, `PROTOCOL.md` v4). KAt Bearing DataCenter "
+         "(Universität Paderborn, CC BY-NC 4.0): 32 rodamientos 6203 — 6 sanos (1 línea base, 2 calibración, 3 test), "
+         "12 con daño artificial y 14 con daño real —, 4 condiciones, 20 mediciones de 4 s por rodamiento y condición. "
+         "IC 95 %: bootstrap jerárquico (rodamientos y mediciones). Alarma por medición con α = 0,05.", "",
+         f"**Veredictos S4:** detección {s4['verdict_detection']} · identificación {s4['verdict_identification']}.", "",
+         f"### Detección · A, misma condición ({COND_ES[c0]})", "",
+         "| método | FPR por ventana, α = 0,05 (3 sanos) | FPR por medición | detecta daño artificial (12) | detecta daño "
+         "real (14) | AUROC p artificial | AUROC p real |", "|---|---|---|---|---|---|---|"]
+    for m, mm in A[c0]["methods"].items():
+        L.append(f"| {NAMES[m]} | {_v(mm['validity']['0.05'])} | {_v(mm['measurement_fpr'])} | "
+                 f"{ci(mm['detection']['artificial'])} | {ci(mm['detection']['real'])} | "
+                 f"{ci(mm['auroc_p']['artificial'])} | {ci(mm['auroc_p']['real'])} |")
+    L += ["", "### Detección del combinado en cada condición y escenario", "",
+          "| escenario | calibrado en → probado en | FPR por ventana, α = 0,05 | FPR por medición | detecta daño real |",
+          "|---|---|---|---|---|"]
+    for c, b in A.items():
+        mm = b["methods"]["combo"]
+        L.append(f"| A | {COND_ES[c]} | {_v(mm['validity']['0.05'])} | {_v(mm['measurement_fpr'])} | "
+                 f"{ci(mm['detection']['real'])} |")
+    for name, key in (("B", "B"), ("B + recalibración en c' (variante)", "B_recal")):
+        for k, b in s4.get(key, {}).items():
+            c, d = k.split("->")
+            mm = b["methods"]["combo"]
+            L.append(f"| {name} | {COND_ES[c]} → {COND_ES[d]} | {_v(mm['validity']['0.05'])} | "
+                     f"{_v(mm['measurement_fpr'])} | {ci(mm['detection']['real'])} |")
+    L += ["", "### Validez en el mismo rodamiento (C: mediciones 1–10 línea base, 11–15 calibración, 16–20 test)", "",
+          "| condición | combinado, sanos (6), α = 0,05 | combinado, dañados (26), α = 0,05 | RMS, sanos, α = 0,05 |",
+          "|---|---|---|---|"]
+    for c, b in s4["C"].items():
+        L.append(f"| {COND_ES[c]} | {_v(b['combo']['healthy']['validity']['0.05'])} | "
+                 f"{_v(b['combo']['damaged']['validity']['0.05'])} | {_v(b['rms']['healthy']['validity']['0.05'])} |")
+    L += ["", "### Identificación (regla C1 revisada; primera prueba independiente)", "",
+          "| regla de solape | grupo | n rodamientos | cobertura | precisión condicionada | 'siempre diagnosticar' |",
+          "|---|---|---|---|---|---|"]
+    rule_es = {"physical": "tolerancia física (principal)", "fixed2pct": "2 % fijo (transparencia)"}
+    grp_es = {"real_single": "daño real, una pista", "artificial": "daño artificial", "multiple": "daño real, dos pistas"}
+    for rule, rr in s4["identification"].items():
+        for g, mm in rr["by_condition"][c0].items():
+            prec = "— (no diagnostica)" if _nan(mm["precision"]["point"]) else ci(mm["precision"], "point")
+            L.append(f"| {rule_es[rule]} | {grp_es[g]} | {mm['n_units']} | {ci(mm['coverage'], 'point')} | {prec} | "
+                     f"{ci(mm['always_precision'], 'point')} |")
+    L += ["", f"Condición {COND_ES[c0]}. El resto de condiciones está en `results/s4/report.md`.", "",
+          "### Severidad (τ_b de Kendall entre nivel de daño y score bruto; no calibrada)", "",
+          "| método | daño artificial | daño real |", "|---|---|---|"]
+    for m, sv in A[c0]["severity"].items():
+        a, r = sv["artificial"], sv["real"]
+        L.append(f"| {NAMES[m]} | {a['tau_b']:.2f} [{a['lo']:.2f}; {a['hi']:.2f}] | "
+                 f"{r['tau_b']:.2f} [{r['lo']:.2f}; {r['hi']:.2f}] |".replace(".", ","))
+    L += ["", "### Velocidad de giro estimada (f̂, C1 revisada)", "",
+          "| datos | n | error mediano (Hz) | error máximo (Hz) | σ_f mediana (Hz) | error ≤ 3σ_f |",
+          "|---|---|---|---|---|---|"]
+    for name, sv in s4["speed"].items():
+        L.append(f"| {name} | {sv['n']} | {sv['abs_err_hz']['median']:.3f} | {sv['abs_err_hz']['max']:.3f} | "
+                 f"{sv['sigma_f_median']:.3f} | {100 * sv['frac_within_3sigma']:.0f} % |".replace(".", ","))
+    return L + [""]
+
+
 def main() -> None:
     s1, h1 = load("s1")
     s2, h2 = load("s2")
     s3, h3 = load("s3")
     det = s3["detection_main"]
-    L = ["# BENCHMARK v1 — Rotorscope", "",
-         "Generado por `scripts/make_benchmark.py` a partir de `results/s1`, `results/s2` y `results/s3` (ningún número "
-         f"escrito a mano). Commits de evaluación: S1 `{h1}`, S2 `{h2}`, S3 `{h3}`. Protocolos: `PROTOCOL.md` v1–v3.", "",
+    has4 = (ROOT / "results" / "s4" / "metrics.json").exists()
+    s4, h4 = load("s4") if has4 else ({}, "")
+    L = [f"# BENCHMARK {'v2' if has4 else 'v1'} — Rotorscope", "",
+         "Generado por `scripts/make_benchmark.py` a partir de `results/` (ningún número escrito a mano). Commits de "
+         f"evaluación: S1 `{h1}`, S2 `{h2}`, S3 `{h3}`" + (f", S4 `{h4}`" if has4 else "") + ". Protocolos: "
+         f"`PROTOCOL.md` v1–v{4 if has4 else 3}.", "",
          "Datos de test: Ottawa (UORED-VAFCLS, CC BY 4.0), 20 rodamientos con grabaciones sano / en desarrollo / fallo "
          "de 10 s. **Análisis principal: rodamientos 1–10 y 16–20 (n = 15)**; los de bola 11–15 tienen la carga "
          "confundida con el fallo y se reportan aparte en `results/s3/report.md`. Desarrollo: CWRU. Unidad "
          "independiente: el rodamiento. IC 95 %: bootstrap por rodamiento (2000 réplicas, semilla 20261118) o "
          "Clopper-Pearson para proporciones de rodamientos.", "",
          f"**Veredictos de los protocolos:** S1 {s1['verdict']} · S2 {s2['verdict']} · S3 {s3['verdict']}.", "",
+         *([f"**Paderborn (S4):** detección {s4['verdict_detection']} · identificación "
+            f"{s4['verdict_identification']} (sección más abajo).", ""] if has4 else []),
          "## Hipótesis", "",
          "- Detección: los p-valores conformales son válidos (P(p ≤ α) ≤ α, marginal y por ventana) si las ventanas sanas "
          "de calibración y de test son intercambiables. En el escenario I (mismo rodamiento, minutos de diferencia) es "
@@ -117,7 +197,10 @@ def main() -> None:
          "- Las puntuaciones no son probabilidades.", "",
          "## Detección", "", "### Intra-unidad (escenario I: calibrado con el mismo rodamiento sano)", "",
          *detection(det, "I"), "",
-         "En I el combinado tiene p mínima 2/21 = 0,095: con α = 0,05 no puede alarmar (\"no alcanzable\").", "",
+         "En I el combinado tiene p mínima 2/21 = 0,095: con α = 0,05 no puede alarmar (\"no alcanzable\"). El "
+         "combinado de Bonferroni necesita **n_cal ≥ 2/α − 1 ventanas sanas de calibración (39 para α = 0,05)**. En "
+         "Ottawa-I solo hay 20 (2 s de calibración en una grabación sana de 10 s con ventanas de 0,1 s): es inalcanzable "
+         "por el diseño del dataset, no por el método. No se cambia α (decisión de Julián, 2026-11-18).", "",
          "### Entre unidades (escenario II: rodamiento nuevo, calibrado con los demás)", "",
          *detection(det, "II"), "",
          "## Identificación (tipo de defecto)", "",
@@ -127,6 +210,7 @@ def main() -> None:
          "## Severidad ordinal", "",
          "Proporción de rodamientos con mediana sano < en desarrollo < fallo. **No es una severidad calibrada.**", "",
          *severity(det), "",
+         *(paderborn(s4, h4) if has4 else []),
          "## Qué NO demuestra", "",
          "- Nada a nivel industrial: es validación de nivel 1–2 (bancos de laboratorio, fallos acelerados o sembrados).",
          "- n = 15 rodamientos en el análisis principal (5 por tipo de fallo): los IC son anchos y las diferencias "
@@ -141,6 +225,9 @@ def main() -> None:
          "- La severidad sobre p-valores se satura en la p mínima: casi nunca separa 'en desarrollo' de 'fallo'. No dice "
          "que los métodos no ordenen la severidad, sino que el p-valor no sirve para medirla.",
          "- La re-evaluación de S2 con la regla C1 no es independiente.",
+         *(["- Paderborn: solo 3 rodamientos sanos de test; la validez se mide con IC muy anchos. Los rodamientos con "
+            "daño artificial no se rodaron y los sanos sí: parte de la diferencia puede deberse al rodaje.",
+            "- La regla C1 revisada se ha probado en un solo banco independiente (Paderborn)."] if has4 else []),
          "- El XGBoost source-only no se ajustó a Ottawa a propósito: mide el cambio de dominio, no lo mejor que puede "
          "hacer un modelo supervisado.", "",
          "## Cómo reproducir", "", "```bash", "uv sync --all-groups", "uv run python scripts/get_data.py",
@@ -148,7 +235,10 @@ def main() -> None:
          "uv run python -m rotorscope.bench.dev --step s3   # desarrollo en CWRU (umbrales, source-only)",
          "uv run python -m rotorscope.bench.final           # S1 (una vez por protocolo)",
          "uv run python -m rotorscope.bench.final --step s2 # S2",
-         "uv run python -m rotorscope.bench.final --step s3 # S3", "uv run python scripts/make_benchmark.py", "```", "",
+         "uv run python -m rotorscope.bench.final --step s3 # S3",
+         "uv run python scripts/get_paderborn.py            # Paderborn: 32 .rar del servidor oficial (≈ 5 GB)",
+         "uv run python -m rotorscope.bench.dev --step s4   # f̂ y umbrales en CWRU",
+         "uv run python -m rotorscope.bench.final --step s4 # S4", "uv run python scripts/make_benchmark.py", "```", "",
          "`bench.final` se niega a ejecutarse si PROTOCOL.md tiene cambios sin guardar o si `results/<paso>/` ya existe.",
          ""]
     (ROOT / "BENCHMARK.md").write_text("\n".join(L), encoding="utf-8")

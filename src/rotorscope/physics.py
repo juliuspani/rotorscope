@@ -56,8 +56,18 @@ class DefectEvidence:
 
 
 def shaft_overlap(f_line: float, f_shaft: float, tol: float, k_max: int) -> bool:
-    """Regla C1: la ventana de búsqueda ±tol·f_line contiene algún armónico k·f_eje (k = 1..k_max)."""
+    """Regla C1 (PROTOCOL_v3): la ventana de búsqueda ±tol·f_line contiene algún armónico k·f_eje (k = 1..k_max)."""
     return any(abs(f_line - k * f_shaft) <= tol * f_line for k in range(1, k_max + 1))
+
+
+def physical_tolerance(k: int, sigma_f: float, df_bin: float) -> float:
+    """Regla C1 revisada (PROTOCOL_v4, b): tol_k = max(2·Δf_bin, 3·k·σ_f) para el armónico k del eje."""
+    return max(2.0 * df_bin, 3.0 * k * sigma_f)
+
+
+def shaft_overlap_physical(f_line: float, f_shaft: float, sigma_f: float, df_bin: float, k_max: int) -> bool:
+    """Regla C1 revisada: la línea está a ≤ tol_k de algún armónico k·f_eje (k = 1..k_max)."""
+    return any(abs(f_line - k * f_shaft) <= physical_tolerance(k, sigma_f, df_bin) for k in range(1, k_max + 1))
 
 
 def _peak_z(freqs: Array, spec: Array, target: float, tol: float, f_shaft: float, label: str) -> Peak:
@@ -78,19 +88,27 @@ def _peak_z(freqs: Array, spec: Array, target: float, tol: float, f_shaft: float
 
 
 def evidence(env_spectrum: Array, freqs: Array, f_shaft: float, geom: BearingGeometry,
-             tol: float = 0.02, shaft_k_max: int = 0) -> dict[str, DefectEvidence]:
+             tol: float = 0.02, shaft_k_max: int = 0, sigma_f: float | None = None) -> dict[str, DefectEvidence]:
     """Evidencia por defecto: score = media de los z de los armónicos 1–3 de su frecuencia característica.
 
     Con shaft_k_max > 0 (regla C1, PROTOCOL_v3) las líneas cuya ventana de búsqueda contiene un armónico k·f_eje
     (k = 1..shaft_k_max) no cuentan: el score es la media de los z de las líneas utilizables (NaN si no queda ninguna).
+    Con sigma_f (regla C1 revisada, PROTOCOL_v4) el solape se decide con la tolerancia física
+    tol_k = max(2·Δf_bin, 3·k·σ_f) en lugar del ±tol·f_line fijo; Δf_bin = resolución de ``freqs``.
     Bandas laterales (se reportan, no entran en el score): BPFI ± f_eje y BSF ± FTF en el primer armónico.
     """
     f = defect_frequencies(geom, f_shaft)
     out: dict[str, DefectEvidence] = {}
     for name, defect in DEFECT_OF.items():
         peaks = [_peak_z(freqs, env_spectrum, k * f[name], tol, f_shaft, f"{k}×{name}") for k in HARMONICS]
+        df_bin = float(freqs[1] - freqs[0])
         for p in peaks:
-            p.usable = not (shaft_k_max > 0 and shaft_overlap(p.f_expected, f_shaft, tol, shaft_k_max))
+            if shaft_k_max <= 0:
+                continue
+            if sigma_f is None:
+                p.usable = not shaft_overlap(p.f_expected, f_shaft, tol, shaft_k_max)
+            else:
+                p.usable = not shaft_overlap_physical(p.f_expected, f_shaft, sigma_f, df_bin, shaft_k_max)
         zs = [p.z for p in peaks if p.usable]
         score = float(np.mean(zs)) if zs and np.all(np.isfinite(zs)) else float("nan")
         side: list[Peak] = []

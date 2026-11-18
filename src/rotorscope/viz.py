@@ -264,3 +264,93 @@ def s3_severity_figure(data: dict[str, dict[str, dict[str, Any]]], names: dict[s
     ax.set_ylim(0, 1.2)
     ax.set_yticks(np.linspace(0, 1, 6))
     _save(fig, out)
+
+
+# ----------------------------------------------------------------------------------------------- S4 (Paderborn)
+def cond_es(cond: str) -> str:
+    """N15_M07_F10 → '1500 rpm · 0,7 Nm · 1000 N' (velocidad, par de carga, fuerza radial)."""
+    n, m, f = cond.split("_")
+    return f"{int(n[1:]) * 100} rpm · {num(int(m[1:]) / 10)} Nm · {int(f[1:]) * 100} N"
+
+
+def _cond_short(cond: str) -> str:
+    """N15_M07_F10 → '1500/0,7/1000' (rpm/Nm/N)."""
+    n, m, f = cond.split("_")
+    return f"{int(n[1:]) * 100}/{num(int(m[1:]) / 10)}/{int(f[1:]) * 100}"
+
+
+def s4_validity_figure(data: dict[str, dict[str, dict[str, Any]]], alpha: float, out: Path) -> None:
+    """data[escenario][condición o par] = {mean, lo, hi, violation} del FPR por ventana con α. Escala logarítmica;
+    los valores por debajo de 0,1 % se dibujan en 0,1 %."""
+    floor = 1e-3
+    labels, vals, colors = [], [], []
+    for scen, d in data.items():
+        for k, v in d.items():
+            labels.append(f"{scen}  " + "  →  ".join(_cond_short(c) for c in k.split("->")))
+            vals.append([max(floor, v[q]) for q in ("mean", "lo", "hi")])
+            colors.append("#B23A48" if v.get("violation") else ACCENT)
+    y = np.arange(len(labels))[::-1]
+    arr = np.array(vals)
+    fig, ax = plt.subplots(figsize=(9, 0.3 * len(labels) + 2.6))
+    ax.errorbar(arr[:, 0], y, xerr=[arr[:, 0] - arr[:, 1], arr[:, 2] - arr[:, 0]], fmt="none", ecolor=LIGHT, lw=1.2)
+    ax.scatter(arr[:, 0], y, c=colors, s=18, zorder=3)
+    ax.axvline(alpha, color="black", ls="--", lw=0.8, label=f"Falsas alarmas prometidas, máximo (α = {_pct(alpha)})")
+    ax.scatter([], [], c="#B23A48", s=18, label="Promesa incumplida (todo el IC a la derecha de la línea)")
+    ax.set_yticks(y, labels, fontsize=7.5)
+    ax.set_xscale("log")
+    ax.set_xlim(floor * 0.8, 1.0)
+    ax.xaxis.set_major_formatter(PCT)
+    ax.set_xlabel("Falsas alarmas reales en máquinas sanas (FPR por ventana, %, escala logarítmica)")
+    ax.set_title("¿Se cumplen las falsas alarmas prometidas? Paderborn, score combinado\n"
+                 "A = calibrado y probado en la misma condición · B = calibrado en una y probado en otra · "
+                 "C = mismo rodamiento\nCondición = rpm/Nm/N · punto = estimación, barra = IC 95 % · "
+                 "a la derecha de la línea = más de lo prometido", fontsize=9)
+    ax.legend(frameon=False, fontsize=7.5, loc="upper left", bbox_to_anchor=(0.0, -0.09), ncol=2)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, bbox_inches="tight")  # las etiquetas largas no caben con tight_layout
+    plt.close(fig)
+
+
+def s4_detection_figure(data: dict[str, dict[str, dict[str, float]]], names: dict[str, str], cond: str,
+                        out: Path) -> None:
+    """data[método] = {"artificial": {mean, lo, hi}, "real": {mean, lo, hi}} de la detección por medición."""
+    fig, ax = plt.subplots(figsize=(8.5, 4.6))
+    methods = list(names)
+    groups = {"Daño artificial (sembrado)": [(data[m]["artificial"]["mean"], data[m]["artificial"]["lo"],
+                                              data[m]["artificial"]["hi"]) for m in methods],
+              "Daño real (ensayo de vida)": [(data[m]["real"]["mean"], data[m]["real"]["lo"], data[m]["real"]["hi"])
+                                             for m in methods]}
+    _bars(ax, groups, [names[m] for m in methods], {"Daño artificial (sembrado)": LIGHT,
+                                                    "Daño real (ensayo de vida)": ACCENT})
+    ax.set_ylabel("Mediciones con alarma\n(detección por medición, %)")
+    ax.set_title(f"¿Detecta los daños? Paderborn, misma condición (escenario A)\n{cond_es(cond)} · alarma con "
+                 "α = 5 % · barras: IC 95 % por rodamiento", fontsize=10)
+    ax.legend(frameon=False, fontsize=8, loc="upper left")
+    ax.set_ylim(0, 1.2)
+    ax.set_yticks(np.linspace(0, 1, 6))
+    _save(fig, out)
+
+
+def s4_envelope_figure(env: tuple[Array, Array, tuple[float, float]], f_shaft: float, geom: Any, code: str,
+                       cond: str, n: int, out: Path, f_max: float = 400.0) -> None:
+    """Espectro de envolvente de una medición con f_eje estimada; marca BPFO 1–3× y los armónicos del eje."""
+    from rotorscope.physics import defect_frequencies
+
+    f, a, band = env
+    sel = (f > 1) & (f <= f_max)
+    fig, ax = plt.subplots(figsize=(8.5, 3.9))
+    ax.plot(f[sel], a[sel], color=GREY, lw=0.7)
+    _shaft_lines(ax, f_shaft, f_max)
+    bpfo = defect_frequencies(geom, f_shaft)["BPFO"]
+    for k in (1, 2, 3):
+        ax.axvline(k * bpfo, color=ACCENT, ls="--", lw=1.1, label="Huella de pista exterior (BPFO), 1–3×" if k == 1
+                   else None)
+        ax.text(k * bpfo, ax.get_ylim()[1] * 0.97, f" {k}×", color=ACCENT, fontsize=8, va="top")
+    ax.yaxis.set_major_formatter(COMMA)
+    ax.set_xlabel(X_ENV)
+    ax.set_ylabel(Y_ENV)
+    ax.set_title(f"¿Qué pieza falla? Rodamiento {code} (Paderborn, daño real en pista exterior)\n{cond_es(cond)}, "
+                 f"medición {n} · banda {band[0]:.0f}–{band[1]:.0f} Hz · el eje gira {num(f_shaft, 2)} veces por "
+                 "segundo (f_eje estimada)", fontsize=10)
+    ax.legend(frameon=False, fontsize=8, loc="upper right")
+    _save(fig, out)

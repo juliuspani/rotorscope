@@ -131,3 +131,63 @@ bolas y en la ficha CAD del 203K. El "8 × 17/64" que aparece en Timken es del M
 203KD. Por eso la geometría FAFNIR viene del artículo del dataset, que el plan admite como fuente citable. Las dos
 geometrías son casi idénticas (diferencia ≈ 0,1 %), así que la regla de las dos geometrías apenas discrimina. Lo que
 no se sabe es qué modelo monta cada rodamiento, y eso no lo resuelve ninguna fuente disponible.
+
+## 3. Paderborn — KAt Bearing DataCenter — rol: TEST (Paso 4, banco independiente)
+
+- **Fuente**: Chair of Design and Drive Technology (KAt), Universität Paderborn. Descarga oficial **sin registro**:
+  https://groups.uni-paderborn.de/kat/BearingDataCenter/ (un `.rar` por rodamiento, ≈ 160 MB; 32 ficheros, ≈ 5,1 GB;
+  26 GB descomprimidos). `scripts/get_paderborn.py` descarga, registra el SHA-256 de cada `.rar` en
+  `scripts/data_hashes.json` y `data/MANIFEST.json`, y extrae cada uno en su carpeta `data/paderborn/<código>/` con el
+  `tar` de Windows (libarchive). Descargado el 2026-11-18 (ficheros del servidor de 2016).
+- **Documentación**: Lessmeier, Kimotho, Zimmer y Sextro, "Condition Monitoring of Bearing Damage in Electromechanical
+  Drive Systems by Using Motor Current Signals of Electric Motors: A Benchmark Data Set for Data-Driven Classification",
+  European Conference of the PHM Society, 2016 (tablas 4–7). Cada `.rar` trae la hoja de datos del rodamiento
+  (`<código>.pdf`) y el registro de medida (`measuring_log_<código>.pdf`).
+- **Licencia: CC BY-NC 4.0** (artículo, §6: "Noncommercial academic use of the data is explicitly allowed, but a
+  citation of the origin is required"). Rotorscope no redistribuye los datos (`data/` está en `.gitignore`); el código
+  (MIT) solo los lee. Cualquier uso comercial de los datos exige contactar con los autores.
+
+### Estructura (auditoría 2026-11-18, `scripts/audit_paderborn.py`; solo metadatos, nunca el contenido de la vibración)
+- Ficheros `{condición}_{código}_{n}.mat`, n = 1..20, 4 condiciones × 32 rodamientos = **2560 ficheros, ninguno falta**.
+  Variable = nombre del fichero; struct con `Y` (7 canales): `force`, `speed` (rpm) y `torque` a 4 kHz,
+  `phase_current_1/2` y **`vibration_1` a 64 kHz** (acelerómetro PCB 336C04 en el alojamiento, filtro de 30 kHz),
+  `temp_2_bearing_module` a 1 Hz.
+- **`N15_M01_F10_KA08_2.mat` no se puede leer** (scipy: "Expecting matrix here") → se excluye (PROTOCOL_v4).
+- Longitud de la vibración: 249 940–299 038 muestras (3,9–4,7 s; mediana 256 001) → 39–46 ventanas de 0,1 s.
+- Velocidad registrada (mediana del canal): 1498–1502 rpm en las condiciones de 1500 y 899–900 rpm en la de 900;
+  todas dentro de ±5 % de la nominal. Fuerza radial registrada: mediana 1025–1049 N en las condiciones de 1000 N y
+  409 N en la de 400 N. **El par registrado no coincide con el nominal** (mediana 1,24 Nm donde la tabla dice 0,7 Nm y
+  0,62 Nm donde dice 0,1 Nm): se reporta y no se usa.
+
+### Condiciones (tabla 6)
+| Código | Velocidad | Par de carga | Fuerza radial |
+|---|---|---|---|
+| N15_M07_F10 (principal) | 1500 rpm | 0,7 Nm | 1000 N |
+| N09_M07_F10 | 900 rpm | 0,7 Nm | 1000 N |
+| N15_M01_F10 | 1500 rpm | 0,1 Nm | 1000 N |
+| N15_M07_F04 | 1500 rpm | 0,7 Nm | 400 N |
+
+### Unidades físicas por clase (verificadas con las tablas 4, 5 y 7 del artículo)
+| Clase | Rodamientos | n |
+|---|---|---|
+| Sanos (rodados 1 – > 50 h) | K001–K006 | 6 |
+| Daño artificial (EDM, taladro, grabador eléctrico; **no se rodaron**) | pista exterior KA01, KA03, KA05, KA06, KA07, KA08, KA09; pista interior KI01, KI03, KI05, KI07, KI08 | 12 |
+| Daño real (ensayos de vida acelerados: picaduras por fatiga o indentaciones) | pista exterior KA04, KA15, KA16, KA22, KA30; pista interior KI04, KI14, KI16, KI17, KI18, KI21; las dos pistas KB23, KB24, KB27 | 14 |
+
+Nivel de extensión del daño (tabla 2: 1 ≤ 2 mm, 2 > 2 mm, 3 > 4,5 mm) en `io/paderborn.py` (tablas 4 y 5). Los
+sanos se rodaron antes de medir y los de daño artificial no (hoja de datos: "bearing was not operated"): posible
+confusión entre "daño" y "sin rodar" en los artificiales.
+
+### Geometría (hoja de datos de cada rodamiento) — verificada
+| Campo | IBU y MTK (26 rodamientos) | FAG (KA04, KA15, KB24, KB27, KI16, KI21) |
+|---|---|---|
+| Designación | 6203 | 6203 |
+| Nº de bolas | 8 | 8 |
+| Ø bola | 6,75 mm | 6,75 mm |
+| Ø primitivo | 29,05 mm | **28,55 mm** |
+| Ángulo nominal | 0° | 0° |
+| BPFO / BPFI / BSF / FTF (× f_eje) | 3,071 / 4,929 / 2,036 / 0,384 | 3,054 / 4,946 / 1,997 / 0,382 |
+
+Fabricantes: IBU 15, MTK 11, FAG 6. Fuente de cada fila: `<código>.pdf` dentro de `<código>.rar`. En los FAG la
+frecuencia de la bola (BSF) coincide casi exactamente con 2·f_eje: la evidencia de bola no se puede separar del
+segundo armónico del eje (consecuencia en PROTOCOL_v4).

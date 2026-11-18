@@ -234,9 +234,60 @@ def replot() -> None:
         from rotorscope.bench import s3
 
         s3.figures(json.loads((out3 / "metrics.json").read_text(encoding="utf-8"))["detection_main"], out3)
+    out4 = ROOT / "results" / "s4"
+    if (out4 / "metrics.json").exists():  # S4: figuras desde metrics.json; el espectro, de su medición
+        from rotorscope.bench import s4
+        from rotorscope.io import paderborn
+
+        guarded4 = [out4 / "metrics.json", out4 / "report.md"]
+        before4 = [hashlib.sha256(f.read_bytes()).hexdigest() for f in guarded4]
+        key = ("KA04", s4.CONFIG["primary_condition"], 1)
+        ex = s4.process_measurement(str(paderborn.find_files(ROOT / "data" / "paderborn")[key]), True)
+        s4.figures(json.loads((out4 / "metrics.json").read_text(encoding="utf-8")), ex, out4)
+        assert before4 == [hashlib.sha256(f.read_bytes()).hexdigest() for f in guarded4]
     after = [hashlib.sha256(f.read_bytes()).hexdigest() for f in guarded]
     assert before == after, "replot no debe modificar metrics.json ni report.md"
     print("Figuras rehechas (metrics.json y report.md sin cambios).")
+
+
+def run_s4(commit: str) -> None:
+    """S4 (PROTOCOL_v4): Paderborn, más la validación del estimador de f_eje en CWRU y Ottawa (velocidad conocida)."""
+    from rotorscope.bench import s3, s4
+    from rotorscope.io import cwru, paderborn
+
+    out4 = ROOT / "results" / "s4"
+    if (out4 / "git_hash.txt").exists():
+        raise SystemExit("results/s4/ ya existe: bench.final se ejecuta una vez (declara PROTOCOL_vN para repetir)")
+    pad = ROOT / "data" / "paderborn"
+    files = paderborn.find_files(pad)
+    missing = [(c, k, n) for c in paderborn.ALL_CODES for k in paderborn.CONDITIONS for n in range(1, 21)
+               if (c, k, n) not in files or (c, k, n) in paderborn.UNREADABLE]
+    missing = [k for k in missing if k not in paderborn.UNREADABLE]  # excluidos en la auditoría (PROTOCOL_v4)
+    if missing:
+        raise SystemExit(f"Faltan {len(missing)} mediciones de Paderborn ({missing[:3]}...): scripts/get_paderborn.py")
+    model, info = s3.train_source(ROOT / "data" / "cwru")
+    print(f"[S4] procesando {len(files) - len(paderborn.UNREADABLE)} mediciones de Paderborn en paralelo...",
+          flush=True)
+    meas = s4.load_all(pad, model)
+    pad_rows = [{"id": f"{m.code}/{m.cond}/{m.n}", "f_ref": float(m.meta["rpm"]) / 60.0, "f_hat": m.speed.f_hat,
+                 "sigma_f": m.speed.sigma_f, "abs_err": abs(m.speed.f_hat - float(m.meta["rpm"]) / 60.0),
+                 "at_edge": m.speed.at_edge} for m in meas.values() if m.speed is not None]
+    ott = ottawa.find_files(ROOT / "data" / "ottawa")
+    speed = {"CWRU (validación)": s4.speed_summary(s4.speed_rows(cwru.load_all(ROOT / "data" / "cwru"))),
+             "Ottawa (validación)": s4.speed_summary(s4.speed_rows([ottawa.load(p) for _, p in sorted(ott.items())])),
+             "Paderborn (descriptivo, frente al canal de velocidad)": s4.speed_summary(pad_rows)}
+    manifest = json.loads((ROOT / "data" / "MANIFEST.json").read_text())
+    audit_path = pad / "audit.json"
+    audit = {"files": {k: v for k, v in manifest.items() if k.startswith("paderborn/")},
+             "audit": json.loads(audit_path.read_text(encoding="utf-8")) if audit_path.exists() else None,
+             "measurements": {f"{m.code}/{m.cond}/{m.n}": {k: m.meta[k] for k in
+                                                         ("rpm_registered", "torque_Nm", "force_N", "n_samples")}
+                              for m in meas.values()}}
+    print("[S4] evaluando escenarios A, B, C, variante e identificación...", flush=True)
+    vd, vi = s4.run_final(meas, speed, out4, commit, info, audit)
+    print(f"Veredicto S4 detección: {vd[0]}", *[f" - {r}" for r in vd[1]], sep="\n")
+    print(f"Veredicto S4 identificación: {vi[0]}", *[f" - {r}" for r in vi[1]], sep="\n")
+    print(f"→ {out4}")
 
 
 def main() -> None:
@@ -244,6 +295,9 @@ def main() -> None:
     commit = check_protocol_committed(ROOT)
     if "--replot" in sys.argv:  # solo presentación: rehace las figuras sin evaluar (ver replot)
         replot()
+        return
+    if "--step" in sys.argv and sys.argv[sys.argv.index("--step") + 1] == "s4":
+        run_s4(commit)
         return
     if "--step" in sys.argv and sys.argv[sys.argv.index("--step") + 1] == "s3":
         from rotorscope.bench import s3

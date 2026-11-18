@@ -279,3 +279,157 @@ XGBoost source-only en 1–10. Sin regla de decisión: es descriptivo.
 resultados por unidad, config.yaml, git_hash.txt y figuras). BENCHMARK.md v1 se escribe a partir de `results/s1`,
 `results/s2` y `results/s3`. Figuras con la norma "Figuras" de CLAUDE.md: AUROC por método, alarma por grabación (C3)
 y severidad ordinal.
+
+## PROTOCOL_v4 (2026-11-18) — decisiones de Julián tras el GO de S3, y sección S4
+
+Guardado en git ANTES de cualquier evaluación en Paderborn; su hash va en DECISIONS.md. S1–S3 (v1–v3) no cambian y
+sus resultados siguen publicados en `results/s1`–`results/s3`.
+
+### Cambios de v4
+1. **Escenario I: no se cambia α.** El combinado de Bonferroni necesita **n_cal ≥ 2/α − 1 ventanas sanas de
+   calibración (39 para α = 0,05)**. En Ottawa-I hay 20: es inalcanzable por el diseño del dataset (10 s de grabación
+   sana por rodamiento), no por el método. Se documenta en BENCHMARK.md.
+2. **Severidad sobre scores continuos** (RMS relativo bruto y Mahalanobis bruto), pre-registrada en §S4. La medida sobre
+   p-valores de S3 se saturaba.
+3. **Regla C1 revisada** (sustituye al 2 % fijo):
+   - (a) **f_eje estimada del espectro** (`rotorscope.speed.estimate_shaft_frequency`): señal bajada a ≈ 2 kHz
+     (`resample_poly`), segmentos de 1 s sin solape, Hann, relleno de ceros ×16, espectro de potencia medio; f̂ = pico
+     máximo en ±5 % de la velocidad de referencia (registrada; nominal si falta), con interpolación parabólica sobre
+     log-potencia (sin interpolar si el máximo cae en el borde, que se marca). **σ_f = desviación típica de f̂ en 200
+     réplicas bootstrap de los segmentos** (semilla 20261118). Validación SOLO con datos de velocidad conocida: CWRU
+     (desarrollo, `bench.dev --step s4`: error absoluto mediano 0,010 Hz, p90 0,039 Hz, máximo 0,16 Hz; σ_f mediana
+     0,009 Hz; |error| ≤ 3σ_f en el 95 %) y Ottawa (dentro de `bench.final --step s4`, solo se reporta; no se usa para
+     elegir nada). En Paderborn el error frente al canal de velocidad se reporta como descriptivo.
+   - (b) **Tolerancia física** del solape defecto–armónico del eje: una línea k_d·f_defecto (k_d = 1, 2, 3) no es
+     utilizable si |k_d·f_defecto − k·f̂| ≤ tol_k = max(2·Δf_bin, 3·k·σ_f) para algún armónico k = 1..10, con Δf_bin la
+     resolución del espectro de envolvente de la medición (≈ 0,25 Hz con 4 s). f̂ se usa en TODA la identificación
+     (frecuencias de defecto, exclusión de ±0,5 Hz alrededor de los armónicos del eje y solape). La detección sigue
+     usando la velocidad registrada (feature de armónicos de S1, sin cambios).
+   - (c) **Regla principal en Paderborn = "any" con la tolerancia física.** Se reporta también "any" con el 2 % fijo
+     (misma f̂), por transparencia. z_min y m_min recalibrados SOLO con CWRU con el criterio de S2 (máxima cobertura
+     con precisión ≥ 0,90), con f̂ y cada regla (`results/dev/s4_calibration.json`): **z_min = 25, m_min = 5** en las
+     dos (cobertura 0,611, precisión 0,909 en CWRU), iguales a S2/S3.
+   - (d) **Esta revisión se motivó por los resultados de Ottawa (S2/S3).** Paderborn es su primera prueba
+     independiente.
+   - Consecuencia calculable solo con la geometría (hojas de datos, f nominal, Δf_bin = 0,249 Hz), escrita antes de
+     evaluar. Rodamientos IBU/MTK (primitivo 29,05 mm; BPFO 3,071, BPFI 4,929, BSF 2,036, FTF 0,384 × f_eje): con el
+     **2 % fijo**, BSF pierde sus tres líneas (a 0,9 / 1,8 / 2,7 Hz de 2, 4 y 6·f_eje a 1500 rpm) y BPFI la 1× y la 2×;
+     con la **tolerancia física** y σ_f ≤ 0,05 Hz no se pierde ninguna (el caso más justo es BSF 1× a 900 rpm: 0,54 Hz
+     de 2·f_eje frente a tol = 0,50 Hz; se perdería con σ_f > 0,09 Hz). Rodamientos FAG (primitivo 28,55 mm: KA04, KA15,
+     KB24, KB27, KI16, KI21; BSF = 1,997·f_eje): **BSF cae sobre 2, 4 y 6·f_eje (a 0,08–0,25 Hz) también con la
+     tolerancia física**, y con el 2 % fijo además BPFO. Por tanto: con "any" y el 2 % fijo **toda medición de
+     Paderborn se abstendrá**; con "any" y la tolerancia física **los 6 rodamientos FAG se abstendrán siempre**
+     (`shaft_harmonic_overlap`: la bola no se puede ni confirmar ni descartar), lo que limita la cobertura máxima del
+     análisis principal a 7/11 rodamientos.
+4. **Persistencia (decisión 4):** lo que es por ventana va a `results/<paso>/per_window.parquet` (zstd); metrics.json
+   guarda solo agregados y resultados por unidad. S3 se migra sin reevaluar (`scripts/migrate_s3_parquet.py`, que
+   comprueba los agregados y que metrics.json + parquet reproducen exactamente el original). En S4, por tamaño,
+   `per_window.parquet` contiene los escenarios A y C; B y la variante se guardan por medición en
+   `per_measurement.parquet` (se pueden recalcular con el mismo código y semilla).
+
+## S4 — Paderborn (banco independiente, daños reales y artificiales, cambio de condiciones)
+
+### Datos y unidades
+- KAt Bearing DataCenter, Universität Paderborn (DATA.md §3; CC BY-NC 4.0). 32 rodamientos 6203: sanos K001–K006,
+  12 con daño artificial (tabla 4 de Lessmeier et al. 2016) y 14 con daño real de ensayos de vida acelerados (tabla 5).
+  Cuatro condiciones (tabla 6): N15_M07_F10 (1500 rpm, 0,7 Nm, 1000 N; **condición principal**), N09_M07_F10,
+  N15_M01_F10, N15_M07_F04. 20 mediciones de ≈ 4 s por rodamiento y condición. Vibración `vibration_1` a 64 kHz, sin
+  remuestrear. Velocidad registrada = mediana del canal `speed` (si se aparta > 5 % de la nominal, la nominal).
+- **Unidad independiente = el rodamiento.** IC 95 %: **bootstrap jerárquico** (rodamientos con reemplazo y, dentro de
+  cada uno, mediciones con reemplazo; 2000 réplicas, semilla 20261118); Clopper-Pearson para proporciones de
+  rodamientos. Las tasas por medición son medias por rodamiento (media de medias).
+- Ventanas de 0,1 s sin solape (40 por medición), las mismas features y métodos de S3: Mahalanobis S1, RMS relativo,
+  **combinado de Bonferroni (primario)**, curtosis, envolvente con banda por SK, envolvente con banda fija y XGBoost
+  source-only (entrenado con todo CWRU, aplicado sin adaptar: Paderborn se remuestrea a 12 kHz para sus features).
+- Paderborn solo se carga en `bench.final`. Antes de evaluar solo se auditan estructura y metadatos
+  (`scripts/audit_paderborn.py`: ficheros, canales, longitud, velocidad/par/fuerza registrados y hojas de datos; nunca
+  el contenido de la vibración). Resultado (DATA.md §3): 2560 ficheros; **`N15_M01_F10_KA08_2.mat` no se puede leer
+  y se excluye** (KA08 tiene 19 mediciones en esa condición); las mediciones duran 249 940–299 038 muestras (39–46
+  ventanas de 0,1 s; se usan todas); el par registrado no coincide con el nominal (se reporta, no se usa).
+- **Geometría por rodamiento** desde su hoja de datos: 6203, 8 bolas de 6,75 mm, 0°; diámetro primitivo 29,05 mm (IBU,
+  MTK) o **28,55 mm (FAG: KA04, KA15, KB24, KB27, KI16, KI21)**. Todas con fuente → verified = true.
+
+### Escenarios
+- **Reparto de los sanos** (fijado de antemano; los sanos de calibración nunca entran en el test): línea base =
+  **K001**; calibración conformal = **K002 y K003**; sanos de test = **K004, K005, K006**. Dos rodamientos de
+  calibración (40 mediciones) en vez de uno porque el combinado necesita n_cal ≥ 2/α − 1 = 39 calibraciones por
+  medición (cambio 1), y porque más rodamientos de calibración protegen mejor la intercambiabilidad entre rodamientos.
+- **A, misma condición**: para cada condición c, línea base y calibración en c; test = sanos de test y los 26 dañados
+  en c.
+- **B, condición distinta**: línea base y calibración en c; test en c' ≠ c (12 pares ordenados).
+- **Variante (adicional, no sustituye a B): "calibración por condición conocida".** Solo en los pares de B en los que
+  el combinado tenga alguna violación (validez por ventana o FPR por medición): misma línea base (c) y calibración
+  conformal con K002 y K003 en c'. Se reportan todos los métodos en esos pares.
+- **C, intra-rodamiento por bloques temporales** (DESVIACIÓN DECLARADA respecto a "intra-medición"): una medición de
+  4 s da 40 ventanas, y con línea base, calibración y test dentro de ella la calibración tendría ≤ 15 ventanas (p mínima
+  del combinado ≥ 0,125). Además los rodamientos dañados no tienen tramo sano. Por eso C usa las 20 mediciones
+  consecutivas de cada rodamiento y condición: **1–10 línea base, 11–15 calibración, 16–20 test** (se asume que la
+  numeración sigue el orden temporal de registro). Solo mide **validez por ventana**: sanos (principal, 6
+  rodamientos) y dañados (estacionariedad, secundario, 26).
+
+### Alarma y p-valores
+- Por ventana: p = (1 + #{s_cal ≥ s}) / (n_cal + 1) frente a las ventanas de calibración (1600 en A/B); combinado =
+  min(1, 2·min(p_RMS, p_Mahalanobis)).
+- **Por medición** (detección): score de la medición = mediana del score de sus 40 ventanas; p-valor conformal frente
+  a las medianas de las 40 mediciones de calibración (K002, K003); combinado = Bonferroni de los p-valores por medición
+  de RMS y Mahalanobis (p mínima 2/41 = 0,049). **Alarma si p < α = 0,05.** Válido marginalmente por medición si las
+  mediciones sanas de calibración y de test son intercambiables (rodamientos sanos intercambiables).
+
+### Métricas (A y B; C solo validez)
+1. **Validez por ventana**, α ∈ {0,01; 0,05; 0,10}: FPR de las ventanas de los sanos de test; media por rodamiento con
+   IC jerárquico. Violación si el límite inferior > α (solo si α > p mínima). Limitación declarada: el IC remuestrea
+   los rodamientos y mediciones de TEST con el conjunto de calibración fijo; no incluye la variabilidad de haber sacado
+   esa calibración (en una simulación intercambiable con 400 ventanas de calibración, el FPR condicionado a la
+   calibración varió ±0,013 alrededor de 0,047). Con 3 rodamientos sanos de test una "violación" puede deberse a eso;
+   se reporta igual, con la misma regla que S1–S3.
+2. **FPR por medición** (sanos de test con alarma, α = 0,05): media por rodamiento, IC jerárquico, violación igual.
+3. **Detección por medición** con α = 0,05, **daños artificiales y reales por separado**: media por rodamiento de la
+   fracción de mediciones con alarma, IC jerárquico. Secundario: rodamientos con alarma en ≥ 50 % de sus mediciones,
+   con Clopper-Pearson.
+4. **AUROC por medición** (sanos de test frente a dañados, agrupando mediciones), artificial y real por separado:
+   principal sobre −log10(p por medición) para todos los métodos; secundario sobre el score bruto (no el combinado).
+   IC por bootstrap jerárquico estratificado (sanos y dañados por separado).
+5. **Comparación pareada** (A, cada condición): combinado frente a cada método, ΔAUROC p con las mismas réplicas y
+   McNemar exacto sobre la detección por mayoría de cada rodamiento dañado.
+6. **Severidad** (decisión 2; A, cada condición; descriptiva): **τ_b de Kendall** entre el nivel de extensión del daño
+   (0 = sanos de test; 1–3 según las tablas 4 y 5) y la mediana del score de las 20 mediciones de cada rodamiento, para
+   **RMS relativo bruto y Mahalanobis bruto**; artificial y real por separado; IC por bootstrap de rodamientos. No es
+   una severidad calibrada.
+
+### Identificación (Paso 2 con la regla C1 revisada)
+- Mediciones de rodamientos dañados. Alarma de entrada = combinado, escenario A, por medición, α = 0,05. Espectro de
+  envolvente de la medición completa en la banda de máxima SK (8 bandas fijas), hasta 1000 Hz. Geometría de la hoja
+  de datos de cada rodamiento (una por rodamiento, verificada). Resto de motivos y política, como S2 (z_min = 25,
+  m_min = 5).
+- Verdad: KA → pista exterior, KI → pista interior. **KB (daño en las dos pistas) aparte**: no tiene una única verdad.
+- **Análisis principal: daños reales de un solo componente** (KA04, KA15, KA16, KA22, KA30, KI04, KI14, KI16, KI17,
+  KI18, KI21; n = 11 rodamientos), condición principal, regla física "any". Se reportan además los artificiales, KB y
+  las demás condiciones, y la regla "any" con el 2 % fijo.
+- Métricas de S2: cobertura y precisión condicionada con IC por bootstrap de rodamientos, "siempre diagnosticar" y su
+  diferencia pareada, abstenciones por motivo y curva riesgo-cobertura (en metrics.json).
+
+### Reglas de decisión
+**Detección** (en este orden):
+1. **NO-GO** si el combinado tiene alguna violación de validez por ventana en C (sanos, cualquier condición y α
+   alcanzable) o si su detección por medición de daños reales en A, condición principal, es < 0,50.
+2. **GO** si además: (a) en A, en las cuatro condiciones, el combinado no tiene violaciones de validez por ventana ni
+   de FPR por medición; (b) en A, condición principal, daños reales: detección del combinado ≥ la del RMS (punto) y
+   ΔAUROC p (combinado − RMS) con límite inferior ≥ −0,05.
+3. **REVISAR** en otro caso. B no entra en el veredicto: es el diagnóstico de dónde falla la calibración; si viola, la
+   calibración por condición pasa a ser un requisito documentado.
+
+**Identificación** (regla de S2, análisis principal): GO si cobertura ≥ 0,30 y la diferencia pareada (precisión −
+"siempre diagnosticar") es > 0 con límite inferior ≥ 0; REVISAR en otro caso (incluida cobertura < 0,30).
+
+### Figuras (elección fijada, norma "Figuras" de CLAUDE.md)
+1. `fig_validity_ABC.png`: FPR por ventana del combinado (α = 5 %) en A (4 condiciones), B (12 pares) y C (4
+   condiciones, sanos), con IC y la línea de α.
+2. `fig_detection_A.png`: detección por medición de cada método, artificial y real, A, condición principal.
+3. `fig_envelope_real_outer.png`: espectro de envolvente de KA04 (primer daño real de pista exterior), condición
+   principal, medición 1, con BPFO 1–3× y los armónicos de f̂.
+
+### Ejecución y salidas
+`uv run python -m rotorscope.bench.final --step s4`, una sola vez → `results/s4/` (report.md, metrics.json,
+per_window.parquet, per_measurement.parquet, identification_rows.parquet, config.yaml, data_versions.json,
+git_hash.txt, figuras). BENCHMARK.md
+añade la sección Paderborn generada desde `results/s4`.
