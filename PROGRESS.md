@@ -24,6 +24,9 @@ no existe `results/s1/` ni veredicto. No se ha estimado ningún número.
 2. Validar los **grupos del escenario II por carga** mientras no se verifique qué rodamientos son 6203ZZ y cuáles FAFNIR.
 3. Licencia del dataset de Ottawa: confirmarla en Mendeley al descargar.
 
+**Nota para el Paso 2 (decisión 1a, 2026-11-18):** las ventanas de 0,1 s son solo para la detección. El espectro de
+envolvente de la identificación necesitará ventanas ≥ 1 s (resolución ≤ 1 Hz).
+
 **Siguiente paso**: cuando Mendeley responda, `uv run python scripts/get_data.py --only ottawa` (o la descarga manual que
 imprime el script), revisar el formato y los nombres de los ficheros (DATA.md "pendiente de verificar") y ejecutar
 **una vez** `uv run python -m rotorscope.bench.final`. Después, cierre del Paso 1 y, si procede, Paso 2.

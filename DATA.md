@@ -62,7 +62,7 @@ Nota: el "Rolling Element" de CWRU (4,7135) es **2·BSF** de la fórmula clásic
 |---|---|---|
 | DOI / URL | 10.17632/y2px5tg92h — https://data.mendeley.com/datasets/y2px5tg92h | Mendeley Data |
 | Artículo | Sehri, Dumond, Bouchard. *University of Ottawa constant load and speed rolling-element bearing vibration and acoustic fault signature datasets*. Data in Brief 49:109327 (2023). doi:10.1016/j.dib.2023.109327 | PMC10331275 |
-| Licencia | Artículo: CC BY 4.0. **Licencia del dataset: PENDIENTE** (la página de Mendeley no estaba accesible; el artículo no la indica). | — |
+| Licencia | Dataset: **CC BY 4.0** (página de Mendeley Data, confirmada por Julián el 2026-11-18). Artículo: CC BY 4.0. | Mendeley Data; artículo |
 | Sensores | Acelerómetro PCB 623C01 (dentro de la carcasa del motor); micrófono PCB 130F20; célula de carga OMEGA LCM302; Hall OMEGA OMDC-MPU-A (velocidad); 2 termopares OMEGA KTSS-HH; acondicionador PCB 482C; DAQ NI USB-6212 | artículo |
 | Canales | 5 columnas: acelerómetro, micrófono, velocidad (RPM), carga, temperatura (diferencial rodamiento − ambiente). Se usa la columna 1 (vibración) y la mediana de la columna 3 (velocidad). | artículo; **pendiente de verificar en ficheros** |
 | fs / duración | 42 000 Hz; 10 s (420 000 muestras por fichero) | artículo |

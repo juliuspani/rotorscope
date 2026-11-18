@@ -26,3 +26,11 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
 - **CWRU "normal" a 48 kHz** (hallazgo A1 de DATA.md) → se remuestrea a 12 kHz; 97.mat (5 s) se excluye del dev.
 - **Una violación en II impide el GO** (interpretación literal: el plan pone "validez en I pero violación en II" en
   REVISAR).
+
+### 2026-11-18 · Decisiones de Julián sobre S1 (antes de evaluar en Ottawa)
+- **(1a) Ventanas de 0,1 s aceptadas** para la detección. En el escenario I, α = 0,01 se reporta como "no alcanzable
+  (p mínimo 1/21)" y no cuenta ni como cumplido ni como violado. Solo cambia cómo se presenta en el informe
+  (`bench/final.py`); PROTOCOL.md ya lo establecía. El Paso 2 necesitará ventanas ≥ 1 s para el espectro de envolvente.
+- **(1b) Agrupación por carga aceptada** como agrupación principal del escenario II.
+- **(1c) Licencia del dataset de Ottawa: CC BY 4.0**, según la página de Mendeley vista por Julián. Desde la máquina de
+  la sesión, Mendeley seguía dando HTTP 500, así que Claude no pudo verlo directamente.

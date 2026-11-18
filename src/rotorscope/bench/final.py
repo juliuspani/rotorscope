@@ -70,7 +70,9 @@ def load_units(root: Path) -> tuple[list[Unit], dict[str, Any]]:
 def verdict(res: dict[str, Any]) -> tuple[str, list[str]]:
     """Aplica literalmente la regla de decisión de PROTOCOL.md (S1)."""
     rI = res["I"]["methods"]
-    viol_I = [a for a, v in rI["rotorscope"]["by_alpha"].items() if v["validity"]["violation"]]
+    viol_I = [a for a, v in rI["rotorscope"]["by_alpha"].items()
+              if v["validity"]["attainable"] and v["validity"]["violation"]]
+    unattainable_I = [a for a, v in rI["rotorscope"]["by_alpha"].items() if not v["validity"]["attainable"]]
     det = rI["rotorscope"]["by_alpha"][str(CONFIG["alpha_operational"])]["detect_faulty"]["rate"]
     viol_II = [a for a, v in res["II"]["methods"]["rotorscope"]["by_alpha"].items()
                if v["validity"]["violation"]] if "methods" in res["II"] else []
@@ -78,7 +80,8 @@ def verdict(res: dict[str, Any]) -> tuple[str, list[str]]:
     best = max(refs, key=lambda m: rI[m]["auroc_faulty"]["mean"])
     au_r, au_b = rI["rotorscope"]["auroc_faulty"]["mean"], rI[best]["auroc_faulty"]["mean"]
     diff_hi = res["I"]["paired"][best]["faulty"]["auroc_diff"]["hi"]
-    reasons = [f"violaciones I: {viol_I or 'ninguna'}", f"detección 'fallo' (I, α=0,05) = {det:.3f}",
+    reasons = [f"violaciones I: {viol_I or 'ninguna'} (α no alcanzables en I, ni cumplidos ni violados: "
+               f"{unattainable_I or 'ninguno'})", f"detección 'fallo' (I, α=0,05) = {det:.3f}",
                f"violaciones II: {viol_II or 'ninguna'}",
                f"AUROC I rotorscope = {au_r:.3f} vs mejor referencia ({best}) = {au_b:.3f}; "
                f"IC sup. de la diferencia = {diff_hi:.3f}"]
@@ -128,8 +131,11 @@ def report(res: dict[str, Any], v: tuple[str, list[str]], commit: str, groups: d
             cells = []
             for a in CONFIG["alphas"]:
                 vv = M[m]["by_alpha"][str(a)]["validity"]
-                flag = " **VIOLACIÓN**" if vv["violation"] else ("" if vv["attainable"] else " (α < p_min)")
-                cells.append(_fmt_ci(vv) + flag)
+                if not vv["attainable"]:  # DECISIONS 2026-11-18 (1a): ni cumplido ni violado
+                    n_cal_min = M[m]["n_cal_min"]
+                    cells.append(f"no alcanzable (p mínimo 1/{n_cal_min + 1})")
+                    continue
+                cells.append(_fmt_ci(vv) + (" **VIOLACIÓN**" if vv["violation"] else ""))
             L.append(f"| {m} | " + " | ".join(cells) + " |")
         L += ["", "### FPR por unidad (rodamientos sanos con alarma de grabación, Clopper-Pearson)", "",
               "| método | " + " | ".join(f"α = {a}" for a in CONFIG["alphas"]) + " |",
