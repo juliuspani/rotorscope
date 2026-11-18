@@ -37,6 +37,8 @@ Lee PROGRESS.md (último estado y siguiente paso), comprueba que el estado esper
 para y explica.
 ## Cierre de sesión (SIEMPRE, también si hay bloqueo)
 1. `uv run ruff check .` y `uv run pytest`. Si fallan, NO marques el paso como completado.
+   CI de GitHub: tras hacer push, `gh run list --limit 3` y reporta su estado (en PROGRESS.md y en el mensaje final).
+   Si falla, arréglalo antes de marcar COMPLETADO.
 2. PROGRESS.md: añade arriba una entrada con fecha, paso, estado (COMPLETADO | REVISAR | BLOQUEADO), resultados (con la
    ruta a results/), decisiones pendientes para Julián y el siguiente paso.
 3. Visuales: copia a docs/assets/candidates/ solo las figuras reales útiles para el README, con una entrada en

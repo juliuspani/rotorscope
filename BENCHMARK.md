@@ -1,6 +1,6 @@
 # BENCHMARK v1 — Rotorscope
 
-Generado por `scripts/make_benchmark.py` a partir de `results/s1`, `results/s2` y `results/s3` (ningún número escrito a mano). Commits de evaluación: S1 `942e73e`, S2 `9b3123d`, S3 `e7550a6`. Protocolos: `PROTOCOL.md` v1–v3.
+Generado por `scripts/make_benchmark.py` a partir de `results/` (ningún número escrito a mano). Commits de evaluación: S1 `942e73e`, S2 `9b3123d`, S3 `e7550a6`. Protocolos: `PROTOCOL.md` v1–v3.
 
 Datos de test: Ottawa (UORED-VAFCLS, CC BY 4.0), 20 rodamientos con grabaciones sano / en desarrollo / fallo de 10 s. **Análisis principal: rodamientos 1–10 y 16–20 (n = 15)**; los de bola 11–15 tienen la carga confundida con el fallo y se reportan aparte en `results/s3/report.md`. Desarrollo: CWRU. Unidad independiente: el rodamiento. IC 95 %: bootstrap por rodamiento (2000 réplicas, semilla 20261118) o Clopper-Pearson para proporciones de rodamientos.
 
@@ -38,7 +38,7 @@ Comparación pareada del combinado frente a cada método ('fallo'): ΔAUROC sobr
 | envolvente, banda fija | 0,23 [0,05; 0,43] | 0/9 | 0,004 |
 | XGBoost source-only | 0,32 [0,16; 0,49] | 0/6 | 0,031 |
 
-En I el combinado tiene p mínima 2/21 = 0,095: con α = 0,05 no puede alarmar ("no alcanzable").
+En I el combinado tiene p mínima 2/21 = 0,095: con α = 0,05 no puede alarmar ("no alcanzable"). El combinado de Bonferroni necesita **n_cal ≥ 2/α − 1 ventanas sanas de calibración (39 para α = 0,05)**. En Ottawa-I solo hay 20 (2 s de calibración en una grabación sana de 10 s con ventanas de 0,1 s): es inalcanzable por el diseño del dataset, no por el método. No se cambia α (decisión de Julián, 2026-11-18).
 
 ### Entre unidades (escenario II: rodamiento nuevo, calibrado con los demás)
 
@@ -111,6 +111,9 @@ uv run python -m rotorscope.bench.dev --step s3   # desarrollo en CWRU (umbrales
 uv run python -m rotorscope.bench.final           # S1 (una vez por protocolo)
 uv run python -m rotorscope.bench.final --step s2 # S2
 uv run python -m rotorscope.bench.final --step s3 # S3
+uv run python scripts/get_paderborn.py            # Paderborn: 32 .rar del servidor oficial (≈ 5 GB)
+uv run python -m rotorscope.bench.dev --step s4   # f̂ y umbrales en CWRU
+uv run python -m rotorscope.bench.final --step s4 # S4
 uv run python scripts/make_benchmark.py
 ```
 

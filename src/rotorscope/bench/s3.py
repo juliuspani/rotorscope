@@ -18,6 +18,7 @@ from rotorscope.bench import s2
 from rotorscope.bench.baselines import METHODS_S3
 from rotorscope.bench.evaluate import CONFIG as S1_CONFIG
 from rotorscope.bench.evaluate import Unit, UnitResult, _boot, _cp, metrics, scenario_I, scenario_II
+from rotorscope.bench.persist import split_windows, write_per_window
 from rotorscope.conformal import min_p, recording_alarm
 from rotorscope.identify import Policy
 from rotorscope.io import ottawa
@@ -437,6 +438,9 @@ def run_final(units: list[Unit], ottawa_root: Path, out: Path, commit: str, mode
                                                     allow_unicode=True), encoding="utf-8")
     metrics_out = {"verdict": v[0], "reasons": v[1], "detection_main": _strip(det), "detection_confounded":
                    _strip(det_conf), "identification_c1": c1, "identification_xgb": xgb, "source_only": src_info}
+    # Decisión 4 (Paso 4): lo que es por ventana va a per_window.parquet; metrics.json, agregados y por unidad
+    metrics_out, per_window = split_windows(metrics_out)
+    write_per_window(per_window, out / "per_window.parquet")
     (out / "metrics.json").write_text(json.dumps(metrics_out, indent=1, ensure_ascii=False, default=float),
                                       encoding="utf-8")
     figs = figures(det, out)
