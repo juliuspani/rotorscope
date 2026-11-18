@@ -193,3 +193,72 @@ def risk_coverage_figure(sweep: list[dict[str, float]], cov_op: float, risk_op: 
                  fontsize=10)
     ax.legend(frameon=False, fontsize=8, loc="lower right")
     _save(fig, out)
+
+
+def _bars(ax: Any, groups: dict[str, list[tuple[float, float, float]]], names: list[str], colors: dict[str, str],
+          width: float = 0.38) -> None:
+    """Barras agrupadas por método con IC (valor, lo, hi) en fracción; un grupo por serie."""
+    x = np.arange(len(names))
+    for i, (series, vals) in enumerate(groups.items()):
+        v = np.array([t[0] for t in vals])
+        lo = np.array([t[1] for t in vals])
+        hi = np.array([t[2] for t in vals])
+        off = (i - (len(groups) - 1) / 2) * width
+        ax.bar(x + off, v, width * 0.95, color=colors[series], label=series)
+        ax.errorbar(x + off, v, yerr=[np.clip(v - lo, 0, None), np.clip(hi - v, 0, None)], fmt="none",
+                    ecolor="black", capsize=2, lw=0.8)
+    ax.set_xticks(x, names, rotation=25, ha="right", fontsize=8)
+    ax.set_ylim(0, 1.05)
+    ax.yaxis.set_major_formatter(PCT)
+
+
+SCEN_SHORT = {"I": "Mismo rodamiento (escenario I)", "II": "Rodamiento nuevo (escenario II)"}
+
+
+def s3_auroc_figure(data: dict[str, dict[str, dict[str, float]]], names: dict[str, str], out: Path) -> None:
+    """data[escenario][método] = {mean, lo, hi} del AUROC 'fallo'."""
+    fig, ax = plt.subplots(figsize=(8.5, 4.6))
+    methods = list(names)
+    groups = {SCEN_SHORT[s]: [(d[m]["mean"], d[m]["lo"], d[m]["hi"]) for m in methods] for s, d in data.items()}
+    _bars(ax, groups, [names[m] for m in methods], {SCEN_SHORT["I"]: LIGHT, SCEN_SHORT["II"]: ACCENT})
+    ax.axhline(0.5, color="black", ls=":", lw=0.8, label="Al azar (50 %)")
+    ax.set_ylabel("Acierto al separar sano de averiado\n(AUROC sobre p-valores, %)")
+    ax.set_title("¿Quién distingue mejor un rodamiento sano de uno averiado?\nOttawa, análisis principal · 'fallo' · "
+                 "barras: IC 95 % por rodamiento", fontsize=10)
+    ax.legend(frameon=False, fontsize=8, loc="lower left")
+    _save(fig, out)
+
+
+def s3_recording_alarm_figure(data: dict[str, dict[str, Any]], names: dict[str, str], out: Path) -> None:
+    """data[método] = bloque recording_alarm_c3 (unit_fpr, detect_developing, detect_faulty)."""
+    fig, ax = plt.subplots(figsize=(8.5, 4.6))
+    methods = list(names)
+    series = {"Falsas alarmas en sanos (FPR por unidad)": "unit_fpr",
+              "Avisa en 'en desarrollo' (detección)": "detect_developing",
+              "Avisa en 'fallo' (detección)": "detect_faulty"}
+    groups = {lab: [(data[m][k]["rate"], data[m][k]["lo"], data[m][k]["hi"]) for m in methods]
+              for lab, k in series.items()}
+    colors = dict(zip(series, [GREY, LIGHT, ACCENT], strict=True))
+    _bars(ax, groups, [names[m] for m in methods], colors, width=0.27)
+    a = next(iter(data.values()))["alpha_rec"]
+    ax.axhline(a, color="black", ls="--", lw=0.8, label=f"Falsas alarmas prometidas, máximo (α = {_pct(a)})")
+    ax.set_ylabel("Rodamientos con alarma\n(proporción, %)")
+    ax.set_title("¿Avisa en la grabación correcta sin falsas alarmas?\nRodamiento nuevo (escenario II), alarma "
+                 "calibrada con grabaciones sanas completas · IC 95 % Clopper-Pearson", fontsize=10)
+    ax.legend(frameon=False, fontsize=7.5, loc="upper left", ncol=2)
+    ax.set_ylim(0, 1.25)
+    _save(fig, out)
+
+
+def s3_severity_figure(data: dict[str, dict[str, dict[str, Any]]], names: dict[str, str], out: Path) -> None:
+    """data[escenario][método] = {rate, lo, hi} de la severidad ordinal."""
+    fig, ax = plt.subplots(figsize=(8.5, 4.6))
+    methods = list(names)
+    groups = {SCEN_SHORT[s]: [(d[m]["rate"], d[m]["lo"], d[m]["hi"]) for m in methods] for s, d in data.items()}
+    _bars(ax, groups, [names[m] for m in methods], {SCEN_SHORT["I"]: LIGHT, SCEN_SHORT["II"]: ACCENT})
+    ax.set_ylabel("Rodamientos bien ordenados\n(sano < en desarrollo < fallo, %)")
+    ax.set_title("¿Ordena bien sano < en desarrollo < fallo?\nNo es una severidad calibrada · IC 95 % Clopper-Pearson",
+                 fontsize=10)
+    ax.legend(frameon=False, fontsize=8, loc="upper left")
+    ax.set_ylim(0, 1.2)
+    _save(fig, out)

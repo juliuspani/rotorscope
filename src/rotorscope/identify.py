@@ -11,7 +11,8 @@ from rotorscope.physics import BearingGeometry, DefectEvidence, defect_frequenci
 
 ABSTAIN = "ABSTAIN"
 REASONS = ("no_alarm", "rpm_missing", "geometry_unverified", "fs_insufficient", "clipping", "weak_evidence",
-           "ambiguous", "geometry_ambiguous")
+           "ambiguous", "geometry_ambiguous", "shaft_harmonic_overlap")
+OVERLAP_RULES = ("none", "any", "exclude")
 
 
 @dataclass(frozen=True)
@@ -19,6 +20,7 @@ class Policy:
     z_min: float
     m_min: float
     clip_fraction: float = 1e-4  # fracción de muestras EXACTAMENTE en max|x| a partir de la cual hay clipping
+    overlap_rule: str = "none"  # regla C1 (PROTOCOL_v3): "any" (principal) o "exclude" (secundaria)
 
 
 @dataclass
@@ -34,15 +36,20 @@ def is_clipped(x: Array, frac: float) -> bool:
     return bool(np.mean(a == a.max()) > frac)
 
 
-def _rank(ev: dict[str, DefectEvidence]) -> list[tuple[str, float]]:
-    items = [(d, e.score if np.isfinite(e.score) else -np.inf) for d, e in ev.items()]
+def _rank(ev: dict[str, DefectEvidence], drop_unusable: bool = False) -> list[tuple[str, float]]:
+    items = [(d, e.score if np.isfinite(e.score) else -np.inf) for d, e in ev.items()
+             if not (drop_unusable and e.n_usable == 0)]
     return sorted(items, key=lambda t: t[1], reverse=True)
 
 
 def identify(evidence_by_geom: dict[str, dict[str, DefectEvidence]], geoms: dict[str, BearingGeometry],
              policy: Policy, *, alarm: bool, rpm: float | None, fs: float, clipped: bool) -> Diagnosis:
     """Aplica la política. Con varias geometrías candidatas solo diagnostica si TODAS superan los umbrales y
-    coinciden en el defecto; si alguna supera los umbrales pero no hay acuerdo → geometry_ambiguous."""
+    coinciden en el defecto; si alguna supera los umbrales pero no hay acuerdo → geometry_ambiguous.
+
+    Regla C1 (PROTOCOL_v3): con overlap_rule="any", si algún defecto se queda sin líneas utilizables (todas
+    confundidas con armónicos del eje) → shaft_harmonic_overlap. Con "exclude", esos defectos salen del ranking y solo
+    se abstiene por ese motivo si no queda ninguno."""
     reasons: list[str] = []
     if not alarm:
         reasons.append("no_alarm")
@@ -56,11 +63,18 @@ def identify(evidence_by_geom: dict[str, dict[str, DefectEvidence]], geoms: dict
             reasons.append("fs_insufficient")
     if clipped:
         reasons.append("clipping")
-    ranking = {name: _rank(ev) for name, ev in evidence_by_geom.items()}
+    unusable = any(e.n_usable == 0 for ev in evidence_by_geom.values() for e in ev.values())
+    if policy.overlap_rule == "any" and unusable:
+        reasons.append("shaft_harmonic_overlap")
+    ranking = {name: _rank(ev, policy.overlap_rule == "exclude") for name, ev in evidence_by_geom.items()}
+    if policy.overlap_rule == "exclude" and any(not r for r in ranking.values()):
+        reasons.append("shaft_harmonic_overlap")
+        return Diagnosis(ABSTAIN, reasons, ranking)
     passing: dict[str, str] = {}
     weak = ambiguous = False
     for name, r in ranking.items():
-        (d1, s1), (_, s2) = r[0], r[1]
+        d1, s1 = r[0]
+        s2 = r[1][1] if len(r) > 1 else -np.inf
         if s1 < policy.z_min:
             weak = True
         elif s1 - s2 < policy.m_min:

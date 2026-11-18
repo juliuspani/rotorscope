@@ -85,7 +85,8 @@ GEOMETRIES = {
     ),
     "FAFNIR_203KD": BearingGeometry(
         name="FAFNIR 203KD", n_balls=8, d_ball=6.77, d_pitch=28.50, contact_angle_deg=0.0,
-        source="Timken/Fafnir NO publica el número ni el diámetro de las bolas del 203KD (catálogo Timken de "
+        source="Autores del dataset (no publicada por Timken); aceptada por Julián el 2026-11-18. "
+               "Timken/Fafnir NO publica el número ni el diámetro de las bolas del 203KD (catálogo Timken de "
                "rodamientos de bolas y ficha CAD 203K consultados). Fuente: artículo del dataset (Sehri et al., "
                "Data in Brief 49:109327, 2023): 8 bolas, 6,77 mm, dm 28,50 mm 'para ambos modelos'. Ángulo 0° "
                "(rodamiento rígido radial).",

@@ -8,6 +8,7 @@ Se calculan en dos fases:
 from __future__ import annotations
 
 from dataclasses import dataclass
+from fractions import Fraction
 
 import numpy as np
 from scipy import signal as sps
@@ -18,6 +19,9 @@ from rotorscope.dsp import Array, amplitude_spectrum, band_envelope_stats, bandp
 FIXED_ENV_BAND = (2000.0, 5000.0)  # banda fija de la referencia "energía de envolvente" (válida con fs ≥ 12 kHz)
 N_HARMONICS = 5
 HARMONIC_TOL_HZ = 5.0
+
+SOURCE_FS = 12000.0  # referencia "source-only": se entrena en CWRU (12 kHz); Ottawa se remuestrea a 12 kHz
+TIME_FEATURES = ["max", "min", "mean", "std", "rms", "skew", "kurtosis", "crest", "form"]
 
 FEATURE_NAMES = ["log_rms_rel", "log_kurtosis", "log_crest", "max_spectral_kurtosis", "log_env_energy_sel",
                  "log_harmonic_fraction"]
@@ -34,6 +38,25 @@ class WindowStats:
     band_env: Array
     harmonic_fraction: Array
     env_fixed: Array
+    tf9: Array  # (n, 9) features temporales de la referencia source-only (TIME_FEATURES), a 12 kHz
+    src_score: Array  # score source-only = 1 − P(normal) del XGBoost entrenado en CWRU (0 si no hay modelo)
+
+
+def time_features(w: Array) -> Array:
+    """9 features temporales por fila: max, min, mean, std, RMS, skew, kurtosis, crest, form."""
+    rms = np.sqrt(np.mean(w**2, axis=1))
+    mabs = np.mean(np.abs(w), axis=1)
+    return np.column_stack([w.max(axis=1), w.min(axis=1), w.mean(axis=1), w.std(axis=1), rms,
+                            sst.skew(w, axis=1), sst.kurtosis(w, axis=1, fisher=False),
+                            np.max(np.abs(w), axis=1) / rms, rms / mabs])
+
+
+def to_source_fs(x: Array, fs: float) -> Array:
+    """Remuestrea a SOURCE_FS (12 kHz) con resample_poly (sin cambios si ya está a 12 kHz)."""
+    if fs == SOURCE_FS:
+        return x
+    fr = Fraction(SOURCE_FS / fs).limit_denominator(1000)
+    return np.asarray(sps.resample_poly(x, fr.numerator, fr.denominator), dtype=np.float64)
 
 
 def _band_env_matrix(x: Array, fs: float, band: tuple[float, float], win_s: float) -> Array:
@@ -64,7 +87,8 @@ def raw_window_stats(x: Array, fs: float, f_shaft: float, win_s: float) -> Windo
         for k in range(1, N_HARMONICS + 1):
             on |= np.abs(f - k * f_shaft) <= HARMONIC_TOL_HZ
         harm[i] = p[on].sum() / tot
-    return WindowStats(rms, kurt, crest, np.stack(sks, 1), np.stack(envs, 1), harm, env_fixed)
+    tf9 = time_features(frame(to_source_fs(x, fs), SOURCE_FS, win_s))[: len(w)]
+    return WindowStats(rms, kurt, crest, np.stack(sks, 1), np.stack(envs, 1), harm, env_fixed, tf9, np.zeros(len(w)))
 
 
 def select_band(baseline: WindowStats) -> int:

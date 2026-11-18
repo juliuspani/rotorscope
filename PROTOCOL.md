@@ -172,3 +172,110 @@ En CWRU: cobertura 0,611, precisión 0,909 (n = 36 grabaciones de 4 cargas; no s
 ### Figuras (elección fijada)
 Riesgo-cobertura. Y del análisis principal, recorriendo los rodamientos en orden y luego los estados, el primer
 acierto, la primera abstención y el primer error. Si un tipo no aparece, se dice y no se genera su figura.
+
+## PROTOCOL_v3 (2026-11-18) — decisiones de Julián tras el REVISAR de S2, y sección S3
+
+Guardado en git ANTES de cualquier evaluación de S3 en Ottawa; su hash va en DECISIONS.md. S1 (v1) y S2 (v2) no
+cambian y sus resultados siguen publicados en `results/s1/` y `results/s2/`.
+
+### Cambios de v3
+- **A. Geometría FAFNIR 203KD**: se acepta la de los autores del dataset (no publicada por Timken). DATA.md lo dice.
+- **B. Persistencia**: todo `metrics.json` desde S3 guarda los resultados POR UNIDAD (rodamiento o grabación):
+  p-valores y scores de cada ventana de test, agregados (mediana, mínimo, nº de ventanas bajo cada α), alarmas, AUROC
+  por unidad, severidad ordenada o no y, en identificación, diagnóstico y motivos de abstención por grabación.
+- **C4. Análisis principal sin los rodamientos 11–15** (carga confundida: sano a 400 N, fallo a 0 N) en detección,
+  severidad e identificación. Se reportan aparte como "confundidos", con el mismo código.
+
+### C1 — Regla física de confusión con armónicos del eje
+- Una línea k·f_defecto (k = 1, 2, 3) **no cuenta como evidencia** si su ventana de búsqueda (±2 % de la línea)
+  contiene algún armónico m·f_eje con m = 1..10. El score del defecto pasa a ser la media de los z de sus líneas
+  utilizables.
+- Si un defecto se queda sin líneas utilizables → `ABSTAIN("shaft_harmonic_overlap")`. Interpretación PRINCIPAL
+  (literal, `overlap_rule = "any"`): basta con que UN defecto, con alguna geometría candidata, se quede sin líneas,
+  porque ese defecto no se puede ni confirmar ni descartar. Interpretación SECUNDARIA, declarada ahora y reportada
+  aparte (`"exclude"`): los defectos sin líneas salen del ranking y solo se abstiene por este motivo si no queda
+  ninguno.
+- **Esta regla se motivó al ver los errores "interna → bola" de S2 en Ottawa.** Su re-evaluación en Ottawa se reporta
+  como **"no independiente"**; la prueba independiente será Paderborn (Paso 4). El resultado original de S2 se
+  mantiene publicado y no se sustituye.
+- **Consecuencia previsible, calculada solo con la geometría (sin datos):** con tolerancia 2 % y m = 1..10, en Ottawa
+  BPFO = 3,05·f_eje (1–3× a 1,7 % de 3, 6 y 9·f_eje) y BSF = 1,99·f_eje (1–3× a 0,3 % de 2, 4 y 6·f_eje) no conservan
+  ninguna línea; BPFI = 4,95·f_eje solo conserva la 3× (14,8·f_eje, m > 10); FTF conserva las tres. Con la regla
+  principal TODA grabación de Ottawa se abstendrá por `shaft_harmonic_overlap`. En CWRU (6205) solo se pierde la 3×
+  de BSF y ningún defecto se queda sin líneas.
+- z_min y m_min se recalibran SOLO con CWRU con la regla C1 y el mismo criterio de S2 (máxima cobertura con precisión
+  ≥ 0,90): `uv run python -m rotorscope.bench.dev --step s3` → `results/dev/s3_calibration.json`. Resultado (ambas
+  interpretaciones): **z_min = 25, m_min = 5** (cobertura 0,611, precisión 0,909 en CWRU), iguales a S2.
+- Alarma de entrada, geometrías, ventanas de envolvente y demás motivos: idénticos a S2.
+
+### C2 — Score revisado, pre-registrado
+- (a) **RMS relativo a la línea base** como score de primera clase: RMS de la ventana / mediana del RMS de la línea
+  base. Dividir por una constante no cambia el orden ni los p-valores: coincide con la referencia "RMS" de S1, y por
+  eso es la misma entrada en las tablas.
+- (b) **Score combinado (primario de S3)**: p_comb = min(1, 2·min(p_RMS, p_Mahalanobis)) por ventana (Bonferroni),
+  con los dos p-valores conformales calculados con la MISMA línea base y calibración. Es un p-valor válido bajo
+  cualquier dependencia entre los dos: P(p_comb ≤ α) ≤ P(p_RMS ≤ α/2) + P(p_Mah ≤ α/2) ≤ α (marginal, por ventana,
+  bajo intercambiabilidad).
+- p mínima del combinado = 2/(n_cal + 1). **En el escenario I (n_cal = 20) es 0,095: α = 0,05 y α = 0,01 NO son
+  alcanzables** y el combinado no puede alarmar con el α operativo; se reporta "no alcanzable" (como α = 0,01 en S1)
+  y se reporta también α = 0,10. En el escenario II (n_cal ≈ 700) no hay ese problema.
+- Ambos (y todas las referencias) se evalúan en los escenarios I y II de S1 (mismas ventanas de 0,1 s, mismos
+  bloques, mismo leave-one-bearing-out). En el análisis principal (C4) el escenario II tiene un solo grupo (400 N,
+  15 rodamientos): línea base y calibración con los otros 14, en orden de id alterno, como en S1.
+
+### C3 — Alarma por grabación calibrada (escenario II)
+- Estadístico de grabación T = nº de ventanas de la grabación COMPLETA (10 s, 100 ventanas) con p < 0,05.
+- Para el rodamiento u, su p-valor de grabación se calibra con los T de las grabaciones sanas completas de los DEMÁS
+  rodamientos del grupo (leave-one-out): cada T_v se calcula evaluando v como test con el mismo leave-one-bearing-out
+  del escenario II (modelo con todos menos v). p_rec = (1 + #{v ≠ u: T_v ≥ T_u}) / (n + 1). **Alarma si p_rec ≤
+  α_rec = 0,10.** Por simetría, bajo intercambiabilidad entre rodamientos sanos, P(p_rec ≤ α) ≤ α para la grabación
+  sana de u. Límite declarado: los modelos de los v incluyen la grabación SANA de u (nunca sus grabaciones con fallo).
+- Con n = 14 rodamientos de calibración la **p mínima alcanzable es 1/15 = 0,067**: α_rec = 0,05 no es alcanzable, por
+  eso α_rec = 0,10. En los confundidos (n = 4) la p mínima es 0,2: no pueden alarmar.
+- Se reportan el FPR por unidad (sanos con alarma) y la detección de 'en desarrollo' y 'fallo', con Clopper-Pearson.
+- En el escenario I la alarma de grabación sigue siendo la de S1 (≥ 3 de 30 ventanas con p < 0,05).
+
+## S3 — Referencias completas, severidad ordinal y source-only
+
+**Referencias de detección** (todas con la MISMA línea base, calibración conformal, ventanas y unidades):
+Mahalanobis S1; RMS relativo (= RMS); combinado (C2b); curtosis; energía de envolvente en la banda de máxima curtosis
+espectral (elegida con la línea base, `env_sk`); energía de envolvente en banda fija 2–5 kHz (la de S1, `env_fixed`);
+y **source-only XGBoost** (`xgb_source`).
+
+**Source-only XGBoost**: 9 features temporales (max, min, mean, std, RMS, skew, curtosis, factor de cresta, factor de
+forma). Entrenado con TODO CWRU (12 kHz; clases comunes normal / pista interna / pista externa; los fallos de bola de
+CWRU no se usan) en ventanas de 2048 muestras, con pesos equilibrados por clase y parámetros fijos (200 árboles,
+profundidad 4, learning rate 0,1, `hist`, 1 hilo, semilla 20261118). En Ottawa se aplica SIN adaptar: la señal se
+remuestrea a 12 kHz y se usan las mismas ventanas de 0,1 s (1200 muestras) que el resto. Score de detección =
+1 − P(normal). Identificación: mayoría de ventanas de la grabación completa entre las 3 clases, solo en los
+rodamientos de pista interna y externa (1–10), frente a S2 en las mismas grabaciones. La diferencia de longitud de
+ventana (2048 frente a 1200 muestras) y de unidades del sensor forma parte del cambio de dominio que se mide.
+
+**AUROC**: principal = AUROC sobre −log10(p conformal) para TODOS los métodos (misma calibración; el combinado no tiene
+otro score). Secundario = AUROC sobre el score bruto (como S1). Motivo (visto en CWRU, desarrollo): el combinado se
+satura en su p mínima y compararlo con scores brutos sin límite sería injusto.
+
+**Severidad ordinal**: proporción de rodamientos con mediana(sano) < mediana(en desarrollo) < mediana(fallo) en el
+bloque de test, con Clopper-Pearson. Principal sobre −log10 p; secundaria sobre el score bruto. **No es una severidad
+calibrada.**
+
+**Comparaciones pareadas por rodamiento** (combinado frente a cada método): McNemar exacto sobre la alarma de
+grabación ('en desarrollo' y 'fallo'; I: ≥ 3 de 30 con α = 0,05; II: C3) y bootstrap pareado de la diferencia de
+AUROC (2000 réplicas, semilla 20261118).
+
+**Identificación**: re-evaluación de S2 con C1 (principal "any" y secundaria "exclude"), **no independiente**; y
+XGBoost source-only en 1–10. Sin regla de decisión: es descriptivo.
+
+### Regla de decisión de S3 (detección, análisis principal)
+**GO** si se cumplen las cuatro condiciones; **REVISAR** en otro caso:
+1. El combinado no tiene violaciones de validez por ventana (límite inferior del IC del FPR > α) en I ni en II, en
+   los α alcanzables.
+2. C3 del combinado: α_rec alcanzable y sin violación del FPR por unidad (límite inferior de Clopper-Pearson ≤ 0,10).
+3. ΔAUROC (combinado − RMS) sobre p-valores, 'fallo', escenario II: límite inferior del IC ≥ −0,05 (no inferioridad).
+4. Detección de 'fallo' con C3: combinado ≥ RMS (punto).
+
+### Ejecución y salidas
+`uv run python -m rotorscope.bench.final --step s3`, una sola vez → `results/s3/` (report.md, metrics.json con
+resultados por unidad, config.yaml, git_hash.txt y figuras). BENCHMARK.md v1 se escribe a partir de `results/s1`,
+`results/s2` y `results/s3`. Figuras con la norma "Figuras" de CLAUDE.md: AUROC por método, alarma por grabación (C3)
+y severidad ordinal.

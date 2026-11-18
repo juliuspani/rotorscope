@@ -43,6 +43,7 @@ class Peak:
     f_found: float
     amplitude: float
     z: float
+    usable: bool = True  # False si la línea se confunde con un armónico del eje (regla C1, PROTOCOL_v3)
 
 
 @dataclass
@@ -51,6 +52,12 @@ class DefectEvidence:
     score: float
     peaks: list[Peak] = field(default_factory=list)
     sidebands: list[Peak] = field(default_factory=list)
+    n_usable: int = len(HARMONICS)
+
+
+def shaft_overlap(f_line: float, f_shaft: float, tol: float, k_max: int) -> bool:
+    """Regla C1: la ventana de búsqueda ±tol·f_line contiene algún armónico k·f_eje (k = 1..k_max)."""
+    return any(abs(f_line - k * f_shaft) <= tol * f_line for k in range(1, k_max + 1))
 
 
 def _peak_z(freqs: Array, spec: Array, target: float, tol: float, f_shaft: float, label: str) -> Peak:
@@ -71,21 +78,25 @@ def _peak_z(freqs: Array, spec: Array, target: float, tol: float, f_shaft: float
 
 
 def evidence(env_spectrum: Array, freqs: Array, f_shaft: float, geom: BearingGeometry,
-             tol: float = 0.02) -> dict[str, DefectEvidence]:
+             tol: float = 0.02, shaft_k_max: int = 0) -> dict[str, DefectEvidence]:
     """Evidencia por defecto: score = media de los z de los armónicos 1–3 de su frecuencia característica.
 
+    Con shaft_k_max > 0 (regla C1, PROTOCOL_v3) las líneas cuya ventana de búsqueda contiene un armónico k·f_eje
+    (k = 1..shaft_k_max) no cuentan: el score es la media de los z de las líneas utilizables (NaN si no queda ninguna).
     Bandas laterales (se reportan, no entran en el score): BPFI ± f_eje y BSF ± FTF en el primer armónico.
     """
     f = defect_frequencies(geom, f_shaft)
     out: dict[str, DefectEvidence] = {}
     for name, defect in DEFECT_OF.items():
         peaks = [_peak_z(freqs, env_spectrum, k * f[name], tol, f_shaft, f"{k}×{name}") for k in HARMONICS]
-        zs = [p.z for p in peaks]
-        score = float(np.mean(zs)) if np.all(np.isfinite(zs)) else float("nan")
+        for p in peaks:
+            p.usable = not (shaft_k_max > 0 and shaft_overlap(p.f_expected, f_shaft, tol, shaft_k_max))
+        zs = [p.z for p in peaks if p.usable]
+        score = float(np.mean(zs)) if zs and np.all(np.isfinite(zs)) else float("nan")
         side: list[Peak] = []
         if name in ("BPFI", "BSF"):
             delta = f_shaft if name == "BPFI" else f["FTF"]
             side = [_peak_z(freqs, env_spectrum, f[name] + s * delta, tol, f_shaft, f"{name}{'+' if s > 0 else '-'}")
                     for s in (-1, 1)]
-        out[defect] = DefectEvidence(defect, score, peaks, side)
+        out[defect] = DefectEvidence(defect, score, peaks, side, len(zs))
     return out

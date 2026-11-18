@@ -1,0 +1,606 @@
+{
+ "source_only": {
+  "n_train": 1623,
+  "class_counts": {
+   "normal": 206,
+   "inner": 709,
+   "outer": 708
+  },
+  "train_accuracy": 1.0,
+  "params": {
+   "n_estimators": 200,
+   "max_depth": 4,
+   "learning_rate": 0.1,
+   "subsample": 1.0,
+   "tree_method": "hist",
+   "n_jobs": 1
+  },
+  "seed": 20261118
+ },
+ "c1": {
+  "any": {
+   "chosen": {
+    "z_min": 25.0,
+    "m_min": 5.0,
+    "coverage": 0.6111111111111112,
+    "precision": 0.9090909090909091
+   },
+   "rule": "máx. cobertura con precisión ≥ 0,90",
+   "n_recordings": 36,
+   "rows": [
+    {
+     "unit": "cwru-IR007-0hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR007-1hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR007-2hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR007-3hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-B007-0hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-B007-1hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-B007-2hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-B007-3hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-OR007-0hp",
+     "truth": "outer",
+     "pred": "outer",
+     "reasons": [],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-OR007-1hp",
+     "truth": "outer",
+     "pred": "outer",
+     "reasons": [],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-OR007-2hp",
+     "truth": "outer",
+     "pred": "outer",
+     "reasons": [],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-OR007-3hp",
+     "truth": "outer",
+     "pred": "outer",
+     "reasons": [],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-IR014-0hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR014-1hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR014-2hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR014-3hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-B014-0hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "cage"
+    },
+    {
+     "unit": "cwru-B014-1hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "cage"
+    },
+    {
+     "unit": "cwru-B014-2hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "cage"
+    },
+    {
+     "unit": "cwru-B014-3hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "cage"
+    },
+    {
+     "unit": "cwru-OR014-0hp",
+     "truth": "outer",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-OR014-1hp",
+     "truth": "outer",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-OR014-2hp",
+     "truth": "outer",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-OR014-3hp",
+     "truth": "outer",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-IR021-0hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR021-1hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR021-2hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR021-3hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-B021-0hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-B021-1hp",
+     "truth": "ball",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-B021-2hp",
+     "truth": "ball",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-B021-3hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-OR021-0hp",
+     "truth": "outer",
+     "pred": "outer",
+     "reasons": [],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-OR021-1hp",
+     "truth": "outer",
+     "pred": "outer",
+     "reasons": [],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-OR021-2hp",
+     "truth": "outer",
+     "pred": "outer",
+     "reasons": [],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-OR021-3hp",
+     "truth": "outer",
+     "pred": "outer",
+     "reasons": [],
+     "always": "outer"
+    }
+   ]
+  },
+  "exclude": {
+   "chosen": {
+    "z_min": 25.0,
+    "m_min": 5.0,
+    "coverage": 0.6111111111111112,
+    "precision": 0.9090909090909091
+   },
+   "rule": "máx. cobertura con precisión ≥ 0,90",
+   "n_recordings": 36,
+   "rows": [
+    {
+     "unit": "cwru-IR007-0hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR007-1hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR007-2hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR007-3hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-B007-0hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-B007-1hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-B007-2hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-B007-3hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-OR007-0hp",
+     "truth": "outer",
+     "pred": "outer",
+     "reasons": [],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-OR007-1hp",
+     "truth": "outer",
+     "pred": "outer",
+     "reasons": [],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-OR007-2hp",
+     "truth": "outer",
+     "pred": "outer",
+     "reasons": [],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-OR007-3hp",
+     "truth": "outer",
+     "pred": "outer",
+     "reasons": [],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-IR014-0hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR014-1hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR014-2hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR014-3hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-B014-0hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "cage"
+    },
+    {
+     "unit": "cwru-B014-1hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "cage"
+    },
+    {
+     "unit": "cwru-B014-2hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "cage"
+    },
+    {
+     "unit": "cwru-B014-3hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "cage"
+    },
+    {
+     "unit": "cwru-OR014-0hp",
+     "truth": "outer",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-OR014-1hp",
+     "truth": "outer",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-OR014-2hp",
+     "truth": "outer",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-OR014-3hp",
+     "truth": "outer",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-IR021-0hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR021-1hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR021-2hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-IR021-3hp",
+     "truth": "inner",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-B021-0hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-B021-1hp",
+     "truth": "ball",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-B021-2hp",
+     "truth": "ball",
+     "pred": "inner",
+     "reasons": [],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-B021-3hp",
+     "truth": "ball",
+     "pred": "ABSTAIN",
+     "reasons": [
+      "weak_evidence"
+     ],
+     "always": "inner"
+    },
+    {
+     "unit": "cwru-OR021-0hp",
+     "truth": "outer",
+     "pred": "outer",
+     "reasons": [],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-OR021-1hp",
+     "truth": "outer",
+     "pred": "outer",
+     "reasons": [],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-OR021-2hp",
+     "truth": "outer",
+     "pred": "outer",
+     "reasons": [],
+     "always": "outer"
+    },
+    {
+     "unit": "cwru-OR021-3hp",
+     "truth": "outer",
+     "pred": "outer",
+     "reasons": [],
+     "always": "outer"
+    }
+   ]
+  }
+ }
+}

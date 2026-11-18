@@ -118,9 +118,10 @@ vacío hasta que la documentación del dataset lo confirme. Consecuencia en PROT
 
 | Campo | 6203ZZ (NSK) | FAFNIR 203KD |
 |---|---|---|
-| Nº de bolas | 8 — catálogo NSK 6203ZZ | 8 — artículo del dataset ("ambos modelos") |
-| d bola | 6,747 mm — catálogo NSK | 6,77 mm — artículo del dataset |
-| D primitivo | 28,5 mm = (17 + 40)/2, aproximación estándar (NSK no publica dm) | 28,50 mm — artículo del dataset |
+| Fuente | catálogo NSK | **autores del dataset (no publicada por Timken)** — aceptada por Julián (2026-11-18) |
+| Nº de bolas | 8 — catálogo NSK 6203ZZ | 8 — autores del dataset ("ambos modelos") |
+| d bola | 6,747 mm — catálogo NSK | 6,77 mm — autores del dataset |
+| D primitivo | 28,5 mm = (17 + 40)/2, aproximación estándar (NSK no publica dm) | 28,50 mm — autores del dataset |
 | Ángulo de contacto | 0° — rodamiento rígido radial (NSK, "Types of Rolling Bearings") | 0° — ídem |
 | BPFO / BPFI / BSF / FTF (× f_eje) | 3,053 / 4,947 / 1,994 / 0,382 | 3,050 / 4,950 / 1,986 / 0,381 |
 

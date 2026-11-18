@@ -1,4 +1,4 @@
-"""Evaluación FINAL en Ottawa (test). Uso: uv run python -m rotorscope.bench.final [--step s2] [--replot]
+"""Evaluación FINAL en Ottawa (test). Uso: uv run python -m rotorscope.bench.final [--step s2|s3] [--replot]
 
 Se niega a ejecutarse si PROTOCOL.md no está guardado en git sin cambios, o si results/<paso>/ ya existe (una vez).
 """
@@ -51,7 +51,7 @@ def scenario_group(bearing: int) -> str:
     return "0N_bola_11-15" if 11 <= bearing <= 15 else "400N"
 
 
-def load_units(root: Path) -> tuple[list[Unit], dict[str, Any]]:
+def load_units(root: Path, source_model: Any = None) -> tuple[list[Unit], dict[str, Any]]:
     files = ottawa.find_files(root)
     missing = [(b, s) for b in range(1, 21) for s in range(3) if (b, s) not in files]
     if missing:
@@ -62,8 +62,8 @@ def load_units(root: Path) -> tuple[list[Unit], dict[str, Any]]:
         keys = ("file", "rpm", "rpm_source", "load_N", "n_columns")
         audit[f"{b:02d}"] = {ottawa.STATES[s]: {k: r.meta[k] for k in keys} | {"n": len(r.signal)}
                              for s, r in recs.items()}
-        units.append(make_unit(f"ottawa-{b:02d}", scenario_group(b), recs[0], {"developing": recs[1],
-                                                                              "faulty": recs[2]}))
+        units.append(make_unit(f"ottawa-{b:02d}", scenario_group(b), recs[0],
+                               {"developing": recs[1], "faulty": recs[2]}, source_model))
     return units, audit
 
 
@@ -239,6 +239,20 @@ def main() -> None:
     commit = check_protocol_committed(ROOT)
     if "--replot" in sys.argv:  # solo presentación: rehace las figuras sin evaluar (ver replot)
         replot()
+        return
+    if "--step" in sys.argv and sys.argv[sys.argv.index("--step") + 1] == "s3":
+        from rotorscope.bench import s3
+
+        out3 = ROOT / "results" / "s3"
+        if (out3 / "git_hash.txt").exists():
+            raise SystemExit("results/s3/ ya existe: bench.final se ejecuta una vez (declara PROTOCOL_vN para repetir)")
+        model, info = s3.train_source(ROOT / "data" / "cwru")
+        units3, _ = load_units(ROOT / "data" / "ottawa", model)
+        v3 = s3.run_final(units3, ROOT / "data" / "ottawa", out3, commit, model, info)
+        print(f"Veredicto S3: {v3[0]}")
+        for r in v3[1]:
+            print(" -", r)
+        print(f"→ {out3}")
         return
     if "--step" in sys.argv and sys.argv[sys.argv.index("--step") + 1] == "s2":
         from rotorscope.bench import s2

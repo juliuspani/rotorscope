@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import json
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -51,7 +52,8 @@ class RecEvidence:
     clipped: bool
 
 
-def recording_evidence(rec: Recording, geoms: dict[str, BearingGeometry], policy_clip: float) -> RecEvidence:
+def recording_evidence(rec: Recording, geoms: dict[str, BearingGeometry], policy_clip: float,
+                       shaft_k_max: int = 0) -> RecEvidence:
     """Espectro de envolvente de la grabación COMPLETA en la banda de máxima SK, y evidencia con cada geometría."""
     rpm = rec.meta["rpm"]
     assert isinstance(rpm, float)
@@ -59,7 +61,7 @@ def recording_evidence(rec: Recording, geoms: dict[str, BearingGeometry], policy
     f, a = envelope_spectrum(rec.signal, rec.fs, band)
     sel = f <= CONFIG["f_max_env"]
     f, a = f[sel], a[sel]
-    ev = {name: evidence(a, f, rpm / 60.0, g, CONFIG["tol"]) for name, g in geoms.items()}
+    ev = {name: evidence(a, f, rpm / 60.0, g, CONFIG["tol"], shaft_k_max) for name, g in geoms.items()}
     return RecEvidence(f, a, band, ev, is_clipped(rec.signal, policy_clip))
 
 
@@ -87,19 +89,20 @@ def _apply(rows: list[dict[str, Any]], evs: list[RecEvidence], geoms: dict[str, 
 
 
 # ----------------------------------------------------------------------------------------------- CWRU (desarrollo)
-def calibrate_cwru(root: Path) -> dict[str, Any]:
+def calibrate_cwru(root: Path, shaft_k_max: int = 0, overlap_rule: str = "none") -> dict[str, Any]:
     """Regla fijada de antemano: máxima cobertura con precisión ≥ 0,90 en CWRU; empate → mayor z_min y m_min.
-    Si ningún par llega a 0,90: el de mayor precisión con cobertura ≥ 0,30."""
+    Si ningún par llega a 0,90: el de mayor precisión con cobertura ≥ 0,30. Con shaft_k_max/overlap_rule se calibra
+    la variante con la regla C1 (PROTOCOL_v3)."""
     geoms = {"cwru": cwru.GEOMETRY}
     recs = [r for r in cwru.load_all(root) if r.meta["state"] == "fault"]
-    evs = [recording_evidence(r, geoms, 1e-4) for r in recs]
+    evs = [recording_evidence(r, geoms, 1e-4, shaft_k_max) for r in recs]
     base = [{"unit": str(r.meta["bearing_id"]), "state": "fault", "truth": str(r.meta["fault_type"]), "alarm": True,
              "rpm": float(r.meta["rpm"]), } for r in recs]  # type: ignore[arg-type]
     fs = [r.fs for r in recs]
     grid = []
     for z in CONFIG["z_grid"]:
         for m in CONFIG["m_grid"]:
-            cov, prec = _coverage_precision(_apply(base, evs, geoms, Policy(z, m), fs))
+            cov, prec = _coverage_precision(_apply(base, evs, geoms, Policy(z, m, overlap_rule=overlap_rule), fs))
             grid.append({"z_min": z, "m_min": m, "coverage": cov, "precision": prec})
     ok = [g for g in grid if np.isfinite(g["precision"]) and g["precision"] >= CONFIG["cwru_min_precision"]]
     if ok:
@@ -109,7 +112,7 @@ def calibrate_cwru(root: Path) -> dict[str, Any]:
         ok = [g for g in grid if g["coverage"] >= CONFIG["min_coverage"] and np.isfinite(g["precision"])]
         best = max(ok, key=lambda g: (g["precision"], g["z_min"], g["m_min"]))
         rule = "ningún par con precisión ≥ 0,90 → máx. precisión con cobertura ≥ 0,30"
-    rows = _apply(base, evs, geoms, Policy(best["z_min"], best["m_min"]), fs)
+    rows = _apply(base, evs, geoms, Policy(best["z_min"], best["m_min"], overlap_rule=overlap_rule), fs)
     return {"chosen": best, "rule": rule, "n_recordings": len(rows), "grid": grid,
             "rows": [{k: r[k] for k in ("unit", "truth", "pred", "reasons", "always")} for r in rows]}
 
@@ -144,7 +147,7 @@ def summarize(rows: list[dict[str, Any]], evs: list[RecEvidence], fs: list[float
     confusion = {t: {p: sum(r["truth"] == t and r["pred"] == p for r in rows) for p in labels} for t in labels}
     sweep = []
     for z in CONFIG["sweep_z"]:
-        c, p = _coverage_precision(_apply(rows, evs, geoms, Policy(z, policy.m_min), fs))
+        c, p = _coverage_precision(_apply(rows, evs, geoms, dataclasses.replace(policy, z_min=z), fs))
         sweep.append({"z_min": z, "coverage": c, "risk": 1 - p if np.isfinite(p) else float("nan")})
     by_state = {s: dict(zip(("coverage", "precision"),
                             _coverage_precision([r for r in rows if r["state"] == s]), strict=True))
@@ -230,11 +233,11 @@ def report(main: dict[str, Any], conf: dict[str, Any], v: tuple[str, list[str]],
     return "\n".join(L)
 
 
-def run_final(units: list[Any], ottawa_root: Path, out: Path, commit: str) -> tuple[str, list[str]]:
+def ottawa_rows(units: list[Any], ottawa_root: Path, policy: Policy,
+                shaft_k_max: int = 0) -> tuple[list[dict[str, Any]], list[RecEvidence], list[float]]:
     """Ottawa: alarma S1 (escenario I, α = 0,05, detector congelado) → evidencia con las dos geometrías →
-    identificación. Escribe results/s2/."""
+    identificación, para los 20 rodamientos (en desarrollo y fallo)."""
     geoms = ottawa.GEOMETRIES
-    policy = Policy(CONFIG["z_min"], CONFIG["m_min"])
     s1 = {r.id: r for r in scenario_I(units, "rotorscope")}
     a_op, k = S1_CONFIG["alpha_operational"], S1_CONFIG["alarm_k"]
     files = ottawa.find_files(ottawa_root)
@@ -243,16 +246,30 @@ def run_final(units: list[Any], ottawa_root: Path, out: Path, commit: str) -> tu
         uid = f"ottawa-{b:02d}"
         for s, state in ((1, "developing"), (2, "faulty")):
             rec = ottawa.load(files[(b, s)])
-            re_ = recording_evidence(rec, geoms, policy.clip_fraction)
+            re_ = recording_evidence(rec, geoms, policy.clip_fraction, shaft_k_max)
             alarm = recording_alarm(s1[uid].p[state], a_op, k)
             rpm = rec.meta["rpm"]
             assert isinstance(rpm, float)
             rows.append(_row(uid, state, ottawa.BEARING_FAULT[b], alarm, rpm, rec.fs, re_, geoms, policy))
             evs.append(re_)
             fss.append(rec.fs)
+    return rows, evs, fss
+
+
+def split_main(rows: list[dict[str, Any]]) -> tuple[list[int], list[int]]:
+    """Índices del análisis principal y de los confundidos (bola 11–15)."""
     conf_ids = {f"ottawa-{b:02d}" for b in CONFIG["confounded_bearings"]}
-    idx_main = [i for i, r in enumerate(rows) if r["unit"] not in conf_ids]
-    idx_conf = [i for i, r in enumerate(rows) if r["unit"] in conf_ids]
+    return ([i for i, r in enumerate(rows) if r["unit"] not in conf_ids],
+            [i for i, r in enumerate(rows) if r["unit"] in conf_ids])
+
+
+def run_final(units: list[Any], ottawa_root: Path, out: Path, commit: str) -> tuple[str, list[str]]:
+    """Ottawa: alarma S1 (escenario I, α = 0,05, detector congelado) → evidencia con las dos geometrías →
+    identificación. Escribe results/s2/."""
+    geoms = ottawa.GEOMETRIES
+    policy = Policy(CONFIG["z_min"], CONFIG["m_min"])
+    rows, evs, fss = ottawa_rows(units, ottawa_root, policy)
+    idx_main, idx_conf = split_main(rows)
 
     def pick(idx: list[int]) -> tuple[list[dict[str, Any]], list[RecEvidence], list[float]]:
         return [rows[i] for i in idx], [evs[i] for i in idx], [fss[i] for i in idx]

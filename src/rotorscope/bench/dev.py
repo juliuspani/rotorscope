@@ -30,6 +30,41 @@ def main_s2() -> None:
           f"precisión {c['precision']:.3f} (n = {res['n_recordings']} grabaciones CWRU)")
 
 
+def main_s3() -> None:
+    """S3 en CWRU (desarrollo): entrena el source-only, recalibra z_min/m_min con la regla C1 y comprueba que la
+    detección de S3 funciona (en CWRU el XGBoost se evalúa sobre sus propios datos: solo es una prueba de código)."""
+    from rotorscope.bench import s3
+    from rotorscope.bench.s2 import calibrate_cwru
+
+    model, info = s3.train_source(ROOT / "data" / "cwru")
+    cal = {rule: calibrate_cwru(ROOT / "data" / "cwru", s3.CONFIG["shaft_k_max"], rule) for rule in ("any", "exclude")}
+    for rule, c in cal.items():
+        ch = c["chosen"]
+        print(f"[S3 dev] C1 '{rule}': z_min = {ch['z_min']}, m_min = {ch['m_min']} → cobertura {ch['coverage']:.3f}, "
+              f"precisión {ch['precision']:.3f}")
+    recs = cwru.load_all(ROOT / "data" / "cwru")
+    units = []
+    for hp in range(4):
+        h = next(r for r in recs if r.meta["load_hp"] == hp and r.meta["state"] == "healthy")
+        if len(h.signal) < 10 * h.fs:
+            continue
+        tests = {"developing": next(r for r in recs if r.meta["bearing_id"] == f"cwru-OR007-{hp}hp"),
+                 "faulty": next(r for r in recs if r.meta["bearing_id"] == f"cwru-OR021-{hp}hp")}
+        units.append(make_unit(f"cwru-{hp}hp", "cwru", h, tests, source_model=model))
+    det = s3.detection(units, s3.CONFIG["methods"])
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "s3_calibration.json").write_text(json.dumps(
+        {"source_only": info, "c1": {r: {k: v for k, v in c.items() if k != "grid"} for r, c in cal.items()}},
+        indent=1, ensure_ascii=False, default=float), encoding="utf-8")
+    (OUT / "s3_dev.json").write_text(json.dumps(s3._strip(det), indent=1, ensure_ascii=False, default=float),
+                                     encoding="utf-8")
+    for scen in ("I", "II"):
+        for m, mm in det[scen]["methods"].items():
+            print(f"[S3 dev] {scen} {m}: AUROC fallo {mm['auroc_faulty']['mean']:.3f}, severidad "
+                  f"{mm['severity']['k']}/{mm['severity']['n']}")
+    print(f"[S3 dev] source-only: {info['class_counts']}, exactitud de entrenamiento {info['train_accuracy']:.3f}")
+
+
 def dev_figure(recs: list[Any]) -> None:
     or021 = next(r for r in recs if r.meta["bearing_id"] == "cwru-OR021-0hp")
     envelope_spectrum_figure(or021, cwru.DEFECT_MULTIPLES["BPFO"], "pista exterior (BPFO)",
@@ -40,6 +75,10 @@ def dev_figure(recs: list[Any]) -> None:
 def main() -> None:
     if "--replot" in sys.argv:  # solo presentación: rehace la figura de dev sin reevaluar
         dev_figure(cwru.load_all(ROOT / "data" / "cwru"))
+        return
+    if "--step" in sys.argv and sys.argv[sys.argv.index("--step") + 1] == "s3":
+        sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+        main_s3()
         return
     if "--step" in sys.argv and sys.argv[sys.argv.index("--step") + 1] == "s2":
         sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]

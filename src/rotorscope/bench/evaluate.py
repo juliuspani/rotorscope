@@ -45,6 +45,7 @@ class UnitResult:
     p: dict[str, Array]       # "healthy" + etiquetas de test
     s: dict[str, Array]       # scores
     n_cal: int
+    p_full: dict[str, Array] = field(default_factory=dict)  # p-valores de las grabaciones COMPLETAS (solo escenario II)
 
 
 def _stats(r: Recording) -> WindowStats:
@@ -53,8 +54,16 @@ def _stats(r: Recording) -> WindowStats:
     return raw_window_stats(r.signal, r.fs, rpm / 60.0, CONFIG["win_s"])
 
 
-def make_unit(uid: str, group: str, healthy: Recording, tests: dict[str, Recording]) -> Unit:
-    return Unit(uid, group, _stats(healthy), {k: _stats(r) for k, r in tests.items()}, dict(healthy.meta))
+def make_unit(uid: str, group: str, healthy: Recording, tests: dict[str, Recording],
+              source_model: Any = None) -> Unit:
+    """Con source_model (XGBoost source-only) rellena src_score = 1 − P(normal) en cada ventana."""
+    u = Unit(uid, group, _stats(healthy), {k: _stats(r) for k, r in tests.items()}, dict(healthy.meta))
+    if source_model is not None:
+        from rotorscope.source_only import abnormality
+
+        for st in (u.healthy, *u.tests.values()):
+            st.src_score = abnormality(source_model, st.tf9)
+    return u
 
 
 def _test_slice(st: WindowStats) -> WindowStats:
@@ -62,12 +71,27 @@ def _test_slice(st: WindowStats) -> WindowStats:
     return subset(st, sl)
 
 
-def _evaluate(method: str, base: WindowStats, cal: WindowStats, u: Unit) -> UnitResult:
+def bonferroni(p1: Array, p2: Array) -> Array:
+    """Combinación válida bajo cualquier dependencia: p = min(1, 2·min(p1, p2))."""
+    return np.asarray(np.minimum(1.0, 2.0 * np.minimum(p1, p2)), dtype=np.float64)
+
+
+def _evaluate(method: str, base: WindowStats, cal: WindowStats, u: Unit, full: bool = False) -> UnitResult:
+    """p-valores conformales del bloque de test (7–10 s) de cada grabación; con full=True, también de las grabaciones
+    completas (solo cuando la unidad no participa en la línea base ni en la calibración: escenario II)."""
+    if method == "combo":  # PROTOCOL_v3 C2b: Bonferroni de Mahalanobis (rotorscope) y RMS relativo
+        a, b = _evaluate("rotorscope", base, cal, u, full), _evaluate("rms", base, cal, u, full)
+        p = {k: bonferroni(a.p[k], b.p[k]) for k in a.p}
+        pf = {k: bonferroni(a.p_full[k], b.p_full[k]) for k in a.p_full}
+        return UnitResult(u.id, p, {k: -np.log10(v) for k, v in p.items()}, a.n_cal, pf)
     labels = ["healthy", *u.tests]
     tests = [_test_slice(u.healthy), *(_test_slice(u.tests[k]) for k in u.tests)]
-    s_cal, *s_tests = score_sets(method, base, [cal, *tests], seed=CONFIG["seed"])
+    fulls = [u.healthy, *u.tests.values()] if full else []
+    s_cal, *s_rest = score_sets(method, base, [cal, *tests, *fulls], seed=CONFIG["seed"])
+    s_tests, s_full = s_rest[: len(tests)], s_rest[len(tests):]
     return UnitResult(u.id, {k: p_values(s_cal, s) for k, s in zip(labels, s_tests, strict=True)},
-                      dict(zip(labels, s_tests, strict=True)), len(s_cal))
+                      dict(zip(labels, s_tests, strict=True)), len(s_cal),
+                      {k: p_values(s_cal, s) for k, s in zip(labels, s_full, strict=True)} if full else {})
 
 
 def scenario_I(units: list[Unit], method: str) -> list[UnitResult]:
@@ -78,7 +102,7 @@ def scenario_I(units: list[Unit], method: str) -> list[UnitResult]:
     return out
 
 
-def scenario_II(units: list[Unit], method: str) -> list[UnitResult]:
+def scenario_II(units: list[Unit], method: str, full: bool = False) -> list[UnitResult]:
     """Leave-one-bearing-out dentro de cada grupo; los demás se reparten (orden por id) línea base / calibración."""
     out = []
     for u in units:
@@ -87,7 +111,7 @@ def scenario_II(units: list[Unit], method: str) -> list[UnitResult]:
             continue
         base = concat([v.healthy for v in others[0::2]])
         cal = concat([v.healthy for v in others[1::2]])
-        out.append(_evaluate(method, base, cal, u))
+        out.append(_evaluate(method, base, cal, u, full))
     return out
 
 
