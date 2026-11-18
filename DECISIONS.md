@@ -69,3 +69,13 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
   resultado (no existía results/s2/ ni se imprimió ninguna métrica). `stats.bootstrap_units` fallaba cuando el
   estadístico no estaba definido en ninguna réplica (precisión sin diagnósticos). Corregido (IC = NaN), con test.
   PROTOCOL.md no cambia. Se vuelve a ejecutar una vez.
+
+### 2026-11-18 · Legibilidad de las figuras (solo presentación)
+
+- A petición de Julián, todas las figuras usan títulos en forma de pregunta, ejes con el nombre claro primero y el
+  técnico entre paréntesis y porcentajes (norma "Figuras" en CLAUDE.md). No cambia ningún dato ni resultado.
+- `--replot-fig3` se sustituye por `--replot` en `bench.final` (rehace las figuras de results/s1 y results/s2) y en
+  `bench.dev` (figura de CWRU). No reevalúa: la fig. 3 y la curva riesgo-cobertura salen de metrics.json; los
+  espectros y los p-valores del rodamiento 6 se recalculan de forma determinista con el mismo código (el escenario I
+  es intra-rodamiento, así que no depende de los demás). Las puntuaciones de los tres casos de S2 se comprueban contra
+  metrics.json, y el hash de metrics.json y report.md se comprueba antes y después.

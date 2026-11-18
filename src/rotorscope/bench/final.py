@@ -1,4 +1,4 @@
-"""Evaluación FINAL en Ottawa (test). Uso: uv run python -m rotorscope.bench.final [--step s1|s2]
+"""Evaluación FINAL en Ottawa (test). Uso: uv run python -m rotorscope.bench.final [--step s2] [--replot]
 
 Se niega a ejecutarse si PROTOCOL.md no está guardado en git sin cambios, o si results/<paso>/ ya existe (una vez).
 """
@@ -186,22 +186,60 @@ def report(res: dict[str, Any], v: tuple[str, list[str]], commit: str, groups: d
 
 def fig3(res: dict[str, Any]) -> None:
     """FPR frente a α (Rotorscope); omite los α no alcanzables (α ≤ p_min)."""
-    rows, pmin = {}, {}
+    rows = {}
     for scen in ("I", "II"):
         if "methods" in res[scen]:
             mm = res[scen]["methods"]["rotorscope"]
             rows[scen] = [(a, *(mm["by_alpha"][str(a)]["validity"][k] for k in ("mean", "lo", "hi")))
                           for a in CONFIG["alphas"] if mm["by_alpha"][str(a)]["validity"]["attainable"]]
-            pmin[scen] = mm["p_min"]
-    fpr_vs_alpha_figure(rows, pmin, OUT / "fig3_fpr_vs_alpha.png")
+    fpr_vs_alpha_figure(rows, OUT / "fig3_fpr_vs_alpha.png")
+
+
+def figs_1_2(files: dict[tuple[int, int], Path], r6: Any) -> None:
+    """Fig. 1 (espectro de envolvente, 'fallo') y fig. 2 (p-valores en el tiempo, escenario I) del rodamiento
+    FIG_BEARING."""
+    rec = ottawa.load(files[(FIG_BEARING, 2)])
+    envelope_spectrum_figure(rec, None, "", f"¿Qué pieza falla? Rodamiento {FIG_BEARING} (Ottawa, pista exterior, "
+                             "estado 'fallo')", OUT / "fig1_envelope_outer.png")
+    pvalues_time_figure(r6.p["healthy"], r6.p["faulty"], CONFIG["win_s"], CONFIG["test_block"][0], 0.05,
+                        f"¿Hay alarma? Rodamiento {FIG_BEARING}",
+                        f"Escenario I: calibrado con el mismo rodamiento sano ({r6.n_cal} ventanas de calibración)"
+                        "\nPor debajo de la línea discontinua = alarma", OUT / "fig2_pvalues_time.png")
+
+
+def replot() -> None:
+    """Solo presentación: rehace TODAS las figuras de results/s1 y results/s2 sin volver a evaluar.
+
+    Lo que está en metrics.json se dibuja desde metrics.json. Lo que necesita la señal (espectros, p-valores de un
+    rodamiento) se recalcula de forma determinista con el mismo código; las puntuaciones de S2 se comprueban contra
+    metrics.json. metrics.json y report.md no se tocan (se verifica su hash).
+    """
+    import hashlib
+
+    from rotorscope.bench import s2
+    from rotorscope.bench.evaluate import scenario_I
+
+    out2 = ROOT / "results" / "s2"
+    guarded = [OUT / "metrics.json", OUT / "report.md", out2 / "metrics.json", out2 / "report.md"]
+    before = [hashlib.sha256(f.read_bytes()).hexdigest() for f in guarded]
+    fig3(json.loads((OUT / "metrics.json").read_text())["results"])
+    files = ottawa.find_files(ROOT / "data" / "ottawa")
+    recs = {s: ottawa.load(files[(FIG_BEARING, s)]) for s in range(3)}
+    u6 = make_unit(f"ottawa-{FIG_BEARING:02d}", scenario_group(FIG_BEARING), recs[0],
+                   {"developing": recs[1], "faulty": recs[2]})
+    figs_1_2(files, scenario_I([u6], "rotorscope")[0])
+    s2.replot(ROOT / "data" / "ottawa", out2)
+    after = [hashlib.sha256(f.read_bytes()).hexdigest() for f in guarded]
+    assert before == after, "replot no debe modificar metrics.json ni report.md"
+    print("Figuras rehechas (metrics.json y report.md sin cambios).")
 
 
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
-    if "--replot-fig3" in sys.argv:  # solo presentación: rehace la fig. 3 desde metrics.json, sin evaluar
-        fig3(json.loads((OUT / "metrics.json").read_text())["results"])
-        return
     commit = check_protocol_committed(ROOT)
+    if "--replot" in sys.argv:  # solo presentación: rehace las figuras sin evaluar (ver replot)
+        replot()
+        return
     if "--step" in sys.argv and sys.argv[sys.argv.index("--step") + 1] == "s2":
         from rotorscope.bench import s2
 
@@ -233,14 +271,8 @@ def main() -> None:
     clean = {k: {kk: vv for kk, vv in val.items() if kk != "_raw"} for k, val in res.items()}
     (OUT / "metrics.json").write_text(json.dumps({"verdict": v[0], "reasons": v[1], "results": clean}, indent=1))
     # Figuras
-    files = ottawa.find_files(ROOT / "data" / "ottawa")
-    rec = ottawa.load(files[(FIG_BEARING, 2)])
-    envelope_spectrum_figure(rec, None, "", f"Ottawa rodamiento {FIG_BEARING}, pista externa, estado 'fallo'",
-                             OUT / "fig1_envelope_outer.png")
     r6 = next(r for r in res["I"]["_raw"]["rotorscope"] if r.id == f"ottawa-{FIG_BEARING:02d}")
-    pvalues_time_figure(r6.p["healthy"], r6.p["faulty"], CONFIG["win_s"], CONFIG["test_block"][0], 0.05,
-                        f"Escenario I · rodamiento {FIG_BEARING} · Rotorscope S1 (n_cal = {r6.n_cal})",
-                        OUT / "fig2_pvalues_time.png")
+    figs_1_2(ottawa.find_files(ROOT / "data" / "ottawa"), r6)
     fig3(res)
     (OUT / "report.md").write_text(report(res, v, commit, groups), encoding="utf-8")
     print(f"Veredicto: {v[0]}")

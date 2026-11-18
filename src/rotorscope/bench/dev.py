@@ -1,10 +1,11 @@
-"""Banco de DESARROLLO en CWRU (nunca toca Ottawa). Uso: uv run python -m rotorscope.bench.dev"""
+"""Banco de DESARROLLO en CWRU (nunca toca Ottawa). Uso: uv run python -m rotorscope.bench.dev [--step s2] [--replot]"""
 
 from __future__ import annotations
 
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 from rich.console import Console
 from rich.table import Table
@@ -29,7 +30,17 @@ def main_s2() -> None:
           f"precisión {c['precision']:.3f} (n = {res['n_recordings']} grabaciones CWRU)")
 
 
+def dev_figure(recs: list[Any]) -> None:
+    or021 = next(r for r in recs if r.meta["bearing_id"] == "cwru-OR021-0hp")
+    envelope_spectrum_figure(or021, cwru.DEFECT_MULTIPLES["BPFO"], "pista exterior (BPFO)",
+                             "¿Qué pieza falla? Rodamiento CWRU OR021 (0 HP, defecto en pista exterior; geometría "
+                             "verificada)", OUT / "dev_envelope_or021.png")
+
+
 def main() -> None:
+    if "--replot" in sys.argv:  # solo presentación: rehace la figura de dev sin reevaluar
+        dev_figure(cwru.load_all(ROOT / "data" / "cwru"))
+        return
     if "--step" in sys.argv and sys.argv[sys.argv.index("--step") + 1] == "s2":
         sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
         main_s2()
@@ -63,10 +74,7 @@ def main() -> None:
                       f"{mm['p_min']:.3f}", *[f"{ba['0.05'][f'detect_{lab}']['k']}/{ba['0.05'][f'detect_{lab}']['n']}"
                                                for lab in labels])
         con.print(t)
-    or021 = next(r for r in recs if r.meta["bearing_id"] == "cwru-OR021-0hp")
-    envelope_spectrum_figure(or021, cwru.DEFECT_MULTIPLES["BPFO"], "BPFO",
-                             "CWRU OR021 (0 HP) — geometría verificada (CWRU Bearing Data Center)",
-                             OUT / "dev_envelope_or021.png")
+    dev_figure(recs)
     print(f"→ {OUT}")
 
 

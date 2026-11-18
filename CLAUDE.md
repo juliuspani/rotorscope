@@ -20,6 +20,18 @@ con abstención explícita. Industria primero; drones como extensión experiment
 8. Ningún número sin un script reejecutable con semilla. Si algo falla tras 2 intentos honestos: para, documenta y
    marca BLOQUEADO.
 9. Código mínimo: nada de abstracciones sin un segundo uso real. Tipado y tests en todo lo que va en src/.
+## Figuras (todas, también las futuras)
+- Título en forma de pregunta sencilla ("¿Hay alarma? Rodamiento N"); subtítulo con el contexto (datos, escenario,
+  cómo leerla: "por debajo de la línea = alarma").
+- Cada eje con el nombre claro primero y el técnico entre paréntesis: "Respuestas equivocadas (riesgo, %)". En
+  porcentaje cuando aplique (α, FPR, cobertura, riesgo, p-valores), con coma decimal.
+- Leyendas y líneas en lenguaje sencillo ("Límite de alarma (α = 5 %)", "Real = prometido", "Contestar siempre",
+  "Regla de Rotorscope", "Giro del eje"); defectos en español (pista exterior/interior, bola, jaula).
+- Vocabulario fijo: p-valores → "Parecido a la máquina sana (p-valor conformal)"; espectro → "Repeticiones por segundo
+  (frecuencia de la envolvente, Hz)" y "Fuerza de la repetición (amplitud)"; FPR frente a α → "Falsas alarmas
+  prometidas, máximo (α, %)" y "Falsas alarmas reales en máquinas sanas (FPR, %)".
+- Cambiar la presentación nunca cambia datos: se rehace con `--replot` (bench.dev / bench.final), que no reevalúa y
+  comprueba que metrics.json y report.md no cambian.
 ## Inicio de sesión
 Lee PROGRESS.md (último estado y siguiente paso), comprueba que el estado esperado del paso se cumple y, si no,
 para y explica.

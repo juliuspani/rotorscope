@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -232,8 +233,6 @@ def report(main: dict[str, Any], conf: dict[str, Any], v: tuple[str, list[str]],
 def run_final(units: list[Any], ottawa_root: Path, out: Path, commit: str) -> tuple[str, list[str]]:
     """Ottawa: alarma S1 (escenario I, α = 0,05, detector congelado) → evidencia con las dos geometrías →
     identificación. Escribe results/s2/."""
-    from rotorscope.viz import identification_figure, risk_coverage_figure
-
     geoms = ottawa.GEOMETRIES
     policy = Policy(CONFIG["z_min"], CONFIG["m_min"])
     s1 = {r.id: r for r in scenario_I(units, "rotorscope")}
@@ -268,23 +267,59 @@ def run_final(units: list[Any], ottawa_root: Path, out: Path, commit: str) -> tu
     (out / "config.yaml").write_text(yaml.safe_dump(cfg, allow_unicode=True), encoding="utf-8")
     (out / "metrics.json").write_text(json.dumps({"verdict": v[0], "reasons": v[1], "main": main, "confounded": conf,
                                                   "rows": rows}, indent=1, ensure_ascii=False), encoding="utf-8")
+    figs = figures(main, rows, idx_main, lambda i: evs[i], out)
+    (out / "report.md").write_text(report(main, conf, v, commit, [rows[i] for i in idx_main],
+                                          [rows[i] for i in idx_conf], figs), encoding="utf-8")
+    return v
+
+
+def figures(main: dict[str, Any], rows: list[dict[str, Any]], idx_main: list[int],
+            ev_of: Callable[[int], RecEvidence], out: Path) -> dict[str, str]:
+    """Curva riesgo-cobertura y tres casos (acierto, abstención, error): el primero de cada tipo por orden de
+    rodamiento y estado (regla fijada en PROTOCOL.md). Devuelve {fichero: descripción}."""
+    from rotorscope.viz import DEFECT_ES, STATE_ES, identification_figure, reasons_es, risk_coverage_figure
+
     figs = {"fig_risk_coverage.png": "curva riesgo-cobertura (barrido de z_min con m_min fijo), análisis principal"}
     risk_coverage_figure(main["risk_coverage"], main["coverage"]["point"], 1 - main["precision"]["point"],
-                         1 - main["always_precision"]["point"], out / "fig_risk_coverage.png")
+                         1 - main["always_precision"]["point"], out / "fig_risk_coverage.png", CONFIG["min_coverage"])
     cases = {"hit": lambda r: r["pred"] == r["truth"], "abstention": lambda r: r["pred"] == ABSTAIN,
              "error": lambda r: r["pred"] not in (ABSTAIN, r["truth"])}
-    for name, cond in cases.items():  # primer caso por orden de rodamiento y estado (regla fijada en PROTOCOL.md)
+    for name, cond in cases.items():
         i = next((j for j in idx_main if cond(rows[j])), None)
         if i is None:
             figs[f"fig_{name}.png"] = "no hay ningún caso de este tipo (figura no generada)"
             continue
         r = rows[i]
         shown = [r["pred"]] if r["pred"] != ABSTAIN else list(r["scores"]["6203ZZ"])[:2]
-        title = (f"{r['unit']} · {r['state']} · verdad: {r['truth']} · diagnóstico: {r['pred']}"
-                 + (f" ({', '.join(r['reasons'])})" if r["reasons"] else ""))
-        identification_figure(evs[i].freqs, evs[i].spec, evs[i].by_geom, shown, r["rpm"] / 60.0, title,
+        desc = (f"{r['unit']} · {r['state']} · verdad: {r['truth']} · diagnóstico: {r['pred']}"
+                + (f" ({', '.join(r['reasons'])})" if r["reasons"] else ""))
+        title = (f"¿Qué pieza falla? Rodamiento {int(r['unit'].split('-')[1])} (Ottawa, "
+                 f"{STATE_ES[r['state']]})\nAvería real: {DEFECT_ES[r['truth']]} · Rotorscope dice: "
+                 f"{DEFECT_ES[r['pred']]}" + (f"\nMotivo: {reasons_es(r['reasons'])}" if r["reasons"] else ""))
+        ev = ev_of(i)
+        identification_figure(ev.freqs, ev.spec, ev.by_geom, shown, r["rpm"] / 60.0, title,
                               out / f"fig_{name}.png")
-        figs[f"fig_{name}.png"] = title
-    (out / "report.md").write_text(report(main, conf, v, commit, [rows[i] for i in idx_main],
-                                          [rows[i] for i in idx_conf], figs), encoding="utf-8")
-    return v
+        figs[f"fig_{name}.png"] = desc
+    return figs
+
+
+def replot(ottawa_root: Path, out: Path) -> None:
+    """Solo presentación: rehace las figuras de results/s2 desde metrics.json. Los espectros de los tres casos se
+    recalculan (deterministas) y sus puntuaciones se comprueban contra metrics.json."""
+    m = json.loads((out / "metrics.json").read_text(encoding="utf-8"))
+    rows = m["rows"]
+    conf_ids = {f"ottawa-{b:02d}" for b in CONFIG["confounded_bearings"]}
+    idx_main = [i for i, r in enumerate(rows) if r["unit"] not in conf_ids]
+    files = ottawa.find_files(ottawa_root)
+    policy = Policy(CONFIG["z_min"], CONFIG["m_min"])
+
+    def ev_of(i: int) -> RecEvidence:
+        r = rows[i]
+        rec = ottawa.load(files[(int(r["unit"].split("-")[1]), 1 if r["state"] == "developing" else 2)])
+        ev = recording_evidence(rec, ottawa.GEOMETRIES, policy.clip_fraction)
+        for g, sc in r["scores"].items():
+            for d, v in sc.items():
+                assert abs(round(ev.by_geom[g][d].score, 3) - v) < 1e-6, f"{r['unit']} {g} {d}: no coincide"
+        return ev
+
+    figures(m["main"], rows, idx_main, ev_of, out)
