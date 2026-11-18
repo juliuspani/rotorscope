@@ -219,8 +219,9 @@ def replot() -> None:
     from rotorscope.bench import s2
     from rotorscope.bench.evaluate import scenario_I
 
-    out2 = ROOT / "results" / "s2"
+    out2, out3 = ROOT / "results" / "s2", ROOT / "results" / "s3"
     guarded = [OUT / "metrics.json", OUT / "report.md", out2 / "metrics.json", out2 / "report.md"]
+    guarded += [out3 / "metrics.json", out3 / "report.md"] if (out3 / "metrics.json").exists() else []
     before = [hashlib.sha256(f.read_bytes()).hexdigest() for f in guarded]
     fig3(json.loads((OUT / "metrics.json").read_text())["results"])
     files = ottawa.find_files(ROOT / "data" / "ottawa")
@@ -229,6 +230,10 @@ def replot() -> None:
                    {"developing": recs[1], "faulty": recs[2]})
     figs_1_2(files, scenario_I([u6], "rotorscope")[0])
     s2.replot(ROOT / "data" / "ottawa", out2)
+    if (out3 / "metrics.json").exists():  # S3: todas sus figuras salen de metrics.json
+        from rotorscope.bench import s3
+
+        s3.figures(json.loads((out3 / "metrics.json").read_text(encoding="utf-8"))["detection_main"], out3)
     after = [hashlib.sha256(f.read_bytes()).hexdigest() for f in guarded]
     assert before == after, "replot no debe modificar metrics.json ni report.md"
     print("Figuras rehechas (metrics.json y report.md sin cambios).")

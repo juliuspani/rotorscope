@@ -243,10 +243,11 @@ def s3_recording_alarm_figure(data: dict[str, dict[str, Any]], names: dict[str, 
     a = next(iter(data.values()))["alpha_rec"]
     ax.axhline(a, color="black", ls="--", lw=0.8, label=f"Falsas alarmas prometidas, máximo (α = {_pct(a)})")
     ax.set_ylabel("Rodamientos con alarma\n(proporción, %)")
-    ax.set_title("¿Avisa en la grabación correcta sin falsas alarmas?\nRodamiento nuevo (escenario II), alarma "
-                 "calibrada con grabaciones sanas completas · IC 95 % Clopper-Pearson", fontsize=10)
+    ax.set_title("¿Avisa en la grabación correcta sin falsas alarmas?\nRodamiento nuevo (escenario II) · alarma "
+                 "calibrada con grabaciones sanas completas\nBarras: IC 95 % Clopper-Pearson", fontsize=10)
     ax.legend(frameon=False, fontsize=7.5, loc="upper left", ncol=2)
-    ax.set_ylim(0, 1.25)
+    ax.set_ylim(0, 1.3)
+    ax.set_yticks(np.linspace(0, 1, 6))
     _save(fig, out)
 
 
@@ -257,8 +258,9 @@ def s3_severity_figure(data: dict[str, dict[str, dict[str, Any]]], names: dict[s
     groups = {SCEN_SHORT[s]: [(d[m]["rate"], d[m]["lo"], d[m]["hi"]) for m in methods] for s, d in data.items()}
     _bars(ax, groups, [names[m] for m in methods], {SCEN_SHORT["I"]: LIGHT, SCEN_SHORT["II"]: ACCENT})
     ax.set_ylabel("Rodamientos bien ordenados\n(sano < en desarrollo < fallo, %)")
-    ax.set_title("¿Ordena bien sano < en desarrollo < fallo?\nNo es una severidad calibrada · IC 95 % Clopper-Pearson",
-                 fontsize=10)
+    ax.set_title("¿Ordena bien sano < en desarrollo < fallo?\nMedido sobre p-valores (se saturan) · no es una "
+                 "severidad calibrada · IC 95 % Clopper-Pearson", fontsize=10)
     ax.legend(frameon=False, fontsize=8, loc="upper left")
     ax.set_ylim(0, 1.2)
+    ax.set_yticks(np.linspace(0, 1, 6))
     _save(fig, out)

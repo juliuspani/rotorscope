@@ -10,4 +10,5 @@ reevalúa (los datos del run_id no cambian).
 | `candidates/s2_envelope_bpfo_hit_b6.png` | `python -m rotorscope.bench.final --step s2` (fig_hit) | S2 · commit 9b3123d | Ottawa, rodamiento 6, "en desarrollo": BPFO 1–3× marcado con las dos geometrías candidatas; diagnóstico correcto |
 | `candidates/s2_risk_coverage.png` | `python -m rotorscope.bench.final --step s2` | S2 · commit 9b3123d | Curva riesgo-cobertura, análisis principal (n = 15 rodamientos) |
 | `candidates/s1_fpr_vs_alpha.png` | `python -m rotorscope.bench.final` (fig3; `--replot` la rehace desde metrics.json) | S1 · commit 942e73e | Validez FPR frente a α, escenarios I y II |
-
+| `candidates/s3_recording_alarm.png` | `python -m rotorscope.bench.final --step s3` (fig_recording_alarm; `--replot` la rehace desde metrics.json) | S3 · commit e7550a6 | Alarma por grabación calibrada (C3), escenario II, n = 15: falsas alarmas y detección por método |
+| `candidates/s3_auroc.png` | `python -m rotorscope.bench.final --step s3` (fig_auroc) | S3 · commit e7550a6 | AUROC 'fallo' sobre p-valores por método, escenarios I y II |

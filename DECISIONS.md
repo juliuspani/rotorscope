@@ -97,4 +97,7 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
   porque con 14 rodamientos de calibración la p mínima es 1/15 (0,05 no es alcanzable).
 - **Source-only.** XGBoost entrenado con todo CWRU; en Ottawa se remuestrea a 12 kHz y se usan las ventanas comunes
   de 0,1 s (no las de 2048 muestras del entrenamiento) para mantener la misma calibración y ventanas que el resto.
+- **Ejecución de S3** (una vez, commit `e7550a6`): veredicto GO. Después, solo por presentación, se reajustaron el
+  subtítulo de `fig_recording_alarm.png` (salía cortado) y el eje de `fig_severity.png` desde metrics.json; `--replot`
+  incluye ahora S3. Ningún número cambia.
 

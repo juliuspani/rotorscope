@@ -1,0 +1,117 @@
+# BENCHMARK v1 — Rotorscope
+
+Generado por `scripts/make_benchmark.py` a partir de `results/s1`, `results/s2` y `results/s3` (ningún número escrito a mano). Commits de evaluación: S1 `942e73e`, S2 `9b3123d`, S3 `e7550a6`. Protocolos: `PROTOCOL.md` v1–v3.
+
+Datos de test: Ottawa (UORED-VAFCLS, CC BY 4.0), 20 rodamientos con grabaciones sano / en desarrollo / fallo de 10 s. **Análisis principal: rodamientos 1–10 y 16–20 (n = 15)**; los de bola 11–15 tienen la carga confundida con el fallo y se reportan aparte en `results/s3/report.md`. Desarrollo: CWRU. Unidad independiente: el rodamiento. IC 95 %: bootstrap por rodamiento (2000 réplicas, semilla 20261118) o Clopper-Pearson para proporciones de rodamientos.
+
+**Veredictos de los protocolos:** S1 REVISAR · S2 REVISAR · S3 GO.
+
+## Hipótesis
+
+- Detección: los p-valores conformales son válidos (P(p ≤ α) ≤ α, marginal y por ventana) si las ventanas sanas de calibración y de test son intercambiables. En el escenario I (mismo rodamiento, minutos de diferencia) es plausible; en el II (rodamiento nuevo) depende de que los rodamientos sanos sean intercambiables entre sí.
+- La alarma por grabación calibrada (C3) es válida por grabación si los rodamientos sanos son intercambiables.
+- Identificación: la velocidad registrada en el fichero es la real y la geometría es la de las fuentes citadas.
+- Las puntuaciones no son probabilidades.
+
+## Detección
+
+### Intra-unidad (escenario I: calibrado con el mismo rodamiento sano)
+
+| método | n | FPR por ventana, α = 0,05 | FPR por unidad (≥ 3 de 30) | detecta 'en desarrollo' | detecta 'fallo' | AUROC 'fallo' (p-valor) | AUROC 'fallo' (score) |
+|---|---|---|---|---|---|---|---|
+| Mahalanobis S1 | 15 | 0,03 [0,01; 0,05] | 1/15 (0,07 [0,00; 0,32]) | 15/15 (1,00 [0,78; 1,00]) | 15/15 (1,00 [0,78; 1,00]) | 0,99 [0,98; 1,00] | 1,00 [1,00; 1,00] |
+| RMS relativo | 15 | 0,03 [0,01; 0,06] | 2/15 (0,13 [0,02; 0,40]) | 15/15 (1,00 [0,78; 1,00]) | 15/15 (1,00 [0,78; 1,00]) | 0,98 [0,97; 0,99] | 1,00 [1,00; 1,00] |
+| **Bonferroni RMS + Mahalanobis (S3)** | 15 | no alcanzable | 0/15 (0,00 [0,00; 0,22]) | 0/15 (0,00 [0,00; 0,22]) | 0/15 (0,00 [0,00; 0,22]) | 0,97 [0,96; 0,98] | — |
+| curtosis | 15 | 0,03 [0,01; 0,04] | 1/15 (0,07 [0,00; 0,32]) | 12/15 (0,80 [0,52; 0,96]) | 12/15 (0,80 [0,52; 0,96]) | 0,89 [0,79; 0,97] | 0,90 [0,79; 0,98] |
+| envolvente, banda por SK | 15 | 0,05 [0,03; 0,07] | 2/15 (0,13 [0,02; 0,40]) | 10/15 (0,67 [0,38; 0,88]) | 9/15 (0,60 [0,32; 0,84]) | 0,65 [0,46; 0,83] | 0,66 [0,46; 0,84] |
+| envolvente, banda fija | 15 | 0,02 [0,00; 0,05] | 2/15 (0,13 [0,02; 0,40]) | 8/15 (0,53 [0,27; 0,79]) | 9/15 (0,60 [0,32; 0,84]) | 0,74 [0,54; 0,91] | 0,74 [0,55; 0,92] |
+| XGBoost source-only | 15 | 0,03 [0,01; 0,05] | 2/15 (0,13 [0,02; 0,40]) | 8/15 (0,53 [0,27; 0,79]) | 6/15 (0,40 [0,16; 0,68]) | 0,65 [0,48; 0,81] | 0,66 [0,48; 0,82] |
+
+Comparación pareada del combinado frente a cada método ('fallo'): ΔAUROC sobre p-valores (combinado − método) y McNemar exacto sobre la alarma de grabación (b = solo alarma el combinado; c = solo el otro).
+
+| frente a | ΔAUROC p [IC 95 %] | McNemar b/c | p |
+|---|---|---|---|
+| Mahalanobis S1 | -0,02 [-0,03; -0,01] | 0/15 | 0,000 |
+| RMS relativo | -0,01 [-0,02; -0,00] | 0/15 | 0,000 |
+| curtosis | 0,08 [-0,00; 0,18] | 0/12 | 0,000 |
+| envolvente, banda por SK | 0,32 [0,14; 0,51] | 0/9 | 0,004 |
+| envolvente, banda fija | 0,23 [0,05; 0,43] | 0/9 | 0,004 |
+| XGBoost source-only | 0,32 [0,16; 0,49] | 0/6 | 0,031 |
+
+En I el combinado tiene p mínima 2/21 = 0,095: con α = 0,05 no puede alarmar ("no alcanzable").
+
+### Entre unidades (escenario II: rodamiento nuevo, calibrado con los demás)
+
+| método | n | FPR por ventana, α = 0,05 | FPR por unidad (C3, α_rec = 0,10) | detecta 'en desarrollo' (C3) | detecta 'fallo' (C3) | AUROC 'fallo' (p-valor) | AUROC 'fallo' (score) |
+|---|---|---|---|---|---|---|---|
+| Mahalanobis S1 | 15 | 0,04 [0,00; 0,11] | 1/15 (0,07 [0,00; 0,32]) | 7/15 (0,47 [0,21; 0,73]) | 7/15 (0,47 [0,21; 0,73]) | 0,92 [0,83; 0,99] | 0,92 [0,83; 0,99] |
+| RMS relativo | 15 | 0,06 [0,00; 0,18] | 1/15 (0,07 [0,00; 0,32]) | 13/15 (0,87 [0,60; 0,98]) | 13/15 (0,87 [0,60; 0,98]) | 1,00 [1,00; 1,00] | 1,00 [1,00; 1,00] |
+| **Bonferroni RMS + Mahalanobis (S3)** | 15 | 0,05 [0,00; 0,10] | 1/15 (0,07 [0,00; 0,32]) | 13/15 (0,87 [0,60; 0,98]) | 15/15 (1,00 [0,78; 1,00]) | 1,00 [0,99; 1,00] | — |
+| curtosis | 15 | 0,05 [0,00; 0,15] | 1/15 (0,07 [0,00; 0,32]) | 8/15 (0,53 [0,27; 0,79]) | 6/15 (0,40 [0,16; 0,68]) | 0,90 [0,79; 0,98] | 0,90 [0,79; 0,98] |
+| envolvente, banda por SK | 15 | 0,03 [0,00; 0,07] | 0/15 (0,00 [0,00; 0,22]) | 7/15 (0,47 [0,21; 0,73]) | 5/15 (0,33 [0,12; 0,62]) | 0,76 [0,58; 0,92] | 0,76 [0,58; 0,92] |
+| envolvente, banda fija | 15 | 0,07 [0,00; 0,17] | 1/15 (0,07 [0,00; 0,32]) | 2/15 (0,13 [0,02; 0,40]) | 2/15 (0,13 [0,02; 0,40]) | 0,74 [0,55; 0,92] | 0,74 [0,55; 0,92] |
+| XGBoost source-only | 15 | 0,07 [0,02; 0,13] | 1/15 (0,07 [0,00; 0,32]) | 4/15 (0,27 [0,08; 0,55]) | 5/15 (0,33 [0,12; 0,62]) | 0,65 [0,48; 0,82] | 0,66 [0,48; 0,82] |
+
+Comparación pareada del combinado frente a cada método ('fallo'): ΔAUROC sobre p-valores (combinado − método) y McNemar exacto sobre la alarma de grabación (b = solo alarma el combinado; c = solo el otro).
+
+| frente a | ΔAUROC p [IC 95 %] | McNemar b/c | p |
+|---|---|---|---|
+| Mahalanobis S1 | 0,07 [0,01; 0,16] | 8/0 | 0,008 |
+| RMS relativo | -0,00 [-0,01; 0,00] | 2/0 | 0,500 |
+| curtosis | 0,10 [0,02; 0,20] | 9/0 | 0,004 |
+| envolvente, banda por SK | 0,24 [0,08; 0,42] | 10/0 | 0,002 |
+| envolvente, banda fija | 0,25 [0,08; 0,45] | 13/0 | 0,000 |
+| XGBoost source-only | 0,34 [0,18; 0,52] | 10/0 | 0,002 |
+
+## Identificación (tipo de defecto)
+
+Ottawa, análisis principal, grabaciones 'en desarrollo' y 'fallo' con la alarma de S1. La regla C1 se motivó al ver los errores de S2: su re-evaluación **no es independiente** (la prueba independiente será Paderborn).
+
+| política | n rodamientos | cobertura | precisión condicionada | 'siempre diagnosticar' |
+|---|---|---|---|---|
+| S2 física con abstención (PROTOCOL_v2) | 15 | 0,33 [0,13; 0,53] | 0,60 [0,00; 0,91] | 0,33 [0,13; 0,53] |
+| S2 + regla C1 'any' — *no independiente* | 15 | 0,00 [0,00; 0,00] | — (no diagnostica) | 0,47 [0,23; 0,70] |
+| S2 + regla C1 'exclude' — *no independiente* | 15 | 0,37 [0,17; 0,57] | 0,36 [0,09; 0,75] | 0,47 [0,23; 0,70] |
+
+XGBoost source-only (solo pista interna y externa, rodamientos 1–10, n = 10; sin abstención): exactitud 0,50 [0,20; 0,80]; S2 'siempre diagnosticar' en las mismas grabaciones 0,40 [0,15; 0,65]; diferencia pareada 0,10 [-0,40; 0,55]. Predicciones del XGBoost: {'normal': 0, 'inner': 20, 'outer': 0}.
+
+## Severidad ordinal
+
+Proporción de rodamientos con mediana sano < en desarrollo < fallo. **No es una severidad calibrada.**
+
+| método | intra-unidad (I), sobre p-valor | entre unidades (II), sobre p-valor | I, sobre score | II, sobre score |
+|---|---|---|---|---|
+| Mahalanobis S1 | 1/15 (0,07 [0,00; 0,32]) | 5/15 (0,33 [0,12; 0,62]) | 10/15 (0,67 [0,38; 0,88]) | 5/15 (0,33 [0,12; 0,62]) |
+| RMS relativo | 0/15 (0,00 [0,00; 0,22]) | 1/15 (0,07 [0,00; 0,32]) | 8/15 (0,53 [0,27; 0,79]) | 8/15 (0,53 [0,27; 0,79]) |
+| **Bonferroni RMS + Mahalanobis (S3)** | 0/15 (0,00 [0,00; 0,22]) | 2/15 (0,13 [0,02; 0,40]) | — | — |
+| curtosis | 2/15 (0,13 [0,02; 0,40]) | 6/15 (0,40 [0,16; 0,68]) | 7/15 (0,47 [0,21; 0,73]) | 7/15 (0,47 [0,21; 0,73]) |
+| envolvente, banda por SK | 1/15 (0,07 [0,00; 0,32]) | 5/15 (0,33 [0,12; 0,62]) | 4/15 (0,27 [0,08; 0,55]) | 5/15 (0,33 [0,12; 0,62]) |
+| envolvente, banda fija | 1/15 (0,07 [0,00; 0,32]) | 3/15 (0,20 [0,04; 0,48]) | 3/15 (0,20 [0,04; 0,48]) | 3/15 (0,20 [0,04; 0,48]) |
+| XGBoost source-only | 1/15 (0,07 [0,00; 0,32]) | 2/15 (0,13 [0,02; 0,40]) | 2/15 (0,13 [0,02; 0,40]) | 2/15 (0,13 [0,02; 0,40]) |
+
+## Qué NO demuestra
+
+- Nada a nivel industrial: es validación de nivel 1–2 (bancos de laboratorio, fallos acelerados o sembrados).
+- n = 15 rodamientos en el análisis principal (5 por tipo de fallo): los IC son anchos y las diferencias pequeñas no se pueden distinguir.
+- La garantía conformal no es por máquina, por hora ni bajo cambio de condiciones (carga, velocidad, sensor).
+- "Sin violación significativa" no prueba que la garantía se cumpla.
+- La identificación en Ottawa depende de una velocidad registrada que, en algunos rodamientos, difiere de la real; y con su geometría casi todas las líneas de defecto coinciden con armónicos del eje.
+- El GO de S3 se refiere a la detección entre unidades (escenario II) con la alarma calibrada. En el escenario I el combinado no puede alarmar con α = 0,05 (p mínima 0,095), y frente al RMS su ventaja en 'fallo' (2 rodamientos) no es significativa (McNemar).
+- La severidad sobre p-valores se satura en la p mínima: casi nunca separa 'en desarrollo' de 'fallo'. No dice que los métodos no ordenen la severidad, sino que el p-valor no sirve para medirla.
+- La re-evaluación de S2 con la regla C1 no es independiente.
+- El XGBoost source-only no se ajustó a Ottawa a propósito: mide el cambio de dominio, no lo mejor que puede hacer un modelo supervisado.
+
+## Cómo reproducir
+
+```bash
+uv sync --all-groups
+uv run python scripts/get_data.py
+uv run python scripts/extract_ottawa.py   # tras descargar el zip de Mendeley a data/ottawa/
+uv run python -m rotorscope.bench.dev --step s3   # desarrollo en CWRU (umbrales, source-only)
+uv run python -m rotorscope.bench.final           # S1 (una vez por protocolo)
+uv run python -m rotorscope.bench.final --step s2 # S2
+uv run python -m rotorscope.bench.final --step s3 # S3
+uv run python scripts/make_benchmark.py
+```
+
+`bench.final` se niega a ejecutarse si PROTOCOL.md tiene cambios sin guardar o si `results/<paso>/` ya existe.

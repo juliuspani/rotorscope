@@ -1,0 +1,72 @@
+alarm_k: 3
+alpha_op: 0.05
+alpha_rec: 0.1
+alpha_win_rec: 0.05
+c1_thresholds:
+  any:
+    m_min: 5.0
+    z_min: 25.0
+  exclude:
+    m_min: 5.0
+    z_min: 25.0
+confounded_bearings:
+- 11
+- 12
+- 13
+- 14
+- 15
+labels:
+- developing
+- faulty
+methods:
+- rotorscope
+- rms
+- combo
+- kurtosis
+- env_sk
+- env_fixed
+- xgb_source
+n_boot: 2000
+noninferiority_margin: 0.05
+primary: combo
+protocol: PROTOCOL.md v3 (S3)
+reference: rms
+s1_config:
+  alarm_k: 3
+  alpha_operational: 0.05
+  alphas:
+  - 0.01
+  - 0.05
+  - 0.1
+  blocks_I:
+    baseline:
+    - 0.0
+    - 4.0
+    calibration:
+    - 4.0
+    - 6.0
+    test: &id001
+    - 7.0
+    - 10.0
+  n_boot: 2000
+  protocol: PROTOCOL.md v1 (S1)
+  seed: 20261118
+  test_block: *id001
+  win_s: 0.1
+seed: 20261118
+shaft_k_max: 10
+source_only:
+  class_counts:
+    inner: 709
+    normal: 206
+    outer: 708
+  n_train: 1623
+  params:
+    learning_rate: 0.1
+    max_depth: 4
+    n_estimators: 200
+    n_jobs: 1
+    subsample: 1.0
+    tree_method: hist
+  seed: 20261118
+  train_accuracy: 1.0
