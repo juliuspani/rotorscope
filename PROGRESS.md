@@ -5,6 +5,26 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 
 ---
 
+## 2026-11-18 · Mantenimiento entre los Pasos 2 y 3 · **COMPLETADO**
+
+**Hecho**
+- CLAUDE.md: punto 6 del cierre de sesión (explicación para Julián en lenguaje sencillo, también en la nota de
+  Obsidian "10 - Explicado fácil"). Commit `cf34643`.
+- Todas las figuras (dev, S1, S2) con títulos en forma de pregunta, ejes con el nombre claro primero y el técnico entre
+  paréntesis, porcentajes y coma decimal. Norma "Figuras" añadida a CLAUDE.md. Commit `233b54e`.
+- `--replot` en `bench.final` y `bench.dev` (sustituye a `--replot-fig3`): rehace las figuras sin reevaluar. Comprueba
+  que metrics.json y report.md no cambian y que las puntuaciones de los casos de S2 coinciden con metrics.json.
+  Anotado en DECISIONS.md. Candidatas de `docs/assets/candidates/` actualizadas.
+
+**Resultados**: ninguno nuevo; los números de `results/s1/` y `results/s2/` no cambian.
+
+**Decisiones pendientes para Julián**: las tres del Paso 2 (geometría del FAFNIR 203KD, abstención por
+identificabilidad BSF ≈ 2·f_eje, cobertura justa con z_min = 25).
+
+**Siguiente paso**: Paso 3 (sin cambios).
+
+---
+
 ## 2026-11-18 · Paso 2 · **REVISAR** (veredicto del protocolo S2)
 
 **Hecho**
