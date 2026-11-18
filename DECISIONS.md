@@ -9,6 +9,7 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
 | 2026-11-18 | PROTOCOL v1 (S1) | `62db617051ea67c112c996ca2c8880a8f307e4ef` | antes de evaluar S1 en Ottawa |
 | 2026-11-18 | PROTOCOL_v2 (S2) | `76eba64247781d6ceab1cd8a00cf673e92fe8808` | antes de evaluar S2 en Ottawa |
 | 2026-11-18 | PROTOCOL_v3 (S3) | `89f5e0a9be8d5a8b3e5456180bbc4134af16db59` | antes de evaluar S3 en Ottawa |
+| 2026-11-19 | PROTOCOL_v4 (S4) | `7a93167d53d3234f5e0881a7c87f86a9875f9747` | antes de evaluar S4 en Paderborn (blob de PROTOCOL.md `bc9e7aa`) |
 
 ## Decisiones
 
