@@ -350,7 +350,7 @@ def s4_envelope_figure(env: tuple[Array, Array, tuple[float, float]], f_shaft: f
     ax.set_xlabel(X_ENV)
     ax.set_ylabel(Y_ENV)
     ax.set_title(f"¿Qué pieza falla? Rodamiento {code} (Paderborn, daño real en pista exterior)\n{cond_es(cond)}, "
-                 f"medición {n} · banda {band[0]:.0f}–{band[1]:.0f} Hz · el eje gira {num(f_shaft, 2)} veces por "
-                 "segundo (f_eje estimada)", fontsize=10)
+                 f"medición {n} · banda analizada {band[0]:.0f}–{band[1]:.0f} Hz\nEl eje gira {num(f_shaft, 2)} veces "
+                 "por segundo (f_eje estimada del espectro)", fontsize=10)
     ax.legend(frameon=False, fontsize=8, loc="upper right")
     _save(fig, out)

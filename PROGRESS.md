@@ -5,6 +5,31 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 
 ---
 
+## 2026-11-19 · Paso 4 · **REVISAR** (detección REVISAR, identificación REVISAR) · cierre INCOMPLETO
+
+**Hecho**: decisiones 0–4 de Julián (CI en CLAUDE.md; n_cal ≥ 2/α − 1 en BENCHMARK; severidad continua; C1 revisada con
+f̂ y tolerancia física; per_window.parquet y S3 migrado sin reevaluar). Paderborn descargado (sin registro), auditado
+(1 fichero ilegible excluido; geometría por rodamiento: FAG con primitivo 28,55 mm). PROTOCOL_v4 en `7a93167` antes de
+evaluar. Primera ejecución abortada por memoria antes de evaluar (DECISIONS). `bench.final --step s4` una vez →
+`results/s4/`. BENCHMARK.md v2.
+
+**Resultados** (`results/s4/report.md`): C (mismo rodamiento) sin violaciones del combinado. A: el combinado da
+alarma en ~98 % de las mediciones de los 3 sanos de test (violación del FPR por medición en las 4 condiciones): con 2
+sanos de calibración no se calibra un rodamiento sano nuevo. Su "detección" de daños reales (0,85) no significa nada
+con ese FPR; AUROC p real 0,43. Envolvente banda SK: AUROC p real 0,94, FPR 0. B: 12/12 pares con violación; la
+variante con recalibración no lo arregla. Identificación: cobertura 0,06 (< 0,30), precisión 13/13. σ_f en Paderborn
+0,20 Hz (se esperaba ≤ 0,05). f̂ en Ottawa difiere 0,68 Hz de la registrada. A posteriori: la banda elegida en KA04
+(14,6–18,2 kHz) incluye la conmutación del inversor (16 kHz).
+
+**Pendiente**: candidatas en docs/assets, notas de Obsidian (incl. "10 - Explicado fácil") — no hechas por límite de uso.
+
+**Decisiones para Julián**: calibración por medición con solo 2 rodamientos sanos (¿leave-one-healthy-out?);
+banda de envolvente que evite 16 kHz; σ_f con mediciones de 4 s.
+
+**Siguiente paso**: completar el cierre de sesión del Paso 4 y decidir lo anterior antes del Paso 5.
+
+---
+
 ## 2026-11-18 · Paso 3 · **COMPLETADO** (veredicto del protocolo S3: GO)
 
 **Hecho**

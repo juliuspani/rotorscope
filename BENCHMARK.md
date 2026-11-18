@@ -1,10 +1,12 @@
-# BENCHMARK v1 — Rotorscope
+# BENCHMARK v2 — Rotorscope
 
-Generado por `scripts/make_benchmark.py` a partir de `results/` (ningún número escrito a mano). Commits de evaluación: S1 `942e73e`, S2 `9b3123d`, S3 `e7550a6`. Protocolos: `PROTOCOL.md` v1–v3.
+Generado por `scripts/make_benchmark.py` a partir de `results/` (ningún número escrito a mano). Commits de evaluación: S1 `942e73e`, S2 `9b3123d`, S3 `e7550a6`, S4 `1f2eadd`. Protocolos: `PROTOCOL.md` v1–v4.
 
 Datos de test: Ottawa (UORED-VAFCLS, CC BY 4.0), 20 rodamientos con grabaciones sano / en desarrollo / fallo de 10 s. **Análisis principal: rodamientos 1–10 y 16–20 (n = 15)**; los de bola 11–15 tienen la carga confundida con el fallo y se reportan aparte en `results/s3/report.md`. Desarrollo: CWRU. Unidad independiente: el rodamiento. IC 95 %: bootstrap por rodamiento (2000 réplicas, semilla 20261118) o Clopper-Pearson para proporciones de rodamientos.
 
 **Veredictos de los protocolos:** S1 REVISAR · S2 REVISAR · S3 GO.
+
+**Paderborn (S4):** detección REVISAR · identificación REVISAR (sección más abajo).
 
 ## Hipótesis
 
@@ -89,6 +91,94 @@ Proporción de rodamientos con mediana sano < en desarrollo < fallo. **No es una
 | envolvente, banda fija | 1/15 (0,07 [0,00; 0,32]) | 3/15 (0,20 [0,04; 0,48]) | 3/15 (0,20 [0,04; 0,48]) | 3/15 (0,20 [0,04; 0,48]) |
 | XGBoost source-only | 1/15 (0,07 [0,00; 0,32]) | 2/15 (0,13 [0,02; 0,40]) | 2/15 (0,13 [0,02; 0,40]) | 2/15 (0,13 [0,02; 0,40]) |
 
+## Paderborn (banco independiente, Paso 4)
+
+Generado desde `results/s4` (commit de evaluación `1f2eadd`, `PROTOCOL.md` v4). KAt Bearing DataCenter (Universität Paderborn, CC BY-NC 4.0): 32 rodamientos 6203 — 6 sanos (1 línea base, 2 calibración, 3 test), 12 con daño artificial y 14 con daño real —, 4 condiciones, 20 mediciones de 4 s por rodamiento y condición. IC 95 %: bootstrap jerárquico (rodamientos y mediciones). Alarma por medición con α = 0,05.
+
+**Veredictos S4:** detección REVISAR · identificación REVISAR.
+
+### Detección · A, misma condición (1500 rpm · 0,7 Nm · 1000 N)
+
+| método | FPR por ventana, α = 0,05 (3 sanos) | FPR por medición | detecta daño artificial (12) | detecta daño real (14) | AUROC p artificial | AUROC p real |
+|---|---|---|---|---|---|---|
+| Mahalanobis S1 | 0,22 [0,00; 0,61] | 0,67 [0,00; 1,00] | 0,16 [0,00; 0,40] | 0,54 [0,29; 0,79] | 0,37 [0,00; 1,00] | 0,50 [0,15; 1,00] |
+| RMS relativo | 0,15 [0,00; 0,43] | 0,32 [0,00; 0,93] | 0,17 [0,00; 0,42] | 0,44 [0,20; 0,69] | 0,67 [0,13; 1,00] | 0,69 [0,26; 0,98] |
+| **Bonferroni RMS + Mahalanobis (S3)** | 0,12 [0,00; 0,31] | 0,98 [0,93; 1,00] **violación** | 0,27 [0,04; 0,52] | 0,85 [0,66; 0,99] | 0,14 [0,03; 0,26] | 0,43 [0,33; 0,50] |
+| curtosis | 0,00 [0,00; 0,01] | 0,00 [0,00; 0,00] | 0,02 [0,00; 0,07] | 0,00 [0,00; 0,00] | 0,46 [0,17; 0,71] | 0,33 [0,00; 0,51] |
+| envolvente, banda por SK | 0,00 [0,00; 0,00] | 0,00 [0,00; 0,00] | 0,07 [0,00; 0,20] | 0,61 [0,38; 0,85] | 0,96 [0,85; 1,00] | 0,94 [0,80; 1,00] |
+| envolvente, banda fija | 0,01 [0,00; 0,04] | 0,00 [0,00; 0,00] | 0,33 [0,08; 0,67] | 0,37 [0,14; 0,63] | 0,81 [0,50; 1,00] | 0,83 [0,52; 1,00] |
+| XGBoost source-only | 0,31 [0,08; 0,56] **violación** | 0,67 [0,00; 1,00] | 0,23 [0,04; 0,45] | 0,21 [0,00; 0,43] | 0,28 [0,02; 0,63] | 0,15 [0,02; 0,36] |
+
+### Detección del combinado en cada condición y escenario
+
+| escenario | calibrado en → probado en | FPR por ventana, α = 0,05 | FPR por medición | detecta daño real |
+|---|---|---|---|---|
+| A | 1500 rpm · 0,7 Nm · 1000 N | 0,12 [0,00; 0,31] | 0,98 [0,93; 1,00] **violación** | 0,85 [0,66; 0,99] |
+| A | 900 rpm · 0,7 Nm · 1000 N | 0,28 [0,02; 0,48] | 0,97 [0,90; 1,00] **violación** | 0,66 [0,39; 0,87] |
+| A | 1500 rpm · 0,1 Nm · 1000 N | 0,20 [0,00; 0,57] | 0,98 [0,93; 1,00] **violación** | 0,86 [0,64; 1,00] |
+| A | 1500 rpm · 0,7 Nm · 400 N | 0,09 [0,00; 0,21] | 0,80 [0,55; 1,00] **violación** | 0,74 [0,50; 0,94] |
+| B | 1500 rpm · 0,7 Nm · 1000 N → 900 rpm · 0,7 Nm · 1000 N | 0,71 [0,15; 1,00] **violación** | 0,78 [0,37; 1,00] **violación** | 0,83 [0,64; 0,97] |
+| B | 1500 rpm · 0,7 Nm · 1000 N → 1500 rpm · 0,1 Nm · 1000 N | 0,19 [0,00; 0,50] | 0,98 [0,93; 1,00] **violación** | 0,86 [0,64; 1,00] |
+| B | 1500 rpm · 0,7 Nm · 1000 N → 1500 rpm · 0,7 Nm · 400 N | 0,16 [0,01; 0,26] | 0,82 [0,58; 1,00] **violación** | 0,74 [0,50; 0,93] |
+| B | 900 rpm · 0,7 Nm · 1000 N → 1500 rpm · 0,7 Nm · 1000 N | 0,65 [0,50; 0,83] **violación** | 1,00 [1,00; 1,00] **violación** | 1,00 [1,00; 1,00] |
+| B | 900 rpm · 0,7 Nm · 1000 N → 1500 rpm · 0,1 Nm · 1000 N | 0,68 [0,54; 0,87] **violación** | 1,00 [1,00; 1,00] **violación** | 1,00 [1,00; 1,00] |
+| B | 900 rpm · 0,7 Nm · 1000 N → 1500 rpm · 0,7 Nm · 400 N | 0,42 [0,25; 0,68] **violación** | 1,00 [1,00; 1,00] **violación** | 1,00 [1,00; 1,00] |
+| B | 1500 rpm · 0,1 Nm · 1000 N → 1500 rpm · 0,7 Nm · 1000 N | 0,13 [0,00; 0,39] | 0,98 [0,93; 1,00] **violación** | 0,86 [0,67; 1,00] |
+| B | 1500 rpm · 0,1 Nm · 1000 N → 900 rpm · 0,7 Nm · 1000 N | 0,70 [0,18; 1,00] **violación** | 0,78 [0,37; 1,00] **violación** | 0,77 [0,55; 0,95] |
+| B | 1500 rpm · 0,1 Nm · 1000 N → 1500 rpm · 0,7 Nm · 400 N | 0,09 [0,00; 0,23] | 0,80 [0,58; 1,00] **violación** | 0,74 [0,50; 0,93] |
+| B | 1500 rpm · 0,7 Nm · 400 N → 1500 rpm · 0,7 Nm · 1000 N | 0,11 [0,00; 0,32] | 0,98 [0,93; 1,00] **violación** | 0,86 [0,69; 1,00] |
+| B | 1500 rpm · 0,7 Nm · 400 N → 900 rpm · 0,7 Nm · 1000 N | 0,69 [0,15; 1,00] **violación** | 0,77 [0,33; 1,00] **violación** | 0,83 [0,62; 0,98] |
+| B | 1500 rpm · 0,7 Nm · 400 N → 1500 rpm · 0,1 Nm · 1000 N | 0,19 [0,01; 0,51] | 0,97 [0,90; 1,00] **violación** | 0,87 [0,67; 1,00] |
+| B + recalibración en c' (variante) | 1500 rpm · 0,7 Nm · 1000 N → 900 rpm · 0,7 Nm · 1000 N | 0,53 [0,19; 0,96] **violación** | 0,97 [0,90; 1,00] **violación** | 0,50 [0,22; 0,79] |
+| B + recalibración en c' (variante) | 1500 rpm · 0,7 Nm · 1000 N → 1500 rpm · 0,1 Nm · 1000 N | 0,20 [0,00; 0,57] | 0,98 [0,93; 1,00] **violación** | 0,86 [0,64; 1,00] |
+| B + recalibración en c' (variante) | 1500 rpm · 0,7 Nm · 1000 N → 1500 rpm · 0,7 Nm · 400 N | 0,08 [0,00; 0,21] | 0,70 [0,47; 1,00] **violación** | 0,71 [0,49; 0,91] |
+| B + recalibración en c' (variante) | 900 rpm · 0,7 Nm · 1000 N → 1500 rpm · 0,7 Nm · 1000 N | 0,15 [0,05; 0,31] | 0,98 [0,93; 1,00] **violación** | 0,98 [0,94; 1,00] |
+| B + recalibración en c' (variante) | 900 rpm · 0,7 Nm · 1000 N → 1500 rpm · 0,1 Nm · 1000 N | 0,22 [0,02; 0,57] | 1,00 [1,00; 1,00] **violación** | 0,96 [0,88; 1,00] |
+| B + recalibración en c' (variante) | 900 rpm · 0,7 Nm · 1000 N → 1500 rpm · 0,7 Nm · 400 N | 0,09 [0,01; 0,21] | 0,80 [0,55; 1,00] **violación** | 0,84 [0,64; 1,00] |
+| B + recalibración en c' (variante) | 1500 rpm · 0,1 Nm · 1000 N → 1500 rpm · 0,7 Nm · 1000 N | 0,11 [0,00; 0,31] | 0,98 [0,93; 1,00] **violación** | 0,86 [0,67; 1,00] |
+| B + recalibración en c' (variante) | 1500 rpm · 0,1 Nm · 1000 N → 900 rpm · 0,7 Nm · 1000 N | 0,39 [0,03; 0,66] | 0,97 [0,90; 1,00] **violación** | 0,50 [0,22; 0,79] |
+| B + recalibración en c' (variante) | 1500 rpm · 0,1 Nm · 1000 N → 1500 rpm · 0,7 Nm · 400 N | 0,08 [0,00; 0,21] | 0,70 [0,47; 1,00] **violación** | 0,73 [0,50; 0,93] |
+| B + recalibración en c' (variante) | 1500 rpm · 0,7 Nm · 400 N → 1500 rpm · 0,7 Nm · 1000 N | 0,12 [0,01; 0,31] | 0,98 [0,93; 1,00] **violación** | 0,86 [0,69; 1,00] |
+| B + recalibración en c' (variante) | 1500 rpm · 0,7 Nm · 400 N → 900 rpm · 0,7 Nm · 1000 N | 0,43 [0,07; 0,76] **violación** | 0,97 [0,90; 1,00] **violación** | 0,64 [0,36; 0,86] |
+| B + recalibración en c' (variante) | 1500 rpm · 0,7 Nm · 400 N → 1500 rpm · 0,1 Nm · 1000 N | 0,20 [0,00; 0,57] | 1,00 [1,00; 1,00] **violación** | 0,88 [0,68; 1,00] |
+
+### Validez en el mismo rodamiento (C: mediciones 1–10 línea base, 11–15 calibración, 16–20 test)
+
+| condición | combinado, sanos (6), α = 0,05 | combinado, dañados (26), α = 0,05 | RMS, sanos, α = 0,05 |
+|---|---|---|---|
+| 1500 rpm · 0,7 Nm · 1000 N | 0,05 [0,03; 0,07] | 0,07 [0,04; 0,11] | 0,05 [0,02; 0,08] |
+| 900 rpm · 0,7 Nm · 1000 N | 0,06 [0,04; 0,08] | 0,05 [0,04; 0,06] | 0,03 [0,01; 0,06] |
+| 1500 rpm · 0,1 Nm · 1000 N | 0,06 [0,02; 0,14] | 0,05 [0,04; 0,06] | 0,06 [0,01; 0,13] |
+| 1500 rpm · 0,7 Nm · 400 N | 0,09 [0,04; 0,15] | 0,05 [0,04; 0,06] | 0,12 [0,04; 0,24] |
+
+### Identificación (regla C1 revisada; primera prueba independiente)
+
+| regla de solape | grupo | n rodamientos | cobertura | precisión condicionada | 'siempre diagnosticar' |
+|---|---|---|---|---|---|
+| tolerancia física (principal) | daño real, una pista | 11 | 0,06 [0,00; 0,18] | 1,00 [1,00; 1,00] | 0,54 [0,27; 0,81] |
+| tolerancia física (principal) | daño artificial | 12 | 0,03 [0,00; 0,08] | 1,00 [1,00; 1,00] | 0,42 [0,21; 0,67] |
+| tolerancia física (principal) | daño real, dos pistas | 3 | 0,00 [0,00; 0,00] | — (no diagnostica) | 0,00 [0,00; 0,00] |
+| 2 % fijo (transparencia) | daño real, una pista | 11 | 0,00 [0,00; 0,00] | — (no diagnostica) | 0,51 [0,25; 0,78] |
+| 2 % fijo (transparencia) | daño artificial | 12 | 0,00 [0,00; 0,00] | — (no diagnostica) | 0,51 [0,35; 0,67] |
+| 2 % fijo (transparencia) | daño real, dos pistas | 3 | 0,00 [0,00; 0,00] | — (no diagnostica) | 0,00 [0,00; 0,00] |
+
+Condición 1500 rpm · 0,7 Nm · 1000 N. El resto de condiciones está en `results/s4/report.md`.
+
+### Severidad (τ_b de Kendall entre nivel de daño y score bruto; no calibrada)
+
+| método | daño artificial | daño real |
+|---|---|---|
+| RMS relativo | 0,18 [-0,33; 0,66] | 0,58 [0,21; 0,83] |
+| Mahalanobis S1 | -0,12 [-0,60; 0,44] | -0,08 [-0,53; 0,38] |
+
+### Velocidad de giro estimada (f̂, C1 revisada)
+
+| datos | n | error mediano (Hz) | error máximo (Hz) | σ_f mediana (Hz) | error ≤ 3σ_f |
+|---|---|---|---|---|---|
+| CWRU (validación) | 40 | 0,010 | 0,159 | 0,009 | 95 % |
+| Ottawa (validación) | 60 | 0,683 | 1,604 | 0,007 | 15 % |
+| Paderborn (descriptivo, frente al canal de velocidad) | 2559 | 0,167 | 1,250 | 0,199 | 90 % |
+
 ## Qué NO demuestra
 
 - Nada a nivel industrial: es validación de nivel 1–2 (bancos de laboratorio, fallos acelerados o sembrados).
@@ -99,6 +189,8 @@ Proporción de rodamientos con mediana sano < en desarrollo < fallo. **No es una
 - El GO de S3 se refiere a la detección entre unidades (escenario II) con la alarma calibrada. En el escenario I el combinado no puede alarmar con α = 0,05 (p mínima 0,095), y frente al RMS su ventaja en 'fallo' (2 rodamientos) no es significativa (McNemar).
 - La severidad sobre p-valores se satura en la p mínima: casi nunca separa 'en desarrollo' de 'fallo'. No dice que los métodos no ordenen la severidad, sino que el p-valor no sirve para medirla.
 - La re-evaluación de S2 con la regla C1 no es independiente.
+- Paderborn: solo 3 rodamientos sanos de test; la validez se mide con IC muy anchos. Los rodamientos con daño artificial no se rodaron y los sanos sí: parte de la diferencia puede deberse al rodaje.
+- La regla C1 revisada se ha probado en un solo banco independiente (Paderborn).
 - El XGBoost source-only no se ajustó a Ottawa a propósito: mide el cambio de dominio, no lo mejor que puede hacer un modelo supervisado.
 
 ## Cómo reproducir
