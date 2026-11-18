@@ -1,0 +1,50 @@
+alarm_k: 3
+alpha_operational: 0.05
+alphas:
+- 0.01
+- 0.05
+- 0.1
+blocks_I:
+  baseline:
+  - 0.0
+  - 4.0
+  calibration:
+  - 4.0
+  - 6.0
+  test: &id001
+  - 7.0
+  - 10.0
+fig_bearing: 6
+groups_II:
+  0N_bola_11-15:
+  - ottawa-11
+  - ottawa-12
+  - ottawa-13
+  - ottawa-14
+  - ottawa-15
+  400N:
+  - ottawa-01
+  - ottawa-02
+  - ottawa-03
+  - ottawa-04
+  - ottawa-05
+  - ottawa-06
+  - ottawa-07
+  - ottawa-08
+  - ottawa-09
+  - ottawa-10
+  - ottawa-16
+  - ottawa-17
+  - ottawa-18
+  - ottawa-19
+  - ottawa-20
+methods:
+- rotorscope
+- rms
+- kurtosis
+- env_fixed
+n_boot: 2000
+protocol: PROTOCOL.md v1 (S1)
+seed: 20261118
+test_block: *id001
+win_s: 0.1

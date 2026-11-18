@@ -184,8 +184,23 @@ def report(res: dict[str, Any], v: tuple[str, list[str]], commit: str, groups: d
     return "\n".join(L)
 
 
+def fig3(res: dict[str, Any]) -> None:
+    """FPR frente a α (Rotorscope); omite los α no alcanzables (α ≤ p_min)."""
+    rows, pmin = {}, {}
+    for scen in ("I", "II"):
+        if "methods" in res[scen]:
+            mm = res[scen]["methods"]["rotorscope"]
+            rows[scen] = [(a, *(mm["by_alpha"][str(a)]["validity"][k] for k in ("mean", "lo", "hi")))
+                          for a in CONFIG["alphas"] if mm["by_alpha"][str(a)]["validity"]["attainable"]]
+            pmin[scen] = mm["p_min"]
+    fpr_vs_alpha_figure(rows, pmin, OUT / "fig3_fpr_vs_alpha.png")
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+    if "--replot-fig3" in sys.argv:  # solo presentación: rehace la fig. 3 desde metrics.json, sin evaluar
+        fig3(json.loads((OUT / "metrics.json").read_text())["results"])
+        return
     commit = check_protocol_committed(ROOT)
     if (OUT / "git_hash.txt").exists():
         raise SystemExit("results/s1/ ya existe: bench.final se ejecuta una vez (declara PROTOCOL_v2 para repetir)")
@@ -213,14 +228,7 @@ def main() -> None:
     pvalues_time_figure(r6.p["healthy"], r6.p["faulty"], CONFIG["win_s"], CONFIG["test_block"][0], 0.05,
                         f"Escenario I · rodamiento {FIG_BEARING} · Rotorscope S1 (n_cal = {r6.n_cal})",
                         OUT / "fig2_pvalues_time.png")
-    rows, pmin = {}, {}
-    for scen in ("I", "II"):
-        if "methods" in res[scen]:
-            mm = res[scen]["methods"]["rotorscope"]
-            rows[scen] = [(a, *(mm["by_alpha"][str(a)]["validity"][k] for k in ("mean", "lo", "hi")))
-                          for a in CONFIG["alphas"]]
-            pmin[scen] = mm["p_min"]
-    fpr_vs_alpha_figure(rows, pmin, OUT / "fig3_fpr_vs_alpha.png")
+    fig3(res)
     (OUT / "report.md").write_text(report(res, v, commit, groups), encoding="utf-8")
     print(f"Veredicto: {v[0]}")
     for r in v[1]:

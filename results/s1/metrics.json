@@ -1,0 +1,1116 @@
+{
+ "verdict": "REVISAR",
+ "reasons": [
+  "violaciones I: ninguna (\u03b1 no alcanzables en I, ni cumplidos ni violados: ['0.01'])",
+  "detecci\u00f3n 'fallo' (I, \u03b1=0,05) = 1.000",
+  "violaciones II: ninguna",
+  "AUROC I rotorscope = 0.997 vs mejor referencia (rms) = 1.000; IC sup. de la diferencia = 0.000",
+  "no supera a la mejor referencia \u2192 el valor est\u00e1 en la calibraci\u00f3n y la abstenci\u00f3n"
+ ],
+ "results": {
+  "I": {
+   "methods": {
+    "rotorscope": {
+     "n_units": 20,
+     "n_cal_min": 20,
+     "p_min": 0.047619047619047616,
+     "by_alpha": {
+      "0.01": {
+       "validity": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n_units": 20,
+        "violation": false,
+        "attainable": false
+       },
+       "unit_fpr": {
+        "k": 0,
+        "n": 20,
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.16843347098308528
+       },
+       "detect_developing": {
+        "k": 0,
+        "n": 20,
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.16843347098308528
+       },
+       "detect_faulty": {
+        "k": 0,
+        "n": 20,
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.16843347098308528
+       }
+      },
+      "0.05": {
+       "validity": {
+        "mean": 0.034999999999999996,
+        "lo": 0.011666666666666667,
+        "hi": 0.06004166666666645,
+        "n_units": 20,
+        "violation": false,
+        "attainable": true
+       },
+       "unit_fpr": {
+        "k": 2,
+        "n": 20,
+        "rate": 0.1,
+        "lo": 0.012348527170294813,
+        "hi": 0.31698271401908235
+       },
+       "detect_developing": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "lo": 0.8315665290169147,
+        "hi": 1.0
+       },
+       "detect_faulty": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "lo": 0.8315665290169147,
+        "hi": 1.0
+       }
+      },
+      "0.1": {
+       "validity": {
+        "mean": 0.06666666666666668,
+        "lo": 0.034999999999999996,
+        "hi": 0.10166666666666666,
+        "n_units": 20,
+        "violation": false,
+        "attainable": true
+       },
+       "unit_fpr": {
+        "k": 6,
+        "n": 20,
+        "rate": 0.3,
+        "lo": 0.11893159040572772,
+        "hi": 0.5427891822762891
+       },
+       "detect_developing": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "lo": 0.8315665290169147,
+        "hi": 1.0
+       },
+       "detect_faulty": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "lo": 0.8315665290169147,
+        "hi": 1.0
+       }
+      }
+     },
+     "auroc_developing": {
+      "mean": 0.9976666666666667,
+      "lo": 0.994,
+      "hi": 1.0,
+      "n_units": 20
+     },
+     "auroc_faulty": {
+      "mean": 0.9969999999999999,
+      "lo": 0.992,
+      "hi": 1.0,
+      "n_units": 20
+     },
+     "fault_label": "faulty"
+    },
+    "rms": {
+     "n_units": 20,
+     "n_cal_min": 20,
+     "p_min": 0.047619047619047616,
+     "by_alpha": {
+      "0.01": {
+       "validity": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n_units": 20,
+        "violation": false,
+        "attainable": false
+       },
+       "unit_fpr": {
+        "k": 0,
+        "n": 20,
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.16843347098308528
+       },
+       "detect_developing": {
+        "k": 0,
+        "n": 20,
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.16843347098308528
+       },
+       "detect_faulty": {
+        "k": 0,
+        "n": 20,
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.16843347098308528
+       }
+      },
+      "0.05": {
+       "validity": {
+        "mean": 0.03,
+        "lo": 0.013333333333333332,
+        "hi": 0.05,
+        "n_units": 20,
+        "violation": false,
+        "attainable": true
+       },
+       "unit_fpr": {
+        "k": 2,
+        "n": 20,
+        "rate": 0.1,
+        "lo": 0.012348527170294813,
+        "hi": 0.31698271401908235
+       },
+       "detect_developing": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "lo": 0.8315665290169147,
+        "hi": 1.0
+       },
+       "detect_faulty": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "lo": 0.8315665290169147,
+        "hi": 1.0
+       }
+      },
+      "0.1": {
+       "validity": {
+        "mean": 0.06833333333333333,
+        "lo": 0.04333333333333333,
+        "hi": 0.095,
+        "n_units": 20,
+        "violation": false,
+        "attainable": true
+       },
+       "unit_fpr": {
+        "k": 7,
+        "n": 20,
+        "rate": 0.35,
+        "lo": 0.1539092047845412,
+        "hi": 0.5921885345328282
+       },
+       "detect_developing": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "lo": 0.8315665290169147,
+        "hi": 1.0
+       },
+       "detect_faulty": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "lo": 0.8315665290169147,
+        "hi": 1.0
+       }
+      }
+     },
+     "auroc_developing": {
+      "mean": 1.0,
+      "lo": 1.0,
+      "hi": 1.0,
+      "n_units": 20
+     },
+     "auroc_faulty": {
+      "mean": 1.0,
+      "lo": 1.0,
+      "hi": 1.0,
+      "n_units": 20
+     },
+     "fault_label": "faulty"
+    },
+    "kurtosis": {
+     "n_units": 20,
+     "n_cal_min": 20,
+     "p_min": 0.047619047619047616,
+     "by_alpha": {
+      "0.01": {
+       "validity": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n_units": 20,
+        "violation": false,
+        "attainable": false
+       },
+       "unit_fpr": {
+        "k": 0,
+        "n": 20,
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.16843347098308528
+       },
+       "detect_developing": {
+        "k": 0,
+        "n": 20,
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.16843347098308528
+       },
+       "detect_faulty": {
+        "k": 0,
+        "n": 20,
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.16843347098308528
+       }
+      },
+      "0.05": {
+       "validity": {
+        "mean": 0.026666666666666665,
+        "lo": 0.013333333333333332,
+        "hi": 0.041666666666666664,
+        "n_units": 20,
+        "violation": false,
+        "attainable": true
+       },
+       "unit_fpr": {
+        "k": 1,
+        "n": 20,
+        "rate": 0.05,
+        "lo": 0.0012650894979498047,
+        "hi": 0.24873276277202777
+       },
+       "detect_developing": {
+        "k": 16,
+        "n": 20,
+        "rate": 0.8,
+        "lo": 0.5633859970033317,
+        "hi": 0.9426660029499672
+       },
+       "detect_faulty": {
+        "k": 15,
+        "n": 20,
+        "rate": 0.75,
+        "lo": 0.5089541282920426,
+        "hi": 0.9134285308985653
+       }
+      },
+      "0.1": {
+       "validity": {
+        "mean": 0.09333333333333335,
+        "lo": 0.06166666666666667,
+        "hi": 0.12666666666666665,
+        "n_units": 20,
+        "violation": false,
+        "attainable": true
+       },
+       "unit_fpr": {
+        "k": 8,
+        "n": 20,
+        "rate": 0.4,
+        "lo": 0.19119006072530725,
+        "hi": 0.6394574126925103
+       },
+       "detect_developing": {
+        "k": 17,
+        "n": 20,
+        "rate": 0.85,
+        "lo": 0.621073173454686,
+        "hi": 0.9679290628145363
+       },
+       "detect_faulty": {
+        "k": 17,
+        "n": 20,
+        "rate": 0.85,
+        "lo": 0.621073173454686,
+        "hi": 0.9679290628145363
+       }
+      }
+     },
+     "auroc_developing": {
+      "mean": 0.8410555555555556,
+      "lo": 0.724384722222222,
+      "hi": 0.9458958333333334,
+      "n_units": 20
+     },
+     "auroc_faulty": {
+      "mean": 0.8187777777777778,
+      "lo": 0.6948888888888891,
+      "hi": 0.9312305555555556,
+      "n_units": 20
+     },
+     "fault_label": "faulty"
+    },
+    "env_fixed": {
+     "n_units": 20,
+     "n_cal_min": 20,
+     "p_min": 0.047619047619047616,
+     "by_alpha": {
+      "0.01": {
+       "validity": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n_units": 20,
+        "violation": false,
+        "attainable": false
+       },
+       "unit_fpr": {
+        "k": 0,
+        "n": 20,
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.16843347098308528
+       },
+       "detect_developing": {
+        "k": 0,
+        "n": 20,
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.16843347098308528
+       },
+       "detect_faulty": {
+        "k": 0,
+        "n": 20,
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.16843347098308528
+       }
+      },
+      "0.05": {
+       "validity": {
+        "mean": 0.023333333333333334,
+        "lo": 0.005,
+        "hi": 0.04333333333333333,
+        "n_units": 20,
+        "violation": false,
+        "attainable": true
+       },
+       "unit_fpr": {
+        "k": 3,
+        "n": 20,
+        "rate": 0.15,
+        "lo": 0.032070937185463715,
+        "hi": 0.37892682654531396
+       },
+       "detect_developing": {
+        "k": 12,
+        "n": 20,
+        "rate": 0.6,
+        "lo": 0.3605425873074897,
+        "hi": 0.8088099392746928
+       },
+       "detect_faulty": {
+        "k": 13,
+        "n": 20,
+        "rate": 0.65,
+        "lo": 0.4078114654671719,
+        "hi": 0.8460907952154588
+       }
+      },
+      "0.1": {
+       "validity": {
+        "mean": 0.08666666666666667,
+        "lo": 0.05500000000000001,
+        "hi": 0.12333333333333336,
+        "n_units": 20,
+        "violation": false,
+        "attainable": true
+       },
+       "unit_fpr": {
+        "k": 7,
+        "n": 20,
+        "rate": 0.35,
+        "lo": 0.1539092047845412,
+        "hi": 0.5921885345328282
+       },
+       "detect_developing": {
+        "k": 13,
+        "n": 20,
+        "rate": 0.65,
+        "lo": 0.4078114654671719,
+        "hi": 0.8460907952154588
+       },
+       "detect_faulty": {
+        "k": 14,
+        "n": 20,
+        "rate": 0.7,
+        "lo": 0.4572108177237109,
+        "hi": 0.8810684095942722
+       }
+      }
+     },
+     "auroc_developing": {
+      "mean": 0.6741111111111111,
+      "lo": 0.5012347222222223,
+      "hi": 0.8303513888888889,
+      "n_units": 20
+     },
+     "auroc_faulty": {
+      "mean": 0.7380000000000001,
+      "lo": 0.5743861111111112,
+      "hi": 0.8846111111111112,
+      "n_units": 20
+     },
+     "fault_label": "faulty"
+    }
+   },
+   "paired": {
+    "rms": {
+     "developing": {
+      "mcnemar_b": 0,
+      "mcnemar_c": 0,
+      "mcnemar_p": 1.0,
+      "auroc_diff": {
+       "mean": -0.002333333333333332,
+       "lo": -0.006,
+       "hi": 0.0,
+       "n_units": 20
+      }
+     },
+     "faulty": {
+      "mcnemar_b": 0,
+      "mcnemar_c": 0,
+      "mcnemar_p": 1.0,
+      "auroc_diff": {
+       "mean": -0.002999999999999997,
+       "lo": -0.00799999999999999,
+       "hi": 0.0,
+       "n_units": 20
+      }
+     }
+    },
+    "kurtosis": {
+     "developing": {
+      "mcnemar_b": 4,
+      "mcnemar_c": 0,
+      "mcnemar_p": 0.125,
+      "auroc_diff": {
+       "mean": 0.15661111111111112,
+       "lo": 0.053145833333333364,
+       "hi": 0.2713263888888886,
+       "n_units": 20
+      }
+     },
+     "faulty": {
+      "mcnemar_b": 5,
+      "mcnemar_c": 0,
+      "mcnemar_p": 0.0625,
+      "auroc_diff": {
+       "mean": 0.17822222222222223,
+       "lo": 0.06688611111111113,
+       "hi": 0.3021319444444443,
+       "n_units": 20
+      }
+     }
+    },
+    "env_fixed": {
+     "developing": {
+      "mcnemar_b": 8,
+      "mcnemar_c": 0,
+      "mcnemar_p": 0.0078125,
+      "auroc_diff": {
+       "mean": 0.32355555555555554,
+       "lo": 0.16720000000000004,
+       "hi": 0.496120833333333,
+       "n_units": 20
+      }
+     },
+     "faulty": {
+      "mcnemar_b": 7,
+      "mcnemar_c": 0,
+      "mcnemar_p": 0.015625,
+      "auroc_diff": {
+       "mean": 0.259,
+       "lo": 0.11143055555555556,
+       "hi": 0.4236138888888889,
+       "n_units": 20
+      }
+     }
+    }
+   },
+   "unit_ids": [
+    "ottawa-01",
+    "ottawa-02",
+    "ottawa-03",
+    "ottawa-04",
+    "ottawa-05",
+    "ottawa-06",
+    "ottawa-07",
+    "ottawa-08",
+    "ottawa-09",
+    "ottawa-10",
+    "ottawa-11",
+    "ottawa-12",
+    "ottawa-13",
+    "ottawa-14",
+    "ottawa-15",
+    "ottawa-16",
+    "ottawa-17",
+    "ottawa-18",
+    "ottawa-19",
+    "ottawa-20"
+   ]
+  },
+  "II": {
+   "methods": {
+    "rotorscope": {
+     "n_units": 20,
+     "n_cal_min": 200,
+     "p_min": 0.004975124378109453,
+     "by_alpha": {
+      "0.01": {
+       "validity": {
+        "mean": 0.016666666666666666,
+        "lo": 0.0,
+        "hi": 0.03670833333333311,
+        "n_units": 20,
+        "violation": false,
+        "attainable": true
+       },
+       "unit_fpr": {
+        "k": 2,
+        "n": 20,
+        "rate": 0.1,
+        "lo": 0.012348527170294813,
+        "hi": 0.31698271401908235
+       },
+       "detect_developing": {
+        "k": 8,
+        "n": 20,
+        "rate": 0.4,
+        "lo": 0.19119006072530725,
+        "hi": 0.6394574126925103
+       },
+       "detect_faulty": {
+        "k": 8,
+        "n": 20,
+        "rate": 0.4,
+        "lo": 0.19119006072530725,
+        "hi": 0.6394574126925103
+       }
+      },
+      "0.05": {
+       "validity": {
+        "mean": 0.043333333333333335,
+        "lo": 0.005,
+        "hi": 0.095,
+        "n_units": 20,
+        "violation": false,
+        "attainable": true
+       },
+       "unit_fpr": {
+        "k": 3,
+        "n": 20,
+        "rate": 0.15,
+        "lo": 0.032070937185463715,
+        "hi": 0.37892682654531396
+       },
+       "detect_developing": {
+        "k": 9,
+        "n": 20,
+        "rate": 0.45,
+        "lo": 0.23057789677592416,
+        "hi": 0.6847218669594515
+       },
+       "detect_faulty": {
+        "k": 12,
+        "n": 20,
+        "rate": 0.6,
+        "lo": 0.3605425873074897,
+        "hi": 0.8088099392746928
+       }
+      },
+      "0.1": {
+       "validity": {
+        "mean": 0.12333333333333334,
+        "lo": 0.03666666666666667,
+        "hi": 0.23504166666666645,
+        "n_units": 20,
+        "violation": false,
+        "attainable": true
+       },
+       "unit_fpr": {
+        "k": 6,
+        "n": 20,
+        "rate": 0.3,
+        "lo": 0.11893159040572772,
+        "hi": 0.5427891822762891
+       },
+       "detect_developing": {
+        "k": 15,
+        "n": 20,
+        "rate": 0.75,
+        "lo": 0.5089541282920426,
+        "hi": 0.9134285308985653
+       },
+       "detect_faulty": {
+        "k": 15,
+        "n": 20,
+        "rate": 0.75,
+        "lo": 0.5089541282920426,
+        "hi": 0.9134285308985653
+       }
+      }
+     },
+     "auroc_developing": {
+      "mean": 0.7855555555555556,
+      "lo": 0.6566486111111111,
+      "hi": 0.8955652777777777,
+      "n_units": 20
+     },
+     "auroc_faulty": {
+      "mean": 0.8299999999999998,
+      "lo": 0.7020958333333333,
+      "hi": 0.9390625,
+      "n_units": 20
+     },
+     "fault_label": "faulty"
+    },
+    "rms": {
+     "n_units": 20,
+     "n_cal_min": 200,
+     "p_min": 0.004975124378109453,
+     "by_alpha": {
+      "0.01": {
+       "validity": {
+        "mean": 0.05166666666666667,
+        "lo": 0.0,
+        "hi": 0.15333333333333332,
+        "n_units": 20,
+        "violation": false,
+        "attainable": true
+       },
+       "unit_fpr": {
+        "k": 1,
+        "n": 20,
+        "rate": 0.05,
+        "lo": 0.0012650894979498047,
+        "hi": 0.24873276277202777
+       },
+       "detect_developing": {
+        "k": 17,
+        "n": 20,
+        "rate": 0.85,
+        "lo": 0.621073173454686,
+        "hi": 0.9679290628145363
+       },
+       "detect_faulty": {
+        "k": 18,
+        "n": 20,
+        "rate": 0.9,
+        "lo": 0.6830172859809176,
+        "hi": 0.9876514728297052
+       }
+      },
+      "0.05": {
+       "validity": {
+        "mean": 0.09666666666666668,
+        "lo": 0.0,
+        "hi": 0.23666666666666666,
+        "n_units": 20,
+        "violation": false,
+        "attainable": true
+       },
+       "unit_fpr": {
+        "k": 2,
+        "n": 20,
+        "rate": 0.1,
+        "lo": 0.012348527170294813,
+        "hi": 0.31698271401908235
+       },
+       "detect_developing": {
+        "k": 17,
+        "n": 20,
+        "rate": 0.85,
+        "lo": 0.621073173454686,
+        "hi": 0.9679290628145363
+       },
+       "detect_faulty": {
+        "k": 18,
+        "n": 20,
+        "rate": 0.9,
+        "lo": 0.6830172859809176,
+        "hi": 0.9876514728297052
+       }
+      },
+      "0.1": {
+       "validity": {
+        "mean": 0.10666666666666666,
+        "lo": 0.0,
+        "hi": 0.25666666666666665,
+        "n_units": 20,
+        "violation": false,
+        "attainable": true
+       },
+       "unit_fpr": {
+        "k": 3,
+        "n": 20,
+        "rate": 0.15,
+        "lo": 0.032070937185463715,
+        "hi": 0.37892682654531396
+       },
+       "detect_developing": {
+        "k": 18,
+        "n": 20,
+        "rate": 0.9,
+        "lo": 0.6830172859809176,
+        "hi": 0.9876514728297052
+       },
+       "detect_faulty": {
+        "k": 18,
+        "n": 20,
+        "rate": 0.9,
+        "lo": 0.6830172859809176,
+        "hi": 0.9876514728297052
+       }
+      }
+     },
+     "auroc_developing": {
+      "mean": 1.0,
+      "lo": 1.0,
+      "hi": 1.0,
+      "n_units": 20
+     },
+     "auroc_faulty": {
+      "mean": 1.0,
+      "lo": 1.0,
+      "hi": 1.0,
+      "n_units": 20
+     },
+     "fault_label": "faulty"
+    },
+    "kurtosis": {
+     "n_units": 20,
+     "n_cal_min": 200,
+     "p_min": 0.004975124378109453,
+     "by_alpha": {
+      "0.01": {
+       "validity": {
+        "mean": 0.023333333333333334,
+        "lo": 0.0,
+        "hi": 0.06833333333333333,
+        "n_units": 20,
+        "violation": false,
+        "attainable": true
+       },
+       "unit_fpr": {
+        "k": 1,
+        "n": 20,
+        "rate": 0.05,
+        "lo": 0.0012650894979498047,
+        "hi": 0.24873276277202777
+       },
+       "detect_developing": {
+        "k": 11,
+        "n": 20,
+        "rate": 0.55,
+        "lo": 0.3152781330405486,
+        "hi": 0.7694221032240758
+       },
+       "detect_faulty": {
+        "k": 12,
+        "n": 20,
+        "rate": 0.6,
+        "lo": 0.3605425873074897,
+        "hi": 0.8088099392746928
+       }
+      },
+      "0.05": {
+       "validity": {
+        "mean": 0.05500000000000001,
+        "lo": 0.003333333333333333,
+        "hi": 0.14004166666666643,
+        "n_units": 20,
+        "violation": false,
+        "attainable": true
+       },
+       "unit_fpr": {
+        "k": 2,
+        "n": 20,
+        "rate": 0.1,
+        "lo": 0.012348527170294813,
+        "hi": 0.31698271401908235
+       },
+       "detect_developing": {
+        "k": 15,
+        "n": 20,
+        "rate": 0.75,
+        "lo": 0.5089541282920426,
+        "hi": 0.9134285308985653
+       },
+       "detect_faulty": {
+        "k": 12,
+        "n": 20,
+        "rate": 0.6,
+        "lo": 0.3605425873074897,
+        "hi": 0.8088099392746928
+       }
+      },
+      "0.1": {
+       "validity": {
+        "mean": 0.08166666666666668,
+        "lo": 0.01,
+        "hi": 0.18670833333333312,
+        "n_units": 20,
+        "violation": false,
+        "attainable": true
+       },
+       "unit_fpr": {
+        "k": 3,
+        "n": 20,
+        "rate": 0.15,
+        "lo": 0.032070937185463715,
+        "hi": 0.37892682654531396
+       },
+       "detect_developing": {
+        "k": 17,
+        "n": 20,
+        "rate": 0.85,
+        "lo": 0.621073173454686,
+        "hi": 0.9679290628145363
+       },
+       "detect_faulty": {
+        "k": 16,
+        "n": 20,
+        "rate": 0.8,
+        "lo": 0.5633859970033317,
+        "hi": 0.9426660029499672
+       }
+      }
+     },
+     "auroc_developing": {
+      "mean": 0.8410555555555556,
+      "lo": 0.724384722222222,
+      "hi": 0.9458958333333334,
+      "n_units": 20
+     },
+     "auroc_faulty": {
+      "mean": 0.8187777777777778,
+      "lo": 0.6948888888888891,
+      "hi": 0.9312305555555556,
+      "n_units": 20
+     },
+     "fault_label": "faulty"
+    },
+    "env_fixed": {
+     "n_units": 20,
+     "n_cal_min": 200,
+     "p_min": 0.004975124378109453,
+     "by_alpha": {
+      "0.01": {
+       "validity": {
+        "mean": 0.021666666666666667,
+        "lo": 0.0,
+        "hi": 0.05500000000000001,
+        "n_units": 20,
+        "violation": false,
+        "attainable": true
+       },
+       "unit_fpr": {
+        "k": 2,
+        "n": 20,
+        "rate": 0.1,
+        "lo": 0.012348527170294813,
+        "hi": 0.31698271401908235
+       },
+       "detect_developing": {
+        "k": 4,
+        "n": 20,
+        "rate": 0.2,
+        "lo": 0.05733399705003278,
+        "hi": 0.4366140029966683
+       },
+       "detect_faulty": {
+        "k": 3,
+        "n": 20,
+        "rate": 0.15,
+        "lo": 0.032070937185463715,
+        "hi": 0.37892682654531396
+       }
+      },
+      "0.05": {
+       "validity": {
+        "mean": 0.09666666666666666,
+        "lo": 0.015000000000000003,
+        "hi": 0.19833333333333333,
+        "n_units": 20,
+        "violation": false,
+        "attainable": true
+       },
+       "unit_fpr": {
+        "k": 4,
+        "n": 20,
+        "rate": 0.2,
+        "lo": 0.05733399705003278,
+        "hi": 0.4366140029966683
+       },
+       "detect_developing": {
+        "k": 7,
+        "n": 20,
+        "rate": 0.35,
+        "lo": 0.1539092047845412,
+        "hi": 0.5921885345328282
+       },
+       "detect_faulty": {
+        "k": 9,
+        "n": 20,
+        "rate": 0.45,
+        "lo": 0.23057789677592416,
+        "hi": 0.6847218669594515
+       }
+      },
+      "0.1": {
+       "validity": {
+        "mean": 0.145,
+        "lo": 0.03333333333333334,
+        "hi": 0.28500000000000003,
+        "n_units": 20,
+        "violation": false,
+        "attainable": true
+       },
+       "unit_fpr": {
+        "k": 5,
+        "n": 20,
+        "rate": 0.25,
+        "lo": 0.08657146910143462,
+        "hi": 0.49104587170795744
+       },
+       "detect_developing": {
+        "k": 10,
+        "n": 20,
+        "rate": 0.5,
+        "lo": 0.2719578495607919,
+        "hi": 0.7280421504392081
+       },
+       "detect_faulty": {
+        "k": 12,
+        "n": 20,
+        "rate": 0.6,
+        "lo": 0.3605425873074897,
+        "hi": 0.8088099392746928
+       }
+      }
+     },
+     "auroc_developing": {
+      "mean": 0.6741111111111111,
+      "lo": 0.5012347222222223,
+      "hi": 0.8303513888888889,
+      "n_units": 20
+     },
+     "auroc_faulty": {
+      "mean": 0.7380000000000001,
+      "lo": 0.5743861111111112,
+      "hi": 0.8846111111111112,
+      "n_units": 20
+     },
+     "fault_label": "faulty"
+    }
+   },
+   "paired": {
+    "rms": {
+     "developing": {
+      "mcnemar_b": 0,
+      "mcnemar_c": 8,
+      "mcnemar_p": 0.0078125,
+      "auroc_diff": {
+       "mean": -0.2144444444444445,
+       "lo": -0.3433513888888889,
+       "hi": -0.10443472222222228,
+       "n_units": 20
+      }
+     },
+     "faulty": {
+      "mcnemar_b": 1,
+      "mcnemar_c": 7,
+      "mcnemar_p": 0.0703125,
+      "auroc_diff": {
+       "mean": -0.16999999999999998,
+       "lo": -0.2979041666666667,
+       "hi": -0.06093750000000004,
+       "n_units": 20
+      }
+     }
+    },
+    "kurtosis": {
+     "developing": {
+      "mcnemar_b": 1,
+      "mcnemar_c": 7,
+      "mcnemar_p": 0.0703125,
+      "auroc_diff": {
+       "mean": -0.055500000000000015,
+       "lo": -0.15548055555555554,
+       "hi": 0.04390277777777769,
+       "n_units": 20
+      }
+     },
+     "faulty": {
+      "mcnemar_b": 3,
+      "mcnemar_c": 3,
+      "mcnemar_p": 1.0,
+      "auroc_diff": {
+       "mean": 0.011222222222222222,
+       "lo": -0.10433333333333335,
+       "hi": 0.1212374999999999,
+       "n_units": 20
+      }
+     }
+    },
+    "env_fixed": {
+     "developing": {
+      "mcnemar_b": 4,
+      "mcnemar_c": 2,
+      "mcnemar_p": 0.6875,
+      "auroc_diff": {
+       "mean": 0.11144444444444446,
+       "lo": -0.039898611111111086,
+       "hi": 0.2728013888888887,
+       "n_units": 20
+      }
+     },
+     "faulty": {
+      "mcnemar_b": 5,
+      "mcnemar_c": 2,
+      "mcnemar_p": 0.453125,
+      "auroc_diff": {
+       "mean": 0.092,
+       "lo": -0.08729999999999995,
+       "hi": 0.2712305555555555,
+       "n_units": 20
+      }
+     }
+    }
+   },
+   "unit_ids": [
+    "ottawa-01",
+    "ottawa-02",
+    "ottawa-03",
+    "ottawa-04",
+    "ottawa-05",
+    "ottawa-06",
+    "ottawa-07",
+    "ottawa-08",
+    "ottawa-09",
+    "ottawa-10",
+    "ottawa-11",
+    "ottawa-12",
+    "ottawa-13",
+    "ottawa-14",
+    "ottawa-15",
+    "ottawa-16",
+    "ottawa-17",
+    "ottawa-18",
+    "ottawa-19",
+    "ottawa-20"
+   ]
+  }
+ }
+}

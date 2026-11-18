@@ -5,6 +5,35 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 
 ---
 
+## 2026-11-18 (2.ª sesión) · Paso 1 · **REVISAR** (veredicto del protocolo)
+
+**Hecho**
+- Ottawa: zip de Mendeley descargado por Julián → `scripts/extract_ottawa.py` (60 .mat, SHA-256 en
+  `scripts/data_hashes.json`). PUERTA A **superada**. Auditoría en DATA.md: nombres con "_", velocidad y carga
+  como escalar en la fila 0, sanos de bola a 400 N y sus fallos a 0 N, modelo por rodamiento no deducible
+  (→ sin PROTOCOL_v2).
+- Cargador adaptado al formato real (commit `942e73e`, PROTOCOL.md sin cambios desde `62db617`).
+- `bench.final` ejecutado **una vez** → `results/s1/` (report.md, metrics.json, config.yaml, git_hash.txt,
+  data_versions.json, fig1–3). La fig. 3 se rehízo después desde metrics.json solo por presentación (`--replot-fig3`).
+
+**Resultados** (`results/s1/report.md`, n = 20 rodamientos)
+- I: sin violaciones (α = 0,01 no alcanzable). FPR por ventana con α = 0,05: 0,035 [0,012; 0,060]. Detección de
+  "fallo" 20/20 [0,83; 1]. AUROC 0,997 [0,992; 1,000], frente a 1,000 de RMS.
+- II: sin violaciones. Detección de "fallo" 12/20 = 0,60 [0,36; 0,81] (RMS: 18/20). ΔAUROC frente a RMS
+  −0,170 [−0,298; −0,061].
+- Veredicto **REVISAR**: no supera a la mejor referencia (RMS) → el valor está en la calibración y la abstención.
+
+**Decisiones pendientes para Julián**
+1. Rodamientos de bola: el cambio de carga va mezclado con el fallo (sano a 400 N, fallo a 0 N). ¿Excluirlos o
+   reportarlos aparte en un PROTOCOL_v2 para los siguientes pasos?
+2. En II, Rotorscope S1 es peor que RMS. ¿Revisar el score en el Paso 3 (con un protocolo nuevo, sin tocar S1)?
+3. La alarma de grabación (≥ 3 de 30) da un FPR por unidad de 0,10–0,15 con α = 0,05. ¿Alarma calibrada por grabación?
+
+**Siguiente paso**: Paso 2 (identificación con abstención). Recordatorio (decisión 1a): ventanas ≥ 1 s para el
+espectro de envolvente.
+
+---
+
 ## 2026-11-18 · Paso 1 · **BLOQUEADO** (PUERTA A: Ottawa no disponible)
 
 **Hecho**

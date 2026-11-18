@@ -80,7 +80,7 @@ def pvalues_time_figure(p_h: Array, p_f: Array, win_s: float, t0: float, alpha: 
 def fpr_vs_alpha_figure(rows: dict[str, list[tuple[float, float, float, float]]], p_min: dict[str, float],
                         out: Path) -> None:
     """rows[escenario] = [(α, media, lo, hi)]."""
-    fig, ax = plt.subplots(figsize=(5.2, 4))
+    fig, ax = plt.subplots(figsize=(5.6, 4.2))
     lim = 0.15
     ax.plot([0, lim], [0, lim], color="black", lw=0.8, ls="--", label="FPR = α")
     styles = {"I": ("o", ACCENT), "II": ("s", GREY)}
@@ -92,7 +92,8 @@ def fpr_vs_alpha_figure(rows: dict[str, list[tuple[float, float, float, float]]]
     ax.set_xlim(0, lim)
     ax.set_ylim(0, max(lim, ax.get_ylim()[1]))
     ax.set_xlabel("α")
-    ax.set_ylabel("FPR por ventana en test sano (IC 95 % por rodamiento)")
+    ax.set_ylabel("FPR por ventana, test sano")
+    ax.set_title("Validez conformal (IC 95 % bootstrap por rodamiento)", fontsize=10)
     ax.legend(frameon=False, fontsize=8)
     fig.tight_layout()
     out.parent.mkdir(parents=True, exist_ok=True)
