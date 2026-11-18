@@ -65,3 +65,7 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
   una meseta exacta en max|x| (el primer criterio, ≥ 99,9 % del máximo, marcaba como clipping una senoide limpia).
 - **Regla GO de S2**: "su IC no queda por debajo" se interpreta como un límite inferior ≥ 0 en el IC pareado de
   (precisión de la política − precisión de "siempre diagnosticar").
+- **Primera ejecución de `bench.final --step s2` abortada** por un error de código, ANTES de escribir ningún
+  resultado (no existía results/s2/ ni se imprimió ninguna métrica). `stats.bootstrap_units` fallaba cuando el
+  estadístico no estaba definido en ninguna réplica (precisión sin diagnósticos). Corregido (IC = NaN), con test.
+  PROTOCOL.md no cambia. Se vuelve a ejecutar una vez.

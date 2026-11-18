@@ -37,6 +37,8 @@ def bootstrap_units(
     n = len(units)
     reps = np.array([stat([units[i] for i in rng.integers(0, n, n)]) for _ in range(n_boot)])
     reps = reps[np.isfinite(reps)]
+    if reps.size == 0:  # el estadístico no está definido en ninguna réplica (p. ej. precisión sin diagnósticos)
+        return float(point), float("nan"), float("nan")
     a = (1 - conf) / 2
     return float(point), float(np.quantile(reps, a)), float(np.quantile(reps, 1 - a))
 

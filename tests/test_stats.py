@@ -18,6 +18,13 @@ def test_mcnemar_exact_reference_values():
     assert mcnemar_exact(3, 3) == 1.0
 
 
+def test_bootstrap_undefined_statistic_gives_nan_ci():
+    from rotorscope.stats import bootstrap_units
+
+    point, lo, hi = bootstrap_units([1, 2, 3], lambda u: float("nan"), n_boot=50)
+    assert np.isnan(point) and np.isnan(lo) and np.isnan(hi)
+
+
 def test_auroc():
     assert auroc(np.array([0.0, 1.0]), np.array([2.0, 3.0])) == 1.0
     assert auroc(np.array([1.0, 1.0]), np.array([1.0])) == 0.5
