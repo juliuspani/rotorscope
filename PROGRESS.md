@@ -5,6 +5,45 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 
 ---
 
+## 2026-11-18 · Paso 3 · **COMPLETADO** (veredicto del protocolo S3: GO)
+
+**Hecho**
+- Decisiones de Julián: A (FAFNIR, fuente = autores del dataset), B (metrics.json con resultados por unidad, con
+  test), C1–C4 en PROTOCOL_v3, guardado en `89f5e0a` antes de evaluar (hash en DECISIONS.md).
+- Código: regla de armónicos del eje (`physics.shaft_overlap`, `identify` con `overlap_rule`), Bonferroni y p-valores
+  de grabación completa (`bench/evaluate.py`), `bench/s3.py` (referencias, alarma por grabación C3, severidad,
+  pareadas, persistencia por unidad), `source_only.py` (XGBoost con 9 features temporales), `scripts/make_benchmark.py`.
+  33 tests en verde.
+- Desarrollo en CWRU (`bench.dev --step s3`): umbrales con C1 = 25 / 5 (iguales a S2). En CWRU el AUROC del
+  combinado sobre su p-valor se saturaba → AUROC y severidad principales sobre p-valores para todos (declarado
+  antes de evaluar).
+- `bench.final --step s3` ejecutado una vez → `results/s3/`. `BENCHMARK.md` v1 generado solo desde `results/`.
+
+**Resultados** (`results/s3/report.md`, `BENCHMARK.md`; análisis principal n = 15 rodamientos)
+- Escenario II (rodamiento nuevo), alarma por grabación calibrada (C3, α_rec = 0,10, p mínima 1/15): combinado
+  Bonferroni → falsas alarmas 1/15 [0,00; 0,32], 'en desarrollo' 13/15, 'fallo' 15/15 [0,78; 1,00]. RMS: 1/15, 13/15,
+  13/15. ΔAUROC sobre p-valores (combinado − RMS) −0,002 [−0,007; 0,000]; McNemar 2/0, p = 0,5. Mahalanobis S1
+  solo detecta 7/15 'fallo'. **GO** según la regla pre-registrada.
+- Escenario I: el combinado no puede alarmar con α = 0,05 (p mínima 2/21 = 0,095; declarado antes). RMS y Mahalanobis
+  detectan 15/15.
+- Severidad ordinal sobre p-valores: casi no informa (se satura). Sobre el score: Mahalanobis I 10/15, RMS 8/15.
+- Identificación con C1 (no independiente): 'any' cobertura 0 (previsto por la geometría); 'exclude' cobertura 0,37,
+  precisión 0,36 (peor que S2 original, 0,60). XGBoost source-only: dice "pista interna" en las 20 grabaciones
+  (exactitud 0,50); detección AUROC 0,65.
+
+**Decisiones pendientes para Julián**
+1. Escenario I: el combinado no alarma con α = 0,05 con 20 ventanas de calibración. ¿Bloque de calibración más largo,
+   α = 0,10 en I, o combinado solo para el escenario II (PROTOCOL_v4)?
+2. Severidad: la medida sobre p-valores no sirve (saturación). ¿Pre-registrar una severidad sobre un score continuo
+   del combinado para el Paso 4?
+3. Regla C1: con tolerancia 2 % la geometría de Ottawa es casi no identificable. ¿Se mantiene "any" como principal
+   para Paderborn (prueba independiente)?
+4. `results/s3/metrics.json` pesa 1,8 MB por guardar cada ventana por unidad. ¿Aceptable en el repo?
+
+**Siguiente paso**: Paso 4 (validación en Paderborn), con C1 como prueba independiente.
+
+---
+
 ## 2026-11-18 · Mantenimiento entre los Pasos 2 y 3 · **COMPLETADO**
 
 **Hecho**
