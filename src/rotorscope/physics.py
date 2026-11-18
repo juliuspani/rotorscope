@@ -1,0 +1,91 @@
+"""Geometría de rodamientos, frecuencias de defecto y evidencia física en el espectro de envolvente."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from rotorscope.dsp import Array
+
+DEFECT_OF = {"BPFO": "outer", "BPFI": "inner", "BSF": "ball", "FTF": "cage"}
+HARMONICS = (1, 2, 3)
+FLOOR_HALF_WIDTH = 0.10  # suelo local: ±10 % alrededor de cada armónico
+SHAFT_EXCLUSION_HZ = 0.5  # los picos a ±0,5 Hz de un armónico del eje no cuentan como evidencia de defecto
+
+
+@dataclass(frozen=True)
+class BearingGeometry:
+    name: str
+    n_balls: int
+    d_ball: float
+    d_pitch: float
+    contact_angle_deg: float
+    source: str
+    verified: bool
+
+
+def defect_frequencies(geom: BearingGeometry, f_shaft: float) -> dict[str, float]:
+    """BPFO, BPFI, BSF (giro de la bola) y FTF en Hz."""
+    r = geom.d_ball / geom.d_pitch * np.cos(np.deg2rad(geom.contact_angle_deg))
+    return {
+        "BPFO": geom.n_balls / 2 * (1 - r) * f_shaft,
+        "BPFI": geom.n_balls / 2 * (1 + r) * f_shaft,
+        "BSF": geom.d_pitch / (2 * geom.d_ball) * (1 - r**2) * f_shaft,
+        "FTF": 0.5 * (1 - r) * f_shaft,
+    }
+
+
+@dataclass
+class Peak:
+    label: str
+    f_expected: float
+    f_found: float
+    amplitude: float
+    z: float
+
+
+@dataclass
+class DefectEvidence:
+    defect: str
+    score: float
+    peaks: list[Peak] = field(default_factory=list)
+    sidebands: list[Peak] = field(default_factory=list)
+
+
+def _peak_z(freqs: Array, spec: Array, target: float, tol: float, f_shaft: float, label: str) -> Peak:
+    """Mayor pico en ±tol·target (excluyendo ±0,5 Hz alrededor de los armónicos del eje) frente al suelo local
+    (mediana y MAD de los bins en ±10 % del objetivo, fuera de la ventana de búsqueda)."""
+    near_shaft = np.abs(freqs - np.round(freqs / f_shaft) * f_shaft) <= SHAFT_EXCLUSION_HZ
+    dist = np.abs(freqs - target)
+    win = (dist <= tol * target) & ~near_shaft
+    ring = (dist <= FLOOR_HALF_WIDTH * target) & (dist > tol * target)
+    if not win.any() or ring.sum() < 5:
+        return Peak(label, target, float("nan"), float("nan"), float("nan"))
+    i = np.flatnonzero(win)[np.argmax(spec[win])]
+    floor = spec[ring]
+    med = float(np.median(floor))
+    mad = float(np.median(np.abs(floor - med))) * 1.4826
+    z = (float(spec[i]) - med) / mad if mad > 0 else float("nan")
+    return Peak(label, target, float(freqs[i]), float(spec[i]), z)
+
+
+def evidence(env_spectrum: Array, freqs: Array, f_shaft: float, geom: BearingGeometry,
+             tol: float = 0.02) -> dict[str, DefectEvidence]:
+    """Evidencia por defecto: score = media de los z de los armónicos 1–3 de su frecuencia característica.
+
+    Bandas laterales (se reportan, no entran en el score): BPFI ± f_eje y BSF ± FTF en el primer armónico.
+    """
+    f = defect_frequencies(geom, f_shaft)
+    out: dict[str, DefectEvidence] = {}
+    for name, defect in DEFECT_OF.items():
+        peaks = [_peak_z(freqs, env_spectrum, k * f[name], tol, f_shaft, f"{k}×{name}") for k in HARMONICS]
+        zs = [p.z for p in peaks]
+        score = float(np.mean(zs)) if np.all(np.isfinite(zs)) else float("nan")
+        side: list[Peak] = []
+        if name in ("BPFI", "BSF"):
+            delta = f_shaft if name == "BPFI" else f["FTF"]
+            side = [_peak_z(freqs, env_spectrum, f[name] + s * delta, tol, f_shaft, f"{name}{'+' if s > 0 else '-'}")
+                    for s in (-1, 1)]
+        out[defect] = DefectEvidence(defect, score, peaks, side)
+    return out

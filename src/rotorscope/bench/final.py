@@ -1,6 +1,6 @@
-"""Evaluación FINAL en Ottawa (test). Uso: uv run python -m rotorscope.bench.final
+"""Evaluación FINAL en Ottawa (test). Uso: uv run python -m rotorscope.bench.final [--step s1|s2]
 
-Se niega a ejecutarse si PROTOCOL.md no está guardado en git sin cambios, o si results/s1/ ya existe (una sola vez).
+Se niega a ejecutarse si PROTOCOL.md no está guardado en git sin cambios, o si results/<paso>/ ya existe (una vez).
 """
 
 from __future__ import annotations
@@ -202,6 +202,19 @@ def main() -> None:
         fig3(json.loads((OUT / "metrics.json").read_text())["results"])
         return
     commit = check_protocol_committed(ROOT)
+    if "--step" in sys.argv and sys.argv[sys.argv.index("--step") + 1] == "s2":
+        from rotorscope.bench import s2
+
+        out2 = ROOT / "results" / "s2"
+        if (out2 / "git_hash.txt").exists():
+            raise SystemExit("results/s2/ ya existe: bench.final se ejecuta una vez (declara PROTOCOL_vN para repetir)")
+        units2, _ = load_units(ROOT / "data" / "ottawa")
+        v2 = s2.run_final(units2, ROOT / "data" / "ottawa", out2, commit)
+        print(f"Veredicto S2: {v2[0]}")
+        for r in v2[1]:
+            print(" -", r)
+        print(f"→ {out2}")
+        return
     if (OUT / "git_hash.txt").exists():
         raise SystemExit("results/s1/ ya existe: bench.final se ejecuta una vez (declara PROTOCOL_v2 para repetir)")
     units, audit = load_units(ROOT / "data" / "ottawa")

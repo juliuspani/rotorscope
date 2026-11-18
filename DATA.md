@@ -114,14 +114,19 @@ El artículo dice: "the first 5 tests included the 6203ZZ bearings; the subseque
 fuera, 1–5 (todos de pista interna) serían 6203ZZ, pero eso es una inferencia y no se usa. `MODEL_BY_BEARING` queda
 vacío hasta que la documentación del dataset lo confirme. Consecuencia en PROTOCOL.md (escenario II).
 
-### Geometría (Ottawa) — verified = false
+### Geometría (Ottawa) — modelo por rodamiento no verificado → dos geometrías candidatas (PROTOCOL_v2)
 
-| Campo | Valor | Fuente |
+| Campo | 6203ZZ (NSK) | FAFNIR 203KD |
 |---|---|---|
-| Nº de bolas | 8 (ambos modelos) | artículo |
-| d bola | 6,77 mm | artículo |
-| D primitivo | 28,50 mm | artículo |
-| Ángulo de contacto | **No figura** | — |
+| Nº de bolas | 8 — catálogo NSK 6203ZZ | 8 — artículo del dataset ("ambos modelos") |
+| d bola | 6,747 mm — catálogo NSK | 6,77 mm — artículo del dataset |
+| D primitivo | 28,5 mm = (17 + 40)/2, aproximación estándar (NSK no publica dm) | 28,50 mm — artículo del dataset |
+| Ángulo de contacto | 0° — rodamiento rígido radial (NSK, "Types of Rolling Bearings") | 0° — ídem |
+| BPFO / BPFI / BSF / FTF (× f_eje) | 3,053 / 4,947 / 1,994 / 0,382 | 3,050 / 4,950 / 1,986 / 0,381 |
 
-Se marca verified=false porque falta el ángulo de contacto. Las figuras de Ottawa solo marcan armónicos de la
-velocidad de giro, y la identificación (Paso 2) se abstendrá mientras no se verifique.
+Fuentes: https://www.nsk.com/engineering/6203zz-dgbb-sr.html (Z = 8, Dw = 6,747 mm, 17 × 40 × 12 mm). **Timken/Fafnir
+no publica el número ni el diámetro de las bolas del 203KD**: lo comprobé en el catálogo Timken de rodamientos de
+bolas y en la ficha CAD del 203K. El "8 × 17/64" que aparece en Timken es del MM203K (husillo de precisión), no del
+203KD. Por eso la geometría FAFNIR viene del artículo del dataset, que el plan admite como fuente citable. Las dos
+geometrías son casi idénticas (diferencia ≈ 0,1 %), así que la regla de las dos geometrías apenas discrimina. Lo que
+no se sabe es qué modelo monta cada rodamiento, y eso no lo resuelve ninguna fuente disponible.

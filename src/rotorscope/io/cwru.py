@@ -14,6 +14,7 @@ import scipy.io as sio
 from scipy import signal as sps
 
 from rotorscope.io import Recording
+from rotorscope.physics import BearingGeometry
 
 FS = 12000.0
 NORMAL_FS = 48000.0
@@ -49,3 +50,12 @@ def load(path: Path, cls: str, load_hp: int) -> Recording:
 
 def load_all(root: Path) -> list[Recording]:
     return [load(root / f"{n}.mat", cls, hp) for cls, nums in FILES.items() for hp, n in enumerate(nums)]
+
+# Geometría verificada: d y D de la página de CWRU; n = 9 y ángulo 0° reproducen los múltiplos publicados por CWRU
+# (BPFO 3,5848, BPFI 5,4152, FTF 0,39828, 2·BSF 4,7135) con error < 1e-3 (tests/test_dsp.py).
+GEOMETRY = BearingGeometry(
+    name="6205-2RS JEM SKF (CWRU DE)", n_balls=9, d_ball=0.3126, d_pitch=1.537, contact_angle_deg=0.0,
+    source="https://engineering.case.edu/bearingdatacenter/bearing-information (d, D y múltiplos de defecto; "
+           "n = 9 y 0° reproducen los múltiplos publicados)",
+    verified=True,
+)

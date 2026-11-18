@@ -18,6 +18,7 @@ import pandas as pd
 import scipy.io as sio
 
 from rotorscope.io import Recording
+from rotorscope.physics import BearingGeometry
 
 FS = 42000.0
 NOMINAL_RPM = 1750.0
@@ -72,3 +73,22 @@ def find_files(root: Path) -> dict[tuple[int, int], Path]:
             if key not in out or p.suffix.lower() == ".mat":
                 out[key] = p
     return out
+
+# Geometrías candidatas (PROTOCOL_v2 §S2): no se sabe qué modelo monta cada rodamiento → se evalúan LAS DOS.
+GEOMETRIES = {
+    "6203ZZ": BearingGeometry(
+        name="NSK 6203ZZ", n_balls=8, d_ball=6.747, d_pitch=28.5, contact_angle_deg=0.0,
+        source="Catálogo NSK 6203ZZ (https://www.nsk.com/engineering/6203zz-dgbb-sr.html): Z = 8, Dw = 6,747 mm, "
+               "d = 17 mm, D = 40 mm. dm = (d + D)/2 = 28,5 mm (aproximación estándar; NSK no publica dm). "
+               "Ángulo 0°: rodamiento rígido de bolas radial (NSK, 'Types of Rolling Bearings').",
+        verified=True,
+    ),
+    "FAFNIR_203KD": BearingGeometry(
+        name="FAFNIR 203KD", n_balls=8, d_ball=6.77, d_pitch=28.50, contact_angle_deg=0.0,
+        source="Timken/Fafnir NO publica el número ni el diámetro de las bolas del 203KD (catálogo Timken de "
+               "rodamientos de bolas y ficha CAD 203K consultados). Fuente: artículo del dataset (Sehri et al., "
+               "Data in Brief 49:109327, 2023): 8 bolas, 6,77 mm, dm 28,50 mm 'para ambos modelos'. Ángulo 0° "
+               "(rodamiento rígido radial).",
+        verified=True,
+    ),
+}

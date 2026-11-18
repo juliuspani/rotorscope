@@ -73,3 +73,10 @@ def defect_multiples(n_balls: int, d_ball: float, d_pitch: float, contact_deg: f
         "FTF": 0.5 * (1 - r),
         "BSF": d_pitch / (2 * d_ball) * (1 - r**2),
     }
+
+
+def max_sk_band(x: Array, fs: float, frame_s: float = 0.1) -> tuple[float, float]:
+    """Banda candidata con mayor curtosis espectral mediana (tramas de frame_s s). Regla sin etiquetas."""
+    bands = candidate_bands(fs)
+    sk = [float(np.median(band_envelope_stats(frame(envelope(x, fs, b), fs, frame_s), fs)[0])) for b in bands]
+    return bands[int(np.argmax(sk))]

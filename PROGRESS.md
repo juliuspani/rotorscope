@@ -32,6 +32,11 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 **Siguiente paso**: Paso 2 (identificación con abstención). Recordatorio (decisión 1a): ventanas ≥ 1 s para el
 espectro de envolvente.
 
+**Para el Paso 3 (decisión C de Julián, 2026-11-18; NO se hace ahora):**
+- Revisar el score con un protocolo nuevo: RMS relativo como score de primera clase y una combinación
+  pre-registrada (p. ej. RMS relativo + Mahalanobis S1).
+- Alarma por grabación calibrada con grabaciones sanas completas de otros rodamientos (en vez de "≥ 3 de 30").
+
 ---
 
 ## 2026-11-18 · Paso 1 · **BLOQUEADO** (PUERTA A: Ottawa no disponible)

@@ -110,3 +110,20 @@ b = rodamientos que solo detecta Rotorscope; c = rodamientos que solo detecta la
 - En los rodamientos de bola (11–15) el sano se grabó a 400 N y sus estados 'en desarrollo' y 'fallo' a 0 N (DATA.md): en ellos la detección mezcla el fallo con el cambio de carga. En los rodamientos 7, 16, 17 y 20 la velocidad del estado 'fallo' difiere de la del sano en 11–310 rpm.
 - Los scores no son probabilidades de fallo. No hay identificación del tipo de defecto (Paso 2).
 - El escenario II no agrupa por modelo de rodamiento si la asignación modelo↔rodamiento no está verificada (ver DATA.md); en ese caso se agrupa por la condición de carga documentada.
+
+## Anexo (2026-11-18, sin reevaluar)
+
+Leído de `results/s1/metrics.json` (misma ejecución de `bench.final`; no se ha vuelto a evaluar).
+
+### Detección del estado 'en desarrollo' por escenario (α = 0,05, alarma ≥ 3 de 30 ventanas, Clopper-Pearson 95 %)
+
+| método | escenario I | escenario II |
+|---|---|---|
+| rotorscope | 20/20 = 1.00 [0.83, 1.00] | 9/20 = 0.45 [0.23, 0.68] |
+| rms | 20/20 = 1.00 [0.83, 1.00] | 17/20 = 0.85 [0.62, 0.97] |
+| kurtosis | 16/20 = 0.80 [0.56, 0.94] | 15/20 = 0.75 [0.51, 0.91] |
+| env_fixed | 12/20 = 0.60 [0.36, 0.81] | 7/20 = 0.35 [0.15, 0.59] |
+
+### Carga confundida en los rodamientos 11–15 (bola)
+
+Los sanos H_11_0…H_15_0 se grabaron a 400 N y sus estados 'en desarrollo' y 'fallo' a 0 N (DATA.md). En estos 5 rodamientos, la detección de S1 no distingue el fallo del cambio de carga. Las cifras de S1 los incluyen (n = 20). Desde PROTOCOL_v2 (Paso 2) se excluyen del análisis principal y se reportan aparte como "confundidos". metrics.json no guarda resultados por rodamiento, así que aquí no se recalcula S1 sin ellos.

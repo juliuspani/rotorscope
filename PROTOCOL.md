@@ -110,3 +110,65 @@ La mejor referencia es la de mayor AUROC medio de "fallo" en el escenario I.
 Nada se ajusta mirando el test de Ottawa. Todos los parámetros anteriores son reglas fijas. CWRU (`bench.dev`) solo se
 usó para comprobar que el código funciona de punta a punta (3 cargas con grabación sana de ≥ 10 s), sin ajustar
 umbrales ni bandas.
+
+---
+
+## PROTOCOL_v2 (2026-11-18) — cambios para los pasos siguientes y sección S2
+
+S1 (arriba) queda congelado tal como se evaluó (commit `62db617`). Los cambios de v2 los decidió Julián tras el
+veredicto REVISAR de S1 y se aplican **desde el Paso 2**, antes de cualquier evaluación nueva.
+
+### Cambios de v2
+1. **Rodamientos de bola 11–15 fuera del análisis PRINCIPAL**: su sano se grabó a 400 N y sus fallos a 0 N, así que
+   la carga está confundida con el fallo. Se reportan aparte como "confundidos", con las mismas métricas.
+2. **Geometría por rodamiento no verificada → dos geometrías candidatas** (DATA.md): 6203ZZ (catálogo NSK) y FAFNIR
+   203KD (Timken no publica las bolas; se usa el artículo del dataset). Para cada grabación se calcula la evidencia
+   con LAS DOS, y solo se diagnostica si ambas superan los umbrales y coinciden en el defecto. Si no:
+   `ABSTAIN("geometry_ambiguous")`. Prohibido elegir la geometría a partir de picos observados en Ottawa.
+3. **Ventanas de identificación**: espectro de envolvente de la grabación completa (10 s → resolución 0,1 Hz).
+4. **z_min y m_min solo con CWRU** (geometría verificada en la web de CWRU).
+
+## S2 — Identificación del defecto con abstención
+
+### Entrada y alarma
+- Grabaciones "en desarrollo" y "fallo" de cada rodamiento de Ottawa. Verdad = tipo de fallo del rodamiento.
+- Alarma = detector S1 congelado, escenario I, α = 0,05, ≥ 3 de 30 ventanas (recalculado con el mismo código y la
+  misma semilla). Sin alarma → `ABSTAIN("no_alarm")`.
+
+### Evidencia física (`physics.evidence`)
+- Espectro de envolvente de la grabación completa en la banda de máxima curtosis espectral mediana (8 bandas fijas,
+  como S1), hasta 1000 Hz. f_eje = velocidad registrada en el fichero.
+- Frecuencias de defecto (BPFO → externa, BPFI → interna, BSF → bola, FTF → jaula) con cada geometría candidata.
+- Para los armónicos k = 1, 2, 3: el mayor pico en ±2 % de k·f_defecto, excluyendo ±0,5 Hz alrededor de los
+  armónicos del eje (no son evidencia de defecto). z = (pico − mediana)/(1,4826·MAD) del suelo local (bins en ±10 %
+  del objetivo, fuera de la ventana de búsqueda). **Score del defecto = media de los tres z.** Las bandas laterales
+  (BPFI ± f_eje, BSF ± FTF) se reportan, pero no entran en el score.
+
+### Política (`identify.identify`), en este orden de motivos
+`no_alarm`; `rpm_missing`; `geometry_unverified` (alguna geometría candidata sin fuente); `fs_insufficient`
+(fs/2 < 3·BPFI); `clipping` (más del 0,01 % de las muestras exactamente en max|x|); y con la evidencia:
+`weak_evidence` (score máximo < z_min); `ambiguous` (margen entre el 1.º y el 2.º < m_min); `geometry_ambiguous`
+(alguna geometría supera los umbrales pero no todas, o no coinciden). Sin probabilidades.
+
+**Política operativa: z_min = 25, m_min = 5**, elegidos SOLO con CWRU (`uv run python -m rotorscope.bench.dev --step
+s2` → `results/dev/s2_calibration.json`). Regla: máxima cobertura con precisión ≥ 0,90; empate → mayor z_min y m_min.
+En CWRU: cobertura 0,611, precisión 0,909 (n = 36 grabaciones de 4 cargas; no son independientes).
+
+### Métricas (análisis principal = rodamientos 1–10 y 16–20; los "confundidos" 11–15 aparte)
+- Cobertura y precisión condicionada sobre grabaciones, con IC 95 % por bootstrap de rodamientos (2000 réplicas,
+  semilla 20261118).
+- Curva riesgo-cobertura: barrido de z_min de 0 a 150 con m_min = 5.
+- Abstenciones por motivo; matriz de confusión de lo no abstenido; cobertura y precisión por estado.
+- Referencia **"siempre diagnosticar"**: el defecto con mayor score medio entre las dos geometrías, sin abstención
+  (cobertura 1). Diferencia pareada (precisión de la política − precisión de "siempre"), con bootstrap por rodamiento.
+
+### Regla de decisión
+- La política operativa no puede tener una cobertura < 0,30. Si la tiene → **REVISAR** (política no válida).
+- **GO** si la precisión condicionada supera a la de "siempre diagnosticar" (punto) y el IC 95 % pareado de la
+  diferencia tiene un límite inferior ≥ 0. (Interpretación de "su IC no queda por debajo": la diferencia no puede ser
+  plausiblemente negativa.)
+- **REVISAR** en cualquier otro caso.
+
+### Figuras (elección fijada)
+Riesgo-cobertura. Y del análisis principal, recorriendo los rodamientos en orden y luego los estados, el primer
+acierto, la primera abstención y el primer error. Si un tipo no aparece, se dice y no se genera su figura.

@@ -17,7 +17,23 @@ ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "results" / "dev"
 
 
+def main_s2() -> None:
+    """Calibración de z_min y m_min de la identificación (S2) SOLO con CWRU → results/dev/s2_calibration.json."""
+    from rotorscope.bench.s2 import calibrate_cwru
+
+    res = calibrate_cwru(ROOT / "data" / "cwru")
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "s2_calibration.json").write_text(json.dumps(res, indent=1, ensure_ascii=False), encoding="utf-8")
+    c = res["chosen"]
+    print(f"[S2 dev] {res['rule']}: z_min = {c['z_min']}, m_min = {c['m_min']} → cobertura {c['coverage']:.3f}, "
+          f"precisión {c['precision']:.3f} (n = {res['n_recordings']} grabaciones CWRU)")
+
+
 def main() -> None:
+    if "--step" in sys.argv and sys.argv[sys.argv.index("--step") + 1] == "s2":
+        sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+        main_s2()
+        return
     recs = cwru.load_all(ROOT / "data" / "cwru")
     labels = [c for c in cwru.FILES if c != "normal"]
     units = []

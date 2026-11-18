@@ -45,3 +45,21 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
 - **Grupos del escenario II**: se mantienen los de PROTOCOL v1, aunque la auditoría muestra que H_11_0…H_15_0 son a
   400 N (solo sus fallos de bola son a 0 N). No se cambia el protocolo. Se anota como confusión de carga en los
   rodamientos de bola y queda **para revisión de Julián**.
+
+### 2026-11-18 · Paso 2 (antes de evaluar en Ottawa)
+- **(A) Informe S1 completado sin reevaluar**: anexo en `results/s1/report.md` (`scripts/s1_addendum.py`) con la
+  detección de "en desarrollo" por escenario, leída de metrics.json, y la nota de la carga confundida en 11–15.
+- **(B) PROTOCOL_v2** (ver PROTOCOL.md): bola 11–15 fuera del análisis principal; dos geometrías candidatas con
+  regla de acuerdo; espectro de envolvente sobre los 10 s; z_min y m_min solo con CWRU.
+- **Geometrías**: 6203ZZ del catálogo NSK. Para el FAFNIR 203KD no hay catálogo con las bolas → se usa el artículo
+  del dataset. Las dos son casi iguales, así que la regla de las dos geometrías protege poco. **Para revisión de
+  Julián.**
+- **Calibración en CWRU**: la primera rejilla (z ≤ 10) se quedaba en su borde, porque los z de los espectros de 10 s
+  son grandes (aciertos > 40). Se amplió a z ≤ 60 y m ≤ 30, todavía solo con CWRU. Resultado: z_min = 25,
+  m_min = 5 (cobertura 0,611, precisión 0,909 en CWRU). Los fallos de bola de CWRU no se identifican (0/12): 10 se
+  abstienen y 2 se diagnostican como pista interna. Es un problema conocido de CWRU.
+- **Diseño de la evidencia** (decidido sin mirar Ottawa): se excluye ±0,5 Hz alrededor de los armónicos del eje,
+  porque BPFO ≈ 3,05·f_eje queda a 1,6 % de 3·f_eje, dentro de la tolerancia del 2 %. El clipping se define como
+  una meseta exacta en max|x| (el primer criterio, ≥ 99,9 % del máximo, marcaba como clipping una senoide limpia).
+- **Regla GO de S2**: "su IC no queda por debajo" se interpreta como un límite inferior ≥ 0 en el IC pareado de
+  (precisión de la política − precisión de "siempre diagnosticar").
