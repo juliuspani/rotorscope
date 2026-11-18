@@ -6,6 +6,8 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
 
 | Fecha | Protocolo | Commit | Notas |
 |---|---|---|---|
+| 2026-11-18 | PROTOCOL v1 (S1) | `62db617051ea67c112c996ca2c8880a8f307e4ef` | antes de evaluar S1 en Ottawa |
+| 2026-11-18 | PROTOCOL_v2 (S2) | `76eba64247781d6ceab1cd8a00cf673e92fe8808` | antes de evaluar S2 en Ottawa |
 
 ## Decisiones
 
