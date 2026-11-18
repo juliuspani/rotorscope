@@ -1,8 +1,10 @@
 """Ottawa UORED-VAFCLS (Mendeley Data, DOI 10.17632/y2px5tg92h). Conjunto de TEST: solo lo carga bench.final.
 
 Estructura documentada (Sehri, Dumond y Bouchard, Data in Brief 49:109327, 2023):
-- Ficheros brutos "{Letra}-{rodamiento}-{estado}": letra H/I/O/B/C; estado 0 = sano, 1 = en desarrollo, 2 = fallo.
-- 5 columnas: acelerómetro, micrófono, velocidad (RPM), carga, temperatura. 42 kHz, 10 s.
+- Ficheros brutos "{Letra}_{rodamiento}_{estado}.mat" (el artículo los escribe con guiones): letra H/I/O/B/C;
+  estado 0 = sano, 1 = en desarrollo, 2 = fallo. Variable = nombre del fichero, forma (420000, 5), 42 kHz, 10 s.
+- 5 columnas: acelerómetro, micrófono, velocidad (RPM), carga (N), temperatura. Formato real (auditoría 2026-11-18):
+  velocidad y carga son un ESCALAR en la fila 0 y el resto de la columna son ceros.
 - Rodamientos 1–5 pista interna, 6–10 externa, 11–15 bola, 16–20 jaula.
 """
 
@@ -19,7 +21,7 @@ from rotorscope.io import Recording
 
 FS = 42000.0
 NOMINAL_RPM = 1750.0
-NAME_RE = re.compile(r"^([HIOBC])-(\d{1,2})-([012])$")
+NAME_RE = re.compile(r"^([HIOBC])[-_](\d{1,2})[-_]([012])$")
 STATES = {0: "healthy", 1: "developing", 2: "faulty"}
 FAULT_TYPES = {"I": "inner", "O": "outer", "B": "ball", "C": "cage"}
 BEARING_FAULT = {**{i: "inner" for i in range(1, 6)}, **{i: "outer" for i in range(6, 11)},
@@ -46,16 +48,15 @@ def load(path: Path) -> Recording:
         raise ValueError(f"Nombre no reconocido: {path.name}")
     letter, bearing, state = m.group(1), int(m.group(2)), int(m.group(3))
     data = _read_matrix(path)
-    speed = data[:, 2] if data.shape[1] >= 3 else np.array([np.nan])
-    rpm_med = float(np.nanmedian(speed))
-    rpm_ok = 1000.0 <= rpm_med <= 2500.0
+    rpm_file = float(data[0, 2]) if data.shape[1] >= 3 else float("nan")  # escalar en la fila 0
+    rpm_ok = 1000.0 <= rpm_file <= 2500.0
     meta: dict[str, object] = {
         "bearing_id": f"ottawa-{bearing:02d}", "bearing": bearing,
         "model": MODEL_BY_BEARING.get(bearing, "unknown"), "model_verified": bearing in MODEL_BY_BEARING,
         "state": STATES[state], "fault_type": "none" if state == 0 else FAULT_TYPES[letter],
         "bearing_fault_type": BEARING_FAULT[bearing],
-        "rpm": rpm_med if rpm_ok else NOMINAL_RPM, "rpm_source": "speed_channel" if rpm_ok else "nominal",
-        "load_median": float(np.nanmedian(data[:, 3])) if data.shape[1] >= 4 else float("nan"),
+        "rpm": rpm_file if rpm_ok else NOMINAL_RPM, "rpm_source": "speed_channel" if rpm_ok else "nominal",
+        "load_N": float(data[0, 3]) if data.shape[1] >= 4 else float("nan"),
         "n_columns": int(data.shape[1]), "file": path.name,
     }
     return Recording(np.asarray(data[:, 0], dtype=np.float64), FS, meta)

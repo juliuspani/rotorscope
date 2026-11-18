@@ -1,10 +1,12 @@
 # DATA — Auditoría de datos
 
 Descarga reproducible: `uv run python scripts/get_data.py` → `data/` (no versionado) + `data/MANIFEST.json` (URL, bytes,
-SHA-256). Hashes esperados versionados en `scripts/data_hashes.json`.
+SHA-256). Hashes esperados versionados en `scripts/data_hashes.json`. Ottawa: zip de Mendeley descargado a mano en
+`data/ottawa/` y extraído con `uv run python scripts/extract_ottawa.py` → `data/ottawa/UORED/raw_mat/{healthy,inner,
+outer,ball,cage}/` (+ `name_map.json`).
 
-Estado de la PUERTA A (2026-11-18): **CWRU disponible y coherente; Ottawa NO disponible** (Mendeley Data devuelve
-HTTP 500 en toda la web, incluida la portada y la API pública, durante toda la sesión). Ver PROGRESS.md.
+Estado de la PUERTA A (2026-11-18, segunda sesión): **SUPERADA**. CWRU disponible y coherente; Ottawa disponible (60/60
+ficheros brutos) y coherente con el artículo, con las diferencias anotadas en §2 "Auditoría de los ficheros".
 
 ---
 
@@ -64,17 +66,36 @@ Nota: el "Rolling Element" de CWRU (4,7135) es **2·BSF** de la fórmula clásic
 | Artículo | Sehri, Dumond, Bouchard. *University of Ottawa constant load and speed rolling-element bearing vibration and acoustic fault signature datasets*. Data in Brief 49:109327 (2023). doi:10.1016/j.dib.2023.109327 | PMC10331275 |
 | Licencia | Dataset: **CC BY 4.0** (página de Mendeley Data, confirmada por Julián el 2026-11-18). Artículo: CC BY 4.0. | Mendeley Data; artículo |
 | Sensores | Acelerómetro PCB 623C01 (dentro de la carcasa del motor); micrófono PCB 130F20; célula de carga OMEGA LCM302; Hall OMEGA OMDC-MPU-A (velocidad); 2 termopares OMEGA KTSS-HH; acondicionador PCB 482C; DAQ NI USB-6212 | artículo |
-| Canales | 5 columnas: acelerómetro, micrófono, velocidad (RPM), carga, temperatura (diferencial rodamiento − ambiente). Se usa la columna 1 (vibración) y la mediana de la columna 3 (velocidad). | artículo; **pendiente de verificar en ficheros** |
+| Canales | 5 columnas: acelerómetro, micrófono, velocidad (RPM), carga (N), temperatura (diferencial rodamiento − ambiente). Se usa la columna 1 (vibración) y la velocidad registrada en el fichero. | artículo + ficheros (verificado) |
 | fs / duración | 42 000 Hz; 10 s (420 000 muestras por fichero) | artículo |
 | Velocidad | 1750 rpm nominal, constante | artículo |
 | Carga | 400 N nominal para sanos y fallos de pista interna, externa y jaula; **0 N para los fallos de bola** (crecieron de forma natural sin carga). No queda claro si H-11-0…H-15-0 también son a 0 N. | artículo §3.2 |
-| Formato | El artículo lista .mat, .xlsx, .csv y .png sin asignarlos a bruto o procesado. **Pendiente de verificar.** | artículo |
-| Tamaño | 60 ficheros brutos (20 rodamientos × 3 estados). Tamaño en bytes: pendiente. | artículo |
+| Formato | Zip de Mendeley (3 237 699 953 bytes, SHA-256 `4aa90887…` en `scripts/data_hashes.json`): los mismos 60 ficheros brutos en .csv, .xlsx y .mat, más 2 zips de espectrogramas (acelerómetro 1,0 GB y micrófono 0,78 GB). Se usan solo los **.mat**: una variable por fichero, con el nombre del fichero, `float64` de forma (420 000, 5). | ficheros |
+| Tamaño | 60 .mat brutos, de 3,6 a 7,8 MB cada uno | ficheros |
 | Cómo se generaron los fallos | Ensayos de sano hasta fallo, quitando el sello del lado de accionamiento y desengrasando para acelerar el deterioro. Cada fichero es un tramo de 10 s elegido de un conjunto de ~50 ficheros; el sano, dentro de los 5 primeros. | artículo §3 |
 
-Nombres de fichero (artículo): `{Letra}-{rodamiento}-{estado}`; letra H (sano), I (interna), O (externa), B (bola),
-C (jaula); estado 0 = sano, 1 = en desarrollo, 2 = fallo. La tabla 1 del artículo dice "B-12-1" en la fila de "fallo";
-probablemente es una errata por B-12-2. **Pendiente de verificar en los ficheros.**
+Nombres de fichero: `{Letra}_{rodamiento}_{estado}.mat` (el artículo los escribe con guiones); letra H (sano),
+I (interna), O (externa), B (bola), C (jaula); estado 0 = sano, 1 = en desarrollo, 2 = fallo. **Verificado**: existen
+los 60 ficheros, incluido `B_12_2`, así que el "B-12-1" de la tabla 1 del artículo es una errata.
+
+### Auditoría de los ficheros (2026-11-18; solo estructura y metadatos, sin métricas)
+- 60/60 ficheros, todos con forma (420 000, 5) → 10 s a 42 kHz. La variable de cada fichero se llama como el fichero.
+- **Velocidad y carga son un escalar en la fila 0** (el resto de esas columnas son ceros), no series. El cargador lee
+  la fila 0 (adaptación de formato, ver DECISIONS.md).
+- Velocidad registrada: 1700–2190 rpm (nominal 1750). En algunos rodamientos cambia entre estados: 7 (1880 → 2190 rpm
+  en "fallo"), 16 (1780 → 1700), 17 (1800 → 1730), 20 (1778 → 1767). El resto, ≤ 10 rpm de diferencia.
+- Carga registrada: 400 N en todos los ficheros **excepto B_11–15 estados 1 y 2 (0 N)**. Los sanos H_11_0…H_15_0
+  son a **400 N**: en los rodamientos de bola, el cambio de carga va mezclado con el fallo (en los escenarios I y II se
+  compara el sano a 400 N con el fallo a 0 N).
+- El zip no trae readme. Los nombres y metadatos **no permiten saber qué rodamientos son 6203ZZ y cuáles FAFNIR** →
+  sin agrupación por modelo, y sin PROTOCOL_v2.
+
+| Rodamiento | rpm (sano / desarrollo / fallo) | carga N |
+|---|---|---|
+| 1–5 (I) | 1819/1819/1819 · 1800/1800/1790 · 1790/1790/1790 · 1789/1789/1792 · 1799/1799/1795 | 400 |
+| 6–10 (O) | 1818/1818/1818 · 1880/1880/2190 · 1948/1948/1945 · 1800/1800/1800 · 1796/1796/1796 | 400 |
+| 11–15 (B) | 1709/1709/1709 · 1720/1720/1720 · 1725/1725/1725 · 1736/1736/1736 · 1720/1720/1722 | 400 / 0 / 0 |
+| 16–20 (C) | 1780/1780/1700 · 1800/1800/1730 · 1780/1780/1780 · 1785/1785/1785 · 1778/1778/1767 | 400 |
 
 ### Unidades físicas (Ottawa)
 

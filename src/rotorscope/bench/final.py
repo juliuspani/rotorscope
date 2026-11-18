@@ -59,7 +59,7 @@ def load_units(root: Path) -> tuple[list[Unit], dict[str, Any]]:
     units, audit = [], {}
     for b in range(1, 21):
         recs = {s: ottawa.load(files[(b, s)]) for s in range(3)}
-        keys = ("file", "rpm", "rpm_source", "load_median", "n_columns")
+        keys = ("file", "rpm", "rpm_source", "load_N", "n_columns")
         audit[f"{b:02d}"] = {ottawa.STATES[s]: {k: r.meta[k] for k in keys} | {"n": len(r.signal)}
                              for s, r in recs.items()}
         units.append(make_unit(f"ottawa-{b:02d}", scenario_group(b), recs[0], {"developing": recs[1],
@@ -175,6 +175,9 @@ def report(res: dict[str, Any], v: tuple[str, list[str]], commit: str, groups: d
           "(equipos industriales reales).",
           "- Los fallos de Ottawa se aceleraron (sin sellos, sin grasa) y el estado 'fallo' es severo: la detección "
           "aquí no indica la sensibilidad a defectos incipientes en planta.",
+          "- En los rodamientos de bola (11–15) el sano se grabó a 400 N y sus estados 'en desarrollo' y 'fallo' a 0 N "
+          "(DATA.md): en ellos la detección mezcla el fallo con el cambio de carga. En los rodamientos 7, 16, 17 y 20 "
+          "la velocidad del estado 'fallo' difiere de la del sano en 11–310 rpm.",
           "- Los scores no son probabilidades de fallo. No hay identificación del tipo de defecto (Paso 2).",
           "- El escenario II no agrupa por modelo de rodamiento si la asignación modelo↔rodamiento no está "
           "verificada (ver DATA.md); en ese caso se agrupa por la condición de carga documentada.", ""]

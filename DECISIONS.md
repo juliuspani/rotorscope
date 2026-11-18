@@ -34,3 +34,14 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
 - **(1b) Agrupación por carga aceptada** como agrupación principal del escenario II.
 - **(1c) Licencia del dataset de Ottawa: CC BY 4.0**, según la página de Mendeley vista por Julián. Desde la máquina de
   la sesión, Mendeley seguía dando HTTP 500, así que Claude no pudo verlo directamente.
+
+### 2026-11-18 · Auditoría de los ficheros de Ottawa (antes de evaluar)
+- **Adaptación del lector, no del protocolo**: en el formato real, la velocidad es un escalar en la fila 0 de la
+  columna 3, y la mediana de la columna sería 0. El cargador lee la fila 0, que es "la velocidad registrada en el
+  fichero" que pretendía PROTOCOL.md. Sin este cambio se usarían siempre las 1750 rpm nominales. PROTOCOL.md permite
+  adaptar el lector al formato real si no cambia ningún parámetro.
+- Nombres con guion bajo (`H_1_0.mat`): el patrón del cargador acepta "-" y "_".
+- **Sin PROTOCOL_v2**: los metadatos no permiten asignar 6203ZZ/FAFNIR a cada rodamiento.
+- **Grupos del escenario II**: se mantienen los de PROTOCOL v1, aunque la auditoría muestra que H_11_0…H_15_0 son a
+  400 N (solo sus fallos de bola son a 0 N). No se cambia el protocolo. Se anota como confusión de carga en los
+  rodamientos de bola y queda **para revisión de Julián**.
