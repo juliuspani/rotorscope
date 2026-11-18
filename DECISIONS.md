@@ -147,3 +147,7 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
   Paderborn). Reveló que, con un único conjunto de calibración, el FPR por ventana condicionado a esa calibración varía
   ±0,013 alrededor de 0,047 aunque los datos sean intercambiables (simulación con 30 semillas); el IC jerárquico no
   incluye esa variabilidad. Se mantiene la regla de violación de S1–S3 y se declara la limitación en el protocolo.
+- **Primera ejecución de `bench.final --step s4` abortada** por un error de recursos ANTES de evaluar nada: al
+  procesar las mediciones en paralelo (11 procesos × 12 hilos de OpenBLAS) OpenBLAS se quedó sin memoria y el proceso
+  se paró a mano. No se escribió `results/s4/` ni se calculó ninguna métrica. Corrección: un hilo de BLAS por proceso
+  y como máximo 6 procesos (`s4.load_all`). PROTOCOL.md no cambia. Se vuelve a ejecutar una vez.

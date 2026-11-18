@@ -111,7 +111,11 @@ def process_measurement(path: str, with_envelope: bool) -> Meas:
 def load_all(root: Path, model: Any, workers: int | None = None) -> dict[tuple[str, str, int], Meas]:
     files = paderborn.find_files(root)
     keys = sorted(k for k in files if k not in paderborn.UNREADABLE)
-    workers = workers or max(1, (os.cpu_count() or 2) - 1)
+    # Un hilo de BLAS por proceso: con 11 procesos × 12 hilos OpenBLAS se quedaba sin memoria (16 GB). Los procesos
+    # hijos heredan estas variables antes de importar numpy. Solo cambia el reparto del cálculo, no los resultados.
+    for var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+        os.environ[var] = "1"
+    workers = workers or max(1, min(6, (os.cpu_count() or 2) - 1))
     with ProcessPoolExecutor(max_workers=workers, initializer=_init_worker, initargs=(model,)) as ex:
         futs = {k: ex.submit(process_measurement, str(files[k]), k[0] not in paderborn.HEALTHY) for k in keys}
         return {k: f.result() for k, f in futs.items()}
