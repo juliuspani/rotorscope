@@ -32,7 +32,7 @@ guardado en `0f738a5` antes de evaluar (hash en DECISIONS.md). Código nuevo: `i
   de línea base.
 - En el ensayo 2 los 3 rodamientos que no fallan también están en alarma en el último 10 % (eje común).
 
-**CI**: ver el final de esta entrada.
+**CI**: `gh run list --limit 3` → los 3 últimos runs en verde (último: `a48adfa`, run 44541891271; Python 3.11 y 3.12).
 
 **Anexo "Paderborn con PROTOCOL_v5 (no independiente)"**: **no ejecutado** en esta sesión por falta de margen
 (requiere implementar en `s4.py` la variante leave-one-healthy-out, el canal de velocidad, la exclusión de 16 kHz y
