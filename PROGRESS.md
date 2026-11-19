@@ -5,7 +5,29 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 
 ---
 
-## 2026-11-19 · Paso 4 · **REVISAR** (detección REVISAR, identificación REVISAR) · cierre INCOMPLETO
+## 2026-11-19 · Cierre del Paso 4 + PROTOCOL_v5 · **REVISAR** (sin reevaluar)
+
+**Hecho**: cierre pendiente del Paso 4 sin tocar `results/s4`: CI de `c99353e` en verde; figuras candidatas
+(`docs/assets/candidates/s4_validity_ABC.png`, `s4_detection_A.png`); notas de Obsidian (02–06, 09, 10).
+Cambio de mensaje del producto en DECISIONS.md y BENCHMARK.md ("Modos de uso"): **modo principal = línea base de la
+propia máquina** (Ottawa-I y Paderborn-C, validado en los dos bancos); **modo entre máquinas = experimental, no
+recomendado** (bien en Ottawa-II, mal en Paderborn-A/B); en Paderborn el mejor detector fue la envolvente con banda por
+curtosis espectral. Licencias de datos en DATA.md §4 y README (Paderborn CC BY-NC 4.0, Ottawa CC BY 4.0).
+PROTOCOL_v5 guardado en `226f746` (LOHO en Paderborn-A, exclusión de 16 kHz ± 1 kHz, velocidad medida de Paderborn,
+combinado de 3 detectores). **Nada evaluado.**
+
+**Resultados**: ninguno nuevo (los de S4 en `results/s4/report.md`).
+
+**CI**: ver la línea final de esta entrada tras el push.
+
+**Decisiones pendientes para Julián**: (1) ¿cuándo evaluar PROTOCOL_v5 en Paderborn (no independiente)? (2) el aviso de
+la API "línea base de otra máquina" se implementará en el Paso 6; ¿qué se considera "misma máquina y condición"?
+
+**Siguiente paso**: Paso 5 (IMS), que usa el modo principal (línea base de la propia máquina).
+
+---
+
+## 2026-11-19 · Paso 4 · **REVISAR** (detección REVISAR, identificación REVISAR) · cierre completado el 2026-11-19
 
 **Hecho**: decisiones 0–4 de Julián (CI en CLAUDE.md; n_cal ≥ 2/α − 1 en BENCHMARK; severidad continua; C1 revisada con
 f̂ y tolerancia física; per_window.parquet y S3 migrado sin reevaluar). Paderborn descargado (sin registro), auditado
@@ -20,8 +42,6 @@ con ese FPR; AUROC p real 0,43. Envolvente banda SK: AUROC p real 0,94, FPR 0. B
 variante con recalibración no lo arregla. Identificación: cobertura 0,06 (< 0,30), precisión 13/13. σ_f en Paderborn
 0,20 Hz (se esperaba ≤ 0,05). f̂ en Ottawa difiere 0,68 Hz de la registrada. A posteriori: la banda elegida en KA04
 (14,6–18,2 kHz) incluye la conmutación del inversor (16 kHz).
-
-**Pendiente**: candidatas en docs/assets, notas de Obsidian (incl. "10 - Explicado fácil") — no hechas por límite de uso.
 
 **Decisiones para Julián**: calibración por medición con solo 2 rodamientos sanos (¿leave-one-healthy-out?);
 banda de envolvente que evite 16 kHz; σ_f con mediciones de 4 s.
