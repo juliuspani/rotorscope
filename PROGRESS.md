@@ -18,7 +18,7 @@ combinado de 3 detectores). **Nada evaluado.**
 
 **Resultados**: ninguno nuevo (los de S4 en `results/s4/report.md`).
 
-**CI**: ver la línea final de esta entrada tras el push.
+**CI**: `gh run list --limit 3` → los 3 últimos runs en verde (último: `c99bebe`, run 44526047687).
 
 **Decisiones pendientes para Julián**: (1) ¿cuándo evaluar PROTOCOL_v5 en Paderborn (no independiente)? (2) el aviso de
 la API "línea base de otra máquina" se implementará en el Paso 6; ¿qué se considera "misma máquina y condición"?
