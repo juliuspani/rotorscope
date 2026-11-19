@@ -11,7 +11,7 @@ from rotorscope.physics import BearingGeometry, DefectEvidence, defect_frequenci
 
 ABSTAIN = "ABSTAIN"
 REASONS = ("no_alarm", "rpm_missing", "geometry_unverified", "fs_insufficient", "clipping", "weak_evidence",
-           "ambiguous", "geometry_ambiguous", "shaft_harmonic_overlap")
+           "ambiguous", "geometry_ambiguous", "shaft_harmonic_overlap", "rpm_uncertain")
 OVERLAP_RULES = ("none", "any", "exclude")
 
 
@@ -43,7 +43,8 @@ def _rank(ev: dict[str, DefectEvidence], drop_unusable: bool = False) -> list[tu
 
 
 def identify(evidence_by_geom: dict[str, dict[str, DefectEvidence]], geoms: dict[str, BearingGeometry],
-             policy: Policy, *, alarm: bool, rpm: float | None, fs: float, clipped: bool) -> Diagnosis:
+             policy: Policy, *, alarm: bool, rpm: float | None, fs: float, clipped: bool,
+             rpm_uncertain: bool = False) -> Diagnosis:
     """Aplica la política. Con varias geometrías candidatas solo diagnostica si TODAS superan los umbrales y
     coinciden en el defecto; si alguna supera los umbrales pero no hay acuerdo → geometry_ambiguous.
 
@@ -63,6 +64,8 @@ def identify(evidence_by_geom: dict[str, dict[str, DefectEvidence]], geoms: dict
             reasons.append("fs_insufficient")
     if clipped:
         reasons.append("clipping")
+    if rpm_uncertain:  # Paso 7: la incertidumbre de la velocidad solapa bandas de defectos o del eje
+        reasons.append("rpm_uncertain")
     unusable = any(e.n_usable == 0 for ev in evidence_by_geom.values() for e in ev.values())
     if policy.overlap_rule == "any" and unusable:
         reasons.append("shaft_harmonic_overlap")

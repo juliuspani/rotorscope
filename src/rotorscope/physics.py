@@ -118,3 +118,27 @@ def evidence(env_spectrum: Array, freqs: Array, f_shaft: float, geom: BearingGeo
                     for s in (-1, 1)]
         out[defect] = DefectEvidence(defect, score, peaks, side, len(zs))
     return out
+
+
+def rpm_uncertain(geom: BearingGeometry, f_shaft: float, sigma_f: float, df_bin: float, shaft_k_max: int = 10) -> bool:
+    """Paso 7 (PROTOCOL.md §S7): con la incertidumbre σ_f de la velocidad, ¿se solapan las bandas de dos defectos
+    distintos, o de un defecto y un armónico del eje?
+
+    Banda de una línea que está en h·f_eje (h = k·múltiplo del defecto, o k para el armónico k del eje):
+    h·f̂ ± tol, con tol = max(2·Δf_bin, 3·h·σ_f) (tolerancia física de PROTOCOL_v4). Solo cuenta un solape que aparece
+    POR la incertidumbre: los pares que ya se solapan con σ_f = 0 son coincidencias geométricas (de eso se ocupa
+    shaft_harmonic_overlap). σ_f no finito → True."""
+    if not np.isfinite(sigma_f):
+        return True
+    mult = defect_frequencies(geom, 1.0)
+    lines = [(name, k * mult[name]) for name in DEFECT_OF for k in HARMONICS]
+    shaft = [("shaft", float(k)) for k in range(1, shaft_k_max + 1)]
+
+    def overlap(a: float, b: float, s: float) -> bool:
+        return abs(a - b) * f_shaft <= max(2 * df_bin, 3 * a * s) + max(2 * df_bin, 3 * b * s)
+
+    for i, (na, ha) in enumerate(lines):
+        for nb, hb in lines[i + 1 :] + shaft:
+            if na != nb and overlap(ha, hb, sigma_f) and not overlap(ha, hb, 0.0):
+                return True
+    return False

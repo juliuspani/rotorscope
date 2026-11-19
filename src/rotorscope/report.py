@@ -61,6 +61,7 @@ T: dict[str, dict[str, Any]] = {
             "geometry_ambiguous": "the possible bearing models do not agree",
             "shaft_harmonic_overlap": "the parts' repetition rates coincide with the shaft rotation, so they cannot "
                                       "be told apart",
+            "rpm_uncertain": "the speed is too uncertain to separate the parts' repetition rates",
         },
         "warnings": {
             "rpm_from_baseline": "The measurement has no speed: the baseline speed was used for the shaft-harmonic "
@@ -154,6 +155,7 @@ T: dict[str, dict[str, Any]] = {
             "geometry_ambiguous": "los modelos posibles de rodamiento no coinciden",
             "shaft_harmonic_overlap": "las frecuencias de las piezas coinciden con el giro del eje y no se pueden "
                                       "distinguir",
+            "rpm_uncertain": "la velocidad es demasiado incierta para separar las frecuencias de las piezas",
         },
         "warnings": {
             "rpm_from_baseline": "La medición no trae velocidad: se usó la de la línea base para la feature de "

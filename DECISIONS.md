@@ -241,3 +241,37 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
     contacta con NASA.
 - **Adenda de PROTOCOL_v5** (para el futuro, no se aplica a S5): un aviso cuenta para la antelación solo si se
   mantiene hasta el fallo, es decir, si los eventos no dejan un hueco > 24 h hasta el final. Hash en la tabla de abajo.
+
+### 2026-11-19 · Paso 7: velocidad sin tacómetro — **BLOQUEADO** (estimación sin referencia)
+
+- **Dos intentos honestos fallan en CWRU (desarrollo)**. Script: `scripts/dev_s7_blind_speed.py`; resultados:
+  `results/dev/s7_blind_speed.json`; 38 grabaciones con velocidad en el fichero.
+  1. Estimador de varios armónicos de PROTOCOL_v5 c (Σ log P(k·f), k = 1..5) buscando en 5–100 Hz sin referencia:
+     error mediano 56,7 Hz, con error grueso (> 5 %) en las 38. Elige un múltiplo de la velocidad (≈ 3×): un peine
+     en 3f también cae sobre armónicos reales.
+  2. Espectro blanqueado (log P menos su mediana móvil de 4 Hz) y peine con todos los armónicos hasta 500 Hz, con
+     umbral por diente τ ∈ {0; 0,5; 1}: error mediano 23,3 / 17,4 / 57,5 Hz, con 38 / 29 / 38 errores gruesos. Elige
+     subarmónicos o múltiplos.
+  Por la regla 8 se para aquí. **No se congela §S7 ni se ejecuta `bench.final` con un estimador que falla en
+  desarrollo.**
+- **Con referencia nominal ± 5 %** (dato de placa):
+  - el estimador de un pico de PROTOCOL_v4 (el que ya usa la API cuando se da `--rpm`) tiene en CWRU un error mediano
+    de 0,008 Hz (p90 0,037; máximo 0,16);
+  - el de varios armónicos de v5 c es peor: 0,19 Hz, y su σ_f subestima el error (solo el 39 % queda dentro de ±3σ_f).
+  Es decir, **el estimador de v5 c no pasa su validación en CWRU**. v5 c decía que se validaría antes en CWRU.
+- **Lo que sí entra en `main`:**
+  - la regla **`rpm_uncertain`** (`physics.rpm_uncertain`, `identify(..., rpm_uncertain=)`), aplicada en la API
+    siempre que hay identificación;
+  - la definición: la banda de una línea en h·f_eje es h·f̂ ± max(2·Δf_bin, 3·h·σ_f), que es la tolerancia física de
+    v4. Hay abstención si se solapan las bandas de dos defectos distintos, o de un defecto y un armónico del eje 1..10,
+    y ese solape aparece **por** la incertidumbre: con σ_f = 0 no se solaparían. Las coincidencias geométricas siguen
+    siendo `shaft_harmonic_overlap`. También hay abstención con σ_f no finito o con f̂ en el borde de su ventana.
+  - Con `rpm=None` la API sigue como en el Paso 6: no hay identificación y el motivo es `rpm_missing`. No se muestra
+    ninguna velocidad estimada, porque sería engañosa.
+- **Borrador** (sin evaluar) en la rama `paso7-borrador`: estimador a ciegas, API con `rpm=None` y módulo S7 (error de
+  velocidad por fuente y brazos de identificación real / estimada).
+- **Decisión pendiente para Julián**, una de dos:
+  - (A) la API pide una velocidad **aproximada** (`--rpm-nominal`, de placa) y estima la real en ±5 % con el
+    estimador v4, que funciona en CWRU, más `rpm_uncertain`; S7 evaluaría ese caso en CWRU, Ottawa y Paderborn;
+  - (B) otro diseño de estimador sin referencia (p. ej. con el canal de corriente o con cepstrum), con su propio
+    desarrollo en CWRU.

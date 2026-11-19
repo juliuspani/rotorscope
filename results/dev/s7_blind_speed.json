@@ -1,0 +1,46 @@
+{
+ "n_recordings": 38,
+ "seed": 20261118,
+ "attempt1_v5c_blind": {
+  "median_abs_err_hz": 56.74791666666667,
+  "p90_abs_err_hz": 62.93541666666666,
+  "max_abs_err_hz": 65.62916666666666,
+  "n_gross_over_5pct": 38,
+  "n": 38
+ },
+ "attempt2_whitened_comb_tau0.0": {
+  "median_abs_err_hz": 23.320833333333333,
+  "p90_abs_err_hz": 23.938333333333333,
+  "max_abs_err_hz": 24.533333333333335,
+  "n_gross_over_5pct": 38,
+  "n": 38
+ },
+ "attempt2_whitened_comb_tau0.5": {
+  "median_abs_err_hz": 17.38125,
+  "p90_abs_err_hz": 29.585416666666674,
+  "max_abs_err_hz": 64.14583333333333,
+  "n_gross_over_5pct": 29,
+  "n": 38
+ },
+ "attempt2_whitened_comb_tau1.0": {
+  "median_abs_err_hz": 57.46041666666667,
+  "p90_abs_err_hz": 69.9125,
+  "max_abs_err_hz": 70.1125,
+  "n_gross_over_5pct": 38,
+  "n": 38
+ },
+ "nominal_pm5pct_v5c_harmonics": {
+  "median_abs_err_hz": 0.19458333333333222,
+  "p90_abs_err_hz": 0.2762500000000021,
+  "max_abs_err_hz": 0.30833333333333357,
+  "n_gross_over_5pct": 0,
+  "n": 38
+ },
+ "nominal_pm5pct_v4_single_peak": {
+  "median_abs_err_hz": 0.008455817448938419,
+  "p90_abs_err_hz": 0.03674919128846562,
+  "max_abs_err_hz": 0.1588822170829225,
+  "n_gross_over_5pct": 0,
+  "n": 38
+ }
+}

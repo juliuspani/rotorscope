@@ -39,7 +39,7 @@ from rotorscope.features import (
     subset,
 )
 from rotorscope.identify import ABSTAIN, Policy, identify, is_clipped
-from rotorscope.physics import BearingGeometry, defect_frequencies, evidence
+from rotorscope.physics import BearingGeometry, defect_frequencies, evidence, rpm_uncertain
 from rotorscope.speed import estimate_shaft_frequency
 
 FORMAT_VERSION = 1
@@ -410,6 +410,7 @@ def diagnose(signal: Array, fs: float, baseline: Baseline, *, rpm: float | None 
     ev_by_geom: dict[str, Any] = {}
     f_hat = sigma = None
     env = None
+    unc = False
     if alarm and rpm is not None:
         est = estimate_shaft_frequency(x, fs, rpm / 60.0, ID_SPEED_WINDOW, ID_SPEED_SEG_S, ID_SPEED_BOOT,
                                        baseline.seed)
@@ -422,9 +423,12 @@ def diagnose(signal: Array, fs: float, baseline: Baseline, *, rpm: float | None 
         f, a = f[sel], a[sel]
         env = {"band": list(band), "freqs": f, "amplitude": a}
         ev_by_geom = {name: evidence(a, f, f_hat, g, ID_TOL, ID_SHAFT_K_MAX, sigma) for name, g in geoms.items()}
+        # Paso 7: si la incertidumbre de f̂ solapa bandas de dos defectos o de un defecto y el eje → rpm_uncertain
+        df_bin = float(f[1] - f[0])
+        unc = est.at_edge or any(rpm_uncertain(g, f_hat, sigma, df_bin, ID_SHAFT_K_MAX) for g in geoms.values())
     policy = Policy(z_min, m_min, CLIP_FRACTION, overlap_rule="any")
     rpm_id = f_hat * 60.0 if f_hat is not None else rpm
-    ident = identify(ev_by_geom, geoms, policy, alarm=alarm, rpm=rpm_id, fs=fs, clipped=clipped)
+    ident = identify(ev_by_geom, geoms, policy, alarm=alarm, rpm=rpm_id, fs=fs, clipped=clipped, rpm_uncertain=unc)
     if not alarm:  # sin alarma no se identifica (no se calcula la evidencia): solo consta "no_alarm"
         ident.reasons = ["no_alarm"]
     evid = {g: {d: {"score": e.score, "n_usable": e.n_usable,
