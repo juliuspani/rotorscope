@@ -47,6 +47,7 @@ select = ["E", "F", "W", "I", "B", "UP", "NPY"]
 "scripts/make_benchmark.py" = ["E501"]  # genera texto Markdown largo
 "src/rotorscope/bench/s4.py" = ["E501"]  # informe Markdown (tablas largas)
 "src/rotorscope/bench/s5.py" = ["E501"]  # informe Markdown (tablas largas)
+"src/rotorscope/bench/s4_v5.py" = ["E501"]  # informe Markdown (tablas largas)
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

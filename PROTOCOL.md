@@ -610,3 +610,74 @@ Guardada en git antes de cualquier evaluación que la use; su hash va en DECISIO
 - **Cita de la combinación de p-valores** usada en el snapshot de §S5 (n/r·p₍ᵣ₎ con n = 10 y r = 5) y en la API (p de
   la medición = 2·p₍⌈K/2⌉₎): **combinación de Rüger** (Rüger, B. 1978, *Metrika* 25: 171–178). Es válida bajo
   dependencia arbitraria entre los p-valores combinados. Solo cambia el nombre en la documentación, no la regla.
+
+## S4_v5 — Anexo: Paderborn con PROTOCOL_v5 (NO independiente)
+
+Guardado en git ANTES de ejecutar; su hash va en DECISIONS.md. Una sola ejecución → `results/s4_v5/`. **No es una
+prueba independiente**: las reglas de v5 se motivaron al ver S4 en estos mismos datos. `results/s4` no cambia.
+
+### Datos
+Las mismas mediciones de Paderborn que S4: mismos ficheros y hashes, y el mismo fichero ilegible excluido. Hay dos
+diferencias en lo que se calcula de cada medición:
+- se guarda también la desviación típica del canal `speed`;
+- no se calcula el score source-only.
+
+### Configuración (PROTOCOL_v5 a–d)
+- **(d) Combinado de 3 detectores** (primario): p = min(1, 3·min(p_RMS, p_Mah, p_envSK)), con la misma línea base y
+  calibración, por ventana y por medición.
+  - Referencias, con la misma configuración: Bonferroni de 2 (S3/S4), RMS relativo, Mahalanobis S1 y env_sk.
+- **(b) Exclusión de 16 kHz ± 1 kHz**: con fs = 64 kHz solo se excluye la banda candidata 5 (14,65–18,19 kHz).
+  - Se aplica a la banda de env_sk y a la feature de envolvente de Mahalanobis (elegidas con la línea base de cada
+    pliegue).
+  - También se aplica a la banda de la identificación (máxima SK de cada medición entre las permitidas).
+- **(c) Velocidad medida** en la identificación: f_eje = mediana del canal `speed`/60 y σ_f = desviación típica del
+  canal/60. La detección sigue usando la velocidad registrada, como en S4.
+- **Umbrales de identificación sin cambios (z_min = 25, m_min = 5).** v5 pide recalibrarlos con CWRU solo si cambian
+  sus entradas en CWRU, y aquí no cambian:
+  - CWRU no tiene inversor, así que la exclusión no le afecta;
+  - CWRU no trae canal de velocidad, así que sigue con f̂.
+- Ventanas de 0,1 s y α = 0,05, como en S4.
+
+### Escenarios
+- **(a) LOHO de Paderborn-A**, en cada una de las 4 condiciones y para cada sano h:
+  - los otros 5 sanos se ordenan por código; los de las posiciones 1 y 3 son la línea base y los de las posiciones 0,
+    2 y 4 son la calibración (60 mediciones; p mínima por medición del combinado = 3/61 = 0,049);
+  - test = h y los 26 dañados.
+  Métricas por condición, con las funciones de S4 sobre la concatenación de los 6 pliegues (cada sano de test aparece
+  una vez; cada dañado, 6 veces, así que su tasa es la media de los pliegues):
+  - validez por ventana;
+  - FPR por medición de los sanos dejados fuera, con IC por bootstrap jerárquico sobre los 6 sanos;
+  - detección por medición de los daños artificiales y reales;
+  - AUROC sobre p;
+  - comparación pareada frente al combinado.
+  Además, el FPR por medición del combinado en cada pliegue.
+- **C** (mismo rodamiento: bloques 1–10 / 11–15 / 16–20) con la configuración v5: solo la validez por ventana, como en S4.
+  - Por medición no es alcanzable (5 mediciones de calibración).
+  - A y B de S4 no se repiten: v5 no los cambia, salvo con la variante LOHO.
+
+### Identificación
+- Política de S4 con la regla C1 física "any" (y "fixed2pct" por transparencia), con la velocidad medida y la banda
+  sin 16 kHz.
+- Una medición dañada está "en alarma" si el combinado alarma en ≥ 4 de sus 6 pliegues LOHO.
+- Cobertura y precisión por condición y grupo, como en S4.
+
+### Interpretación (fijada antes de ejecutar)
+Solo se interpreta si cambia la conclusión de que **el modo entre máquinas no es recomendable**. Podría cambiar solo
+si se cumplen las tres condiciones siguientes en las 4 condiciones:
+- en LOHO el combinado no muestra violación del FPR por medición (alcanzable, y límite inferior del IC ≤ 0,05);
+- tampoco muestra violación de la validez por ventana con α = 0,05;
+- detecta ≥ 0,50 del daño real.
+
+Aun así, por no ser independiente, lo máximo que se diría es que la variante LOHO **merece una prueba independiente**,
+no que el modo sea recomendable. Si no se cumplen, la conclusión no cambia.
+
+### Ejecución y salidas
+`uv run python -m rotorscope.bench.final --step s4_v5`, una sola vez. Genera `results/s4_v5/`:
+- `report.md` y `metrics.json`;
+- `per_measurement.parquet`: p y score de cada medición, por pliegue y método;
+- `per_window.parquet`: detectores base del LOHO;
+- `identification_rows.parquet`;
+- `config.yaml`, `data_versions.json` y `git_hash.txt`.
+
+BENCHMARK.md tendrá un apartado separado, "Paderborn con PROTOCOL_v5 (no independiente)", generado desde
+`results/s4_v5`.

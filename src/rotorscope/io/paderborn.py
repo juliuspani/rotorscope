@@ -95,6 +95,7 @@ def load(path: Path) -> Recording:
         "bearing_id": f"paderborn-{code}", "code": code, "condition": cond, "measurement": n,
         **bearing_info(code), "rpm": rpm_reg if rpm_ok else rpm_nominal,
         "rpm_source": "speed_channel" if rpm_ok else "nominal", "rpm_registered": rpm_reg, "rpm_nominal": rpm_nominal,
+        "rpm_std": float(np.std(speed)),  # fluctuación de la velocidad medida (PROTOCOL_v5 c)
         "torque_Nm": float(np.median(_channel(Y, "torque"))), "force_N": float(np.median(_channel(Y, "force"))),
         "variable": keys[0], "file": path.name, "n_samples": len(x),
     }

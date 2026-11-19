@@ -62,7 +62,8 @@ CONFIG: dict[str, Any] = {
     "min_coverage": 0.30,
     "severity_methods": ["rms", "rotorscope"],
 }
-NAMES = {"rotorscope": "Mahalanobis S1", "rms": "RMS relativo", "combo": "Bonferroni (RMS + Mahalanobis)",
+NAMES = {"combo3": "Rotorscope v5 (RMS + Mahalanobis + envolvente SK)",
+         "rotorscope": "Mahalanobis S1", "rms": "RMS relativo", "combo": "Bonferroni (RMS + Mahalanobis)",
          "kurtosis": "curtosis", "env_sk": "envolvente (banda por SK)", "env_fixed": "envolvente (banda fija)",
          "xgb_source": "XGBoost source-only"}
 GROUPS = {"artificial": list(paderborn.ARTIFICIAL), "real": list(paderborn.REAL)}
@@ -142,12 +143,23 @@ class ConfigResult:
 
 
 def method_p_min(method: str, n_cal: int) -> float:
-    return min(1.0, (2.0 if method == "combo" else 1.0) * min_p(n_cal))
+    return min(1.0, {"combo": 2.0, "combo3": 3.0}.get(method, 1.0) * min_p(n_cal))
 
 
-def evaluate(method: str, base: list[Meas], cal: list[Meas], tests: list[Meas]) -> ConfigResult:
+def evaluate(method: str, base: list[Meas], cal: list[Meas], tests: list[Meas],
+             allowed: Array | None = None) -> ConfigResult:
     """Línea base = ventanas de `base`; calibración conformal por ventana = ventanas de `cal`; calibración por
-    medición = mediana del score de cada medición de `cal`. p-valores por ventana y por medición de cada test."""
+    medición = mediana del score de cada medición de `cal`. p-valores por ventana y por medición de cada test.
+    `allowed`: bandas de envolvente permitidas (PROTOCOL_v5 b); None = todas (S4)."""
+    if method == "combo3":  # PROTOCOL_v5 d: Bonferroni de Mahalanobis, RMS relativo y env_sk
+        parts = [evaluate(m, base, cal, tests, allowed) for m in ("rotorscope", "rms", "env_sk")]
+        out = ConfigResult("combo3", parts[0].n_cal_win, parts[0].n_cal_meas)
+        for group in zip(*(r.results for r in parts), strict=True):
+            pw = np.minimum(1.0, 3.0 * np.min(np.vstack([g.p_win for g in group]), axis=0))
+            pm = float(min(1.0, 3.0 * min(g.p_meas for g in group)))
+            g0 = group[0]
+            out.results.append(MeasResult(g0.code, g0.cond, g0.n, pw, -np.log10(pw), pm, float("nan")))
+        return out
     if method == "combo":  # Bonferroni de Mahalanobis y RMS relativo, por ventana y por medición
         a, b = evaluate("rotorscope", base, cal, tests), evaluate("rms", base, cal, tests)
         out = ConfigResult("combo", a.n_cal_win, a.n_cal_meas)
@@ -157,7 +169,7 @@ def evaluate(method: str, base: list[Meas], cal: list[Meas], tests: list[Meas]) 
             out.results.append(MeasResult(ra.code, ra.cond, ra.n, pw, -np.log10(pw), pm, float("nan")))
         return out
     sets = score_sets(method, concat([m.stats for m in base]), [m.stats for m in cal] + [m.stats for m in tests],
-                      seed=CONFIG["seed"])
+                      seed=CONFIG["seed"], allowed=allowed)
     s_cal, s_test = sets[: len(cal)], sets[len(cal):]
     cal_win = np.concatenate(s_cal)
     cal_meas = np.array([np.median(s) for s in s_cal])
@@ -285,7 +297,7 @@ def config_metrics(res: ConfigResult, with_detection: bool = True,
         out["majority"][g] = _cp(sum(alarm[c].mean() >= CONFIG["majority"] for c in cs), len(cs))
         out["auroc_p"][g] = auroc_boot(neg_p, [-np.log10([r.p_meas for r in by[c]]) for c in cs])
         out["auroc_score"][g] = (auroc_boot(neg_s, [np.array([r.s_meas for r in by[c]]) for c in cs])
-                                 if res.method != "combo" else None)
+                                 if res.method not in ("combo", "combo3") else None)
     out["majority"]["healthy"] = _cp(sum(alarm[c].mean() >= CONFIG["majority"] for c in healthy), len(healthy))
     if not per_bearing:
         return out
@@ -368,7 +380,8 @@ def scenario_B(meas: dict[tuple[str, str, int], Meas], methods: list[str],
     return out
 
 
-def scenario_C(meas: dict[tuple[str, str, int], Meas], methods: list[str]) -> dict[str, dict[str, ConfigResult]]:
+def scenario_C(meas: dict[tuple[str, str, int], Meas], methods: list[str],
+               allowed: Array | None = None) -> dict[str, dict[str, ConfigResult]]:
     """Intra-rodamiento por bloques temporales de mediciones consecutivas (1–10 línea base, 11–15 calibración,
     16–20 test), en cada rodamiento y condición. Solo validez por ventana."""
     b = CONFIG["C_blocks"]
@@ -382,7 +395,7 @@ def scenario_C(meas: dict[tuple[str, str, int], Meas], methods: list[str]) -> di
                 tests = _sel(meas, [code], c, tuple(b["test"]))
                 if not (base and cal and tests):
                     continue
-                r = evaluate(m, base, cal, tests)
+                r = evaluate(m, base, cal, tests, allowed)
                 agg.n_cal_win = r.n_cal_win if agg.n_cal_win == 0 else min(agg.n_cal_win, r.n_cal_win)
                 agg.results += r.results
             out[c][m] = agg

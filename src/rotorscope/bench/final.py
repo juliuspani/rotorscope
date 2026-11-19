@@ -300,6 +300,33 @@ def run_s4(commit: str) -> None:
     print(f"→ {out4}")
 
 
+def run_s4_v5(commit: str) -> None:
+    """Anexo S4_v5 (PROTOCOL.md §S4_v5): Paderborn con PROTOCOL_v5, NO independiente. Una sola ejecución."""
+    from rotorscope.bench import s4_v5
+    from rotorscope.io import paderborn
+
+    out = ROOT / "results" / "s4_v5"
+    if (out / "git_hash.txt").exists():
+        raise SystemExit("results/s4_v5/ ya existe: el anexo se ejecuta una vez")
+    pad = ROOT / "data" / "paderborn"
+    files = paderborn.find_files(pad)
+    missing = [(c, k, n) for c in paderborn.ALL_CODES for k in paderborn.CONDITIONS for n in range(1, 21)
+               if (c, k, n) not in files and (c, k, n) not in paderborn.UNREADABLE]
+    if missing:
+        raise SystemExit(f"Faltan {len(missing)} mediciones de Paderborn ({missing[:3]}...): scripts/get_paderborn.py")
+    print(f"[S4_v5] procesando {len(files) - len(paderborn.UNREADABLE)} mediciones de Paderborn en paralelo...",
+          flush=True)
+    meas = s4_v5.load_all(pad)
+    manifest = json.loads((ROOT / "data" / "MANIFEST.json").read_text())
+    audit = {"files": {k: v for k, v in manifest.items() if k.startswith("paderborn/")},
+             "measurements": {f"{m.code}/{m.cond}/{m.n}": {k: m.meta[k] for k in
+                                                         ("rpm_registered", "rpm_std", "torque_Nm", "force_N")}
+                              for m in meas.values()}}
+    print("[S4_v5] evaluando LOHO, C e identificación...", flush=True)
+    print(s4_v5.run_final(meas, out, commit, audit))
+    print(f"→ {out}")
+
+
 def run_s5(commit: str) -> None:
     """S5 (PROTOCOL.md §S5, configuración v5): IMS, antelación y falsas alarmas en el tiempo."""
     from rotorscope.bench import s5
@@ -324,6 +351,9 @@ def main() -> None:
     commit = check_protocol_committed(ROOT)
     if "--replot" in sys.argv:  # solo presentación: rehace las figuras sin evaluar (ver replot)
         replot()
+        return
+    if "--step" in sys.argv and sys.argv[sys.argv.index("--step") + 1] == "s4_v5":
+        run_s4_v5(commit)
         return
     if "--step" in sys.argv and sys.argv[sys.argv.index("--step") + 1] == "s5":
         run_s5(commit)
