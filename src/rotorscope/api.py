@@ -4,8 +4,8 @@ Detección = configuración de PROTOCOL_v5 (la evaluada en IMS, `PROTOCOL.md` §
 - ventanas de 0,1 s; la línea base se parte en dos bloques contiguos: la primera mitad ajusta y la segunda calibra;
 - p-valor conformal por ventana de cada detector; el combinado ("combo") es Bonferroni de RMS, Mahalanobis y
   envolvente con banda por curtosis espectral: p = min(1, 3·min p_i);
-- p-valor de la medición = min(1, 2·p₍⌈K/2⌉₎) de sus K ventanas (mezcla por cuantiles: válida con cualquier
-  dependencia entre ventanas; en IMS, K = 10 → 2·p₍₅₎). Alarma si p < α.
+- p-valor de la medición = min(1, 2·p₍⌈K/2⌉₎) de sus K ventanas (combinación de Rüger, 1978, con r = K/2: válida
+  con cualquier dependencia entre ventanas; en IMS, K = 10 → 2·p₍₅₎). Alarma si p < α.
 Identificación = política del Paso 4 (regla C1 revisada, PROTOCOL_v4) con abstención explícita.
 
 Sin estado global y determinista (semilla fija). Las puntuaciones no son probabilidades; el p-valor conformal solo
@@ -75,7 +75,8 @@ def n_cal_required(detector: str, alpha: float) -> int:
 
 
 def recording_p(window_p: Array) -> float:
-    """min(1, 2·p₍⌈K/2⌉₎): válido aunque las ventanas dependan entre sí (mezcla por cuantiles)."""
+    """min(1, 2·p₍⌈K/2⌉₎): combinación de Rüger (Metrika 25: 171–178, 1978) con r = ⌈K/2⌉; válida aunque las
+    ventanas dependan entre sí de cualquier forma."""
     p = np.sort(np.asarray(window_p, dtype=np.float64))
     r = math.ceil(len(p) / 2)
     return float(min(1.0, RECORDING_FACTOR * p[r - 1]))

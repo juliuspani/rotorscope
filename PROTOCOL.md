@@ -592,3 +592,21 @@ hora con IC de Garwood para el combinado y las tres referencias.
 per_window.parquet con p y score de cada ventana de calibración y de monitorización de los 4 detectores base — los
 combinados se obtienen con su fórmula —, per_snapshot.parquet con el p-valor de snapshot de todos los métodos,
 config.yaml, data_versions.json, git_hash.txt, figuras). BENCHMARK.md añade la sección IMS generada desde `results/s5`.
+
+## PROTOCOL_v5 — adenda (2026-11-19, decisión de Julián tras S5; para los pasos siguientes)
+
+Guardada en git antes de cualquier evaluación que la use; su hash va en DECISIONS.md. **No se aplica a `results/s5`**
+(S5 no se reevalúa; allí el aviso a ~600 h del rodillo del ensayo 1 se reporta como "ambiguo").
+
+- **Antelación con aviso mantenido hasta el fallo.** Un aviso cuenta para la antelación solo si se mantiene hasta el
+  final del ensayo. Sea e₁ < … < e_m la lista de eventos de alarma (con la definición y el refractario de §S5). La racha
+  final es la secuencia más larga e_j, …, e_m sin ningún hueco > 24 h entre eventos consecutivos y con e_m a ≤ 24 h del
+  final del ensayo.
+  - **Antelación = horas entre e_j y el final del ensayo.**
+  - Si e_m queda a más de 24 h del final, no hay aviso válido (antelación 0, "sin aviso mantenido").
+  - Con el refractario de 6 h, una alarma que persiste genera un evento cada 6 h, así que una alarma continua no deja
+    huecos de 24 h.
+  - Se sigue listando el primer evento (antelación de §S5) como dato secundario.
+- **Cita de la combinación de p-valores** usada en el snapshot de §S5 (n/r·p₍ᵣ₎ con n = 10 y r = 5) y en la API (p de
+  la medición = 2·p₍⌈K/2⌉₎): **combinación de Rüger** (Rüger, B. 1978, *Metrika* 25: 171–178). Es válida bajo
+  dependencia arbitraria entre los p-valores combinados. Solo cambia el nombre en la documentación, no la regla.

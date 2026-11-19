@@ -222,3 +222,20 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
   - Mahalanobis: sin alarma, p 7,8 %, aunque el 100 % de sus ventanas están por debajo del 5 %;
   - env_sk: sin alarma, p 35 %.
   El ejemplo usa RMS y lo dice en `examples/quickstart.md`.
+
+### 2026-11-19 · Decisiones de Julián sobre los Pasos 5 y 6 (sesión del Paso 7)
+
+- **Paso 6, aceptado:**
+  - (a) p de la medición completa = 2 × el p-valor de ventana central. Es la **combinación de Rüger** (Rüger, B.
+    1978, *Metrika* 25: 171–178) con r = n/2, válida bajo dependencia arbitraria.
+  - (b) La carga solo se compara si se conoce en las dos.
+  - (c) Aviso de "pocas ventanas" por debajo del doble del mínimo.
+- **Paso 5, aceptado:**
+  - las tres definiciones de S5: (1) p del snapshot = combinación de Rüger n/r·p₍ᵣ₎ con n = 10 y r = 5; (2)
+    exposición en horas de funcionamiento; (3) canal 1 de cada par en el ensayo 1.
+  - El aviso a ~600 h del rodillo del ensayo 1 se reporta como **"ambiguo"** en BENCHMARK.md, con las dos lecturas y
+    sin elegir. Cambio de presentación en `scripts/make_benchmark.py`; `results/s5` no se toca.
+  - La discrepancia del ensayo 3 de IMS (Readme 4448 ficheros, archivo 6324) queda documentada en DATA.md §5. No se
+    contacta con NASA.
+- **Adenda de PROTOCOL_v5** (para el futuro, no se aplica a S5): un aviso cuenta para la antelación solo si se
+  mantiene hasta el fallo, es decir, si los eventos no dejan un hueco > 24 h hasta el final. Hash en la tabla de abajo.

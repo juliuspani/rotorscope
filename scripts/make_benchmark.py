@@ -219,6 +219,9 @@ def _c(x: float, nd: int = 1) -> str:
     return f"{x:.{nd}f}".replace(".", ",")
 
 
+AMBIGUOUS = ("1st_test", 4)  # aviso a ~600 h del rodillo del ensayo 1: "ambiguo" (decisión de Julián, 2026-11-19)
+
+
 def ims(s5: dict[str, Any], h5: str) -> list[str]:
     agg, pb = s5["aggregate"], s5["per_bearing"]
     failing = [b for b in pb if b["failed"]]
@@ -230,13 +233,21 @@ def ims(s5: dict[str, Any], h5: str) -> list[str]:
          "refractario 6 h. **Descriptivo, sin regla GO/NO-GO** (4 rodamientos que fallan, 8 que no; n = 3 ensayos). "
          "Primera prueba independiente del combinado de 3 detectores de v5.", "",
          "### Antelación: horas entre el primer evento y el final del ensayo (rodamientos que fallan)", "",
-         "| método | " + " | ".join(f"{S5_TEST[b['test']]}, rod. {b['bearing']} ({S5_FAIL[b['failed']]})" for b in failing)
+         "| método | " + " | ".join(f"{S5_TEST[b['test']]}, rod. {b['bearing']} ({S5_FAIL[b['failed']]})"
+                                   + (" — **ambiguo**" if (b["test"], b["bearing"]) == AMBIGUOUS else "")
+                                   for b in failing)
          + " |", "|---|" + "---|" * len(failing)]
     for m in S5_NAMES:
         L.append(f"| {S5_NAMES[m]} | " + " | ".join(
             f"{_c(b['methods'][m]['lead_time_h'])} h" if b["methods"][m]["events_hours_before_end"] else "sin aviso"
             for b in failing) + " |")
-    L += ["", "### Falsas alarmas en la fase [10 %, 50 %] de los 8 rodamientos que no fallan", "",
+    L += ["", "**Ensayo 1, rodamiento 4 (rodillo): el primer aviso (~600 h antes del final, al 27 % del ensayo) es "
+          "ambiguo** (decisión de Julián, 2026-11-19: se reportan las dos lecturas sin elegir). Lectura 1: aviso "
+          "temprano de un daño que empieza y que la señal no vuelve a mostrar hasta el final. Lectura 2: falsa alarma en "
+          "un tramo que luego vuelve a la normalidad. Sin una inspección intermedia del rodamiento no se puede "
+          "distinguir. Para los pasos siguientes, PROTOCOL_v5 añade que un aviso solo cuenta para la antelación si se "
+          "mantiene hasta el fallo (no se aplica a estos resultados).",
+          "", "### Falsas alarmas en la fase [10 %, 50 %] de los 8 rodamientos que no fallan", "",
           "| método | eventos / horas de funcionamiento | por 100 h [IC 95 % Garwood] | FPR por snapshot [IC bootstrap] |",
           "|---|---|---|---|"]
     for m in S5_NAMES:

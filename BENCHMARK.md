@@ -199,7 +199,7 @@ Generado desde `results/s5` (commit de evaluación `4dbe1e1`, `PROTOCOL.md` §S5
 
 ### Antelación: horas entre el primer evento y el final del ensayo (rodamientos que fallan)
 
-| método | ensayo 1, rod. 3 (pista interior) | ensayo 1, rod. 4 (rodillo) | ensayo 2, rod. 1 (pista exterior) | ensayo 3, rod. 3 (pista exterior) |
+| método | ensayo 1, rod. 3 (pista interior) | ensayo 1, rod. 4 (rodillo) — **ambiguo** | ensayo 2, rod. 1 (pista exterior) | ensayo 3, rod. 3 (pista exterior) |
 |---|---|---|---|---|
 | **Rotorscope v5 (RMS + Mahalanobis + envolvente SK)** | 79,0 h | 608,0 h | 74,7 h | sin aviso |
 | RMS | 85,4 h | 623,0 h | 74,7 h | 233,7 h |
@@ -207,6 +207,8 @@ Generado desde `results/s5` (commit de evaluación `4dbe1e1`, `PROTOCOL.md` §S5
 | envolvente, banda por SK | 0,2 h | sin aviso | 46,5 h | sin aviso |
 | Bonferroni RMS + Mahalanobis (S3/S4) | 80,4 h | 622,2 h | 74,7 h | sin aviso |
 | Mahalanobis S1 | 82,0 h | 595,1 h | 66,8 h | sin aviso |
+
+**Ensayo 1, rodamiento 4 (rodillo): el primer aviso (~600 h antes del final, al 27 % del ensayo) es ambiguo** (decisión de Julián, 2026-11-19: se reportan las dos lecturas sin elegir). Lectura 1: aviso temprano de un daño que empieza y que la señal no vuelve a mostrar hasta el final. Lectura 2: falsa alarma en un tramo que luego vuelve a la normalidad. Sin una inspección intermedia del rodamiento no se puede distinguir. Para los pasos siguientes, PROTOCOL_v5 añade que un aviso solo cuenta para la antelación si se mantiene hasta el fallo (no se aplica a estos resultados).
 
 ### Falsas alarmas en la fase [10 %, 50 %] de los 8 rodamientos que no fallan
 
