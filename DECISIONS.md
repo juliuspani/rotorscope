@@ -14,6 +14,7 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
 | 2026-11-19 | PROTOCOL.md §S5 (IMS, configuración v5) | `0f738a5dab91b9821919de2e6cc7ef720753cc25` | antes de evaluar S5 en IMS (blob de PROTOCOL.md `93ec5de`) |
 | 2026-11-19 | PROTOCOL_v5, adenda (antelación con aviso mantenido; cita de Rüger) | `6c71c14f00b3b566ea5644f0e572cb9a344f74ce` | para los pasos siguientes; no se aplica a S5 (blob de PROTOCOL.md `828d78d`) |
 | 2026-11-19 | PROTOCOL.md §S4_v5 (anexo Paderborn con v5, no independiente) | `64a28e12ede0284cf755f8009482a02b0fd1ea80` | antes de ejecutar el anexo (blob de PROTOCOL.md `98588bd`) |
+| 2026-11-19 | PROTOCOL_v6 (retira el estimador de varios armónicos de v5 c; regla de validez de falsas alarmas) | `1ba99d6d041d86769c314385dfb807e094e21dbe` | antes de evaluar nada con estas reglas (blob de PROTOCOL.md `7239dee`) |
 
 ## Decisiones
 
