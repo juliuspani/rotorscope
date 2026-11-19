@@ -91,9 +91,29 @@ def raw_window_stats(x: Array, fs: float, f_shaft: float, win_s: float) -> Windo
     return WindowStats(rms, kurt, crest, np.stack(sks, 1), np.stack(envs, 1), harm, env_fixed, tf9, np.zeros(len(w)))
 
 
-def select_band(baseline: WindowStats) -> int:
-    """Banda de envolvente elegida con la línea base: la de mayor curtosis espectral mediana (sin etiquetas)."""
-    return int(np.argmax(np.median(baseline.band_sk, axis=0)))
+def allowed_bands(fs: float, interference: list[tuple[float, float]] | tuple[()] = ()) -> Array:
+    """PROTOCOL_v5 (b): máscara de bandas candidatas que NO se solapan con [f − margen, f + margen] para cada banda de
+    interferencia (f, margen) ni con sus armónicos k·f por debajo de 0,9·fs/2. Sin interferencias → todas permitidas."""
+    bands = candidate_bands(fs)
+    ok = np.ones(len(bands), dtype=bool)
+    for f0, margin in interference:
+        k = 1
+        while k * f0 - margin < 0.9 * fs / 2:
+            lo, hi = k * f0 - margin, k * f0 + margin
+            ok &= np.array([b_hi <= lo or b_lo >= hi for b_lo, b_hi in bands])
+            k += 1
+    if not ok.any():
+        raise ValueError("Todas las bandas candidatas se solapan con una interferencia declarada")
+    return ok
+
+
+def select_band(baseline: WindowStats, allowed: Array | None = None) -> int:
+    """Banda de envolvente elegida con la línea base: la de mayor curtosis espectral mediana (sin etiquetas), entre
+    las bandas permitidas (PROTOCOL_v5 b; por defecto, todas)."""
+    med = np.median(baseline.band_sk, axis=0)
+    if allowed is not None:
+        med = np.where(allowed, med, -np.inf)
+    return int(np.argmax(med))
 
 
 def subset(s: WindowStats, idx: Array | slice) -> WindowStats:

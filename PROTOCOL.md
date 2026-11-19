@@ -494,3 +494,101 @@ propia carpeta (`results/s4_v5/`), tras implementarla y con el visto bueno de Ju
 ### Qué no cambia
 Unidad independiente, bootstrap jerárquico, umbrales de identificación (z_min = 25, m_min = 5; se recalibran solo con
 CWRU si cambia la banda o la velocidad), reglas de decisión de S4 y figuras con la norma de CLAUDE.md.
+
+## S5 — IMS: antelación de la alarma y falsas alarmas en el tiempo (configuración PROTOCOL_v5)
+
+Guardado en git ANTES de cargar la vibración de IMS; su hash va en DECISIONS.md. Es la **primera prueba independiente
+de las novedades de v5** (combinado de 3 detectores y exclusión configurable de bandas de interferencia): ninguna se
+motivó con IMS. Modo de uso evaluado: **el principal (línea base de la propia máquina)**.
+
+### Datos y unidades
+- IMS Bearing Data (NASA PCoE, "4. Bearings"; IMS, University of Cincinnati, con Rexnord). DATA.md §5. Tres ensayos
+  hasta el fallo, 4 rodamientos Rexnord ZA-2115 por ensayo, 2000 rpm constantes, snapshots de 1 s (20 480 muestras a
+  20 kHz) cada 10 min (los 43 primeros del ensayo 1, cada 5 min). Huecos mayores = el banco se paró y se reanudó.
+- **Rodamientos que fallan (Readme oficial, verificado en DATA.md §5)**: ensayo 1 → rodamiento 3 (pista interior) y
+  rodamiento 4 (rodillo); ensayo 2 → rodamiento 1 (pista exterior); ensayo 3 → rodamiento 3 (pista exterior). Los
+  otros 8 rodamientos-ensayo = **"no fallan"** (el Readme no cita defecto en ellos; no consta una inspección individual).
+- **Ensayo 3 — discrepancia con el Readme (auditoría de estructura, DATA.md §5)**: el Readme da 4448 ficheros hasta el
+  2004-04-04 19:01:57; el archivo contiene 6324 hasta el 2004-04-18 02:42:55, y los 4448 documentados son exactamente
+  los primeros. **Análisis principal = rango documentado** (primeros 4448; "final del ensayo" = 2004-04-04 19:01:57),
+  porque el Readme (recuento, final y rodamiento que falla) se refiere a él. **Sensibilidad, reportada aparte** = los
+  6324 ficheros (línea base = primer 10 % de los 6324; final = último fichero). Ensayos 1 y 2: el archivo coincide con
+  el Readme (2156 y 984 ficheros, mismo primer y último fichero).
+- **Canal**: ensayos 2 y 3, el único canal de cada rodamiento; ensayo 1 (dos canales, x e y, por rodamiento), **el
+  primero de cada par** (canales 1, 3, 5, 7), fijado sin mirar datos. El segundo canal no se evalúa.
+- **Unidad independiente = el rodamiento dentro de su ensayo** (12 en total; 4 que fallan y 8 que no). Los 4
+  rodamientos de un ensayo comparten eje, motor y paradas: no son independientes entre sí; n efectivo = 3 ensayos.
+- Velocidad = nominal de 2000 rpm (Readme; no hay canal de velocidad). Se usa solo en la feature de armónicos del eje
+  de Mahalanobis. No hay identificación en S5.
+- **Interferencias**: el Readme no documenta inversor ni ninguna interferencia eléctrica (solo "AC motor" acoplado por
+  correas; no se dice cómo se alimenta). Por la regla de v5 b) (sin fuente no se excluye nada):
+  `interference_bands = []`, todas las bandas candidatas permitidas.
+- IMS solo se carga en `bench.final`. Antes de evaluar solo se audita la estructura (`scripts/audit_ims.py`: nombres,
+  fechas, intervalos, paradas, filas × columnas; nunca los valores de la vibración). Resultado en DATA.md §5.
+
+### Línea base, calibración y p-valores
+- Para cada rodamiento, con n = nº de snapshots de su ensayo: **línea base = primeros ⌊0,10·n⌋ snapshots**; de ellos,
+  la **primera mitad (⌊n_base/2⌋) ajusta** (mediana del RMS, banda de envolvente por SK y Mahalanobis robusta) y la
+  **segunda mitad calibra** (bloques contiguos en el tiempo). Monitorización = todos los snapshots siguientes.
+- **Ventanas de 0,1 s** sin solape dentro de cada snapshot: 10 ventanas por snapshot (2000 muestras; se descartan las
+  480 finales). Features y detectores de S1–S4 sin cambios (8 bandas candidatas entre 500 Hz y 9 kHz).
+- **Comprobación previa**: n_cal (ventanas de calibración) ≥ 3/α − 1 = 59 en cada rodamiento (decisión de Julián) y,
+  por la mezcla del snapshot (abajo), p_snap mínima del combinado 6/(n_cal + 1) < α, es decir n_cal ≥ 120; si no, se
+  informa y se para (`bench.final` aborta antes de escribir nada). Con los recuentos de la auditoría (snapshots de
+  línea base = ajuste + calibración; ventanas de calibración): ensayo 1 → 215 = 107 + 108 (1080); ensayo 2 → 98 =
+  49 + 49 (490); ensayo 3 → 444 = 222 + 222 (2220); sensibilidad del ensayo 3 → 632 = 316 + 316 (3160). Se cumple.
+- **p-valor por ventana**: conformal, p = (1 + #{s_cal ≥ s}) / (n_cal + 1), frente a las ventanas de calibración del
+  mismo rodamiento, para RMS, Mahalanobis S1, envolvente con banda por SK (env_sk) y curtosis.
+- **Detector principal = combinado de PROTOCOL_v5 d)**: p = min(1, 3·min(p_RMS, p_Mah, p_envSK)) por ventana.
+- **p-valor del snapshot (definición de S5)**: p_snap = min(1, 2·p₍₅₎), con p₍₅₎ el 5.º menor de los 10 p-valores de
+  ventana del snapshot (mezcla por cuantiles). Es válido con cualquier dependencia entre las ventanas: si 2·p₍₅₎ ≤ α,
+  al menos 5 de los 10 p-valores son ≤ α/2, y por la desigualdad de Markov P(#{p ≤ α/2} ≥ 5) ≤ 10·(α/2)/5 = α. Así la
+  calibración se hace por ventana (decisión de Julián) y la regla del evento trabaja por snapshot.
+  p_snap mínimo del combinado = 2·3/(n_cal + 1): 0,0055 / 0,012 / 0,0027 en los ensayos 1/2/3 (< α).
+  Alternativa descartada, declarada: calibrar la mediana del snapshot frente a las medianas de los snapshots de
+  calibración (como S4 por medición) daría n_cal = 49 en el ensayo 2 y p mínima 3/50 = 0,06 > α (inalcanzable).
+- Hipótesis de validez: intercambiabilidad entre las ventanas de calibración (≈ el 5–10 % inicial del ensayo) y las
+  posteriores mientras el rodamiento siga sano. Es marginal; no dice nada por hora ni por rodamiento.
+
+### Evento de alarma, antelación y falsas alarmas
+- **Snapshot en alarma** si p_snap < α, **α = 0,05**.
+- **Evento** = en los últimos 5 snapshots consecutivos de la lista de ficheros (incluido el actual), ≥ 3 en alarma.
+  "Consecutivos" = consecutivos en la lista aunque haya una parada entre ellos (limitación declarada). Solo cuentan
+  snapshots de monitorización (los de la línea base no se evalúan).
+- **Periodo refractario = 6 h** (de reloj) desde el último evento: durante ese tiempo no se dispara otro. Si la
+  condición sigue cumpliéndose al terminar el refractario, cuenta como un evento nuevo.
+- **Antelación** (solo los 4 que fallan) = horas de reloj entre el **primer** evento y el final del ensayo (último
+  fichero). 0 si no hay ningún evento. Secundario: la misma antelación en horas de funcionamiento (sin paradas). Se
+  listan además todos los eventos (horas antes del final), para ver si el primero es aislado.
+- **Falsas alarmas** = eventos por hora en la **fase [10 %, 50 %]** (snapshots ⌊0,10·n⌋ … ⌊0,50·n⌋ − 1) de los **8
+  rodamientos que no fallan**, agregando eventos y exposición. **Exposición principal = horas de funcionamiento
+  vigilado** en esa fase: suma de los intervalos entre snapshots consecutivos ≤ 30 min (un hueco mayor es una parada
+  del banco y no cuenta: con el banco parado no puede haber falsas alarmas). Secundaria: horas de reloj. **IC 95 % de
+  Poisson exacto (Garwood)**: [χ²(0,025; 2k)/2, χ²(0,975; 2k + 2)/2] / T. Se reporta también por ensayo.
+- Advertencias que irán en el informe: los snapshots NO son continuos (1 s cada ~10 min); hay dependencia temporal
+  (eventos agrupados → el IC de Poisson es optimista); n = 3 ensayos de un solo banco; "no falla" no significa
+  inspeccionado; "final del ensayo" no es el instante exacto del fallo.
+- **Validez descriptiva** en esa misma fase de los 8 que no fallan: FPR por snapshot (α = 0,05) y por ventana (α ∈
+  {0,01; 0,05; 0,10}); media por rodamiento con IC por bootstrap de rodamientos (2000 réplicas, semilla 20261118). Se
+  marca si el límite inferior supera α; con 8 rodamientos de 3 ensayos y posible deriva lenta es descriptivo.
+
+### Referencias (misma línea base, calibración, p-valor de snapshot y lógica de evento)
+RMS sola, curtosis sola y envolvente-SK sola. Se reportan además el combinado de 2 detectores de S3/S4 (RMS +
+Mahalanobis) y Mahalanobis S1 solo. Sin XGBoost source-only (no se pidió; IMS no se usa para entrenar nada).
+
+### Regla de decisión
+**Ninguna (descriptivo, declarado antes de evaluar).** Con 4 rodamientos que fallan no hay potencia para un GO/NO-GO.
+El paso se da por COMPLETADO si `results/s5/report.md` contiene la antelación por rodamiento y las falsas alarmas por
+hora con IC de Garwood para el combinado y las tres referencias.
+
+### Figuras (norma "Figuras" de CLAUDE.md)
+1. `fig_timeline.png` (principal): para cada uno de los 4 rodamientos que fallan, a la izquierda el score de
+   Mahalanobis (mediana del snapshot) y a la derecha el p-valor del snapshot del combinado, en horas hasta el final del
+   ensayo, con el límite α, los eventos de alarma y el final del ensayo.
+2. `fig_lead_time.png`: antelación por método y rodamiento.
+
+### Ejecución y salidas
+`uv run python -m rotorscope.bench.final --step s5`, una sola vez → `results/s5/` (report.md, metrics.json,
+per_window.parquet con p y score de cada ventana de calibración y de monitorización de los 4 detectores base — los
+combinados se obtienen con su fórmula —, per_snapshot.parquet con el p-valor de snapshot de todos los métodos,
+config.yaml, data_versions.json, git_hash.txt, figuras). BENCHMARK.md añade la sección IMS generada desde `results/s5`.

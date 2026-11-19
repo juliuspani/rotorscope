@@ -1,4 +1,4 @@
-"""Evaluación FINAL en Ottawa (test). Uso: uv run python -m rotorscope.bench.final [--step s2|s3] [--replot]
+"""Evaluación FINAL (test). Uso: uv run python -m rotorscope.bench.final [--step s2|s3|s4|s5] [--replot]
 
 Se niega a ejecutarse si PROTOCOL.md no está guardado en git sin cambios, o si results/<paso>/ ya existe (una vez).
 """
@@ -245,6 +245,16 @@ def replot() -> None:
         ex = s4.process_measurement(str(paderborn.find_files(ROOT / "data" / "paderborn")[key]), True)
         s4.figures(json.loads((out4 / "metrics.json").read_text(encoding="utf-8")), ex, out4)
         assert before4 == [hashlib.sha256(f.read_bytes()).hexdigest() for f in guarded4]
+    out5 = ROOT / "results" / "s5"
+    if (out5 / "metrics.json").exists():  # S5: figuras desde metrics.json y per_snapshot.parquet (sin reevaluar)
+        import pandas as pd
+
+        from rotorscope.bench import s5
+
+        guarded += [out5 / "metrics.json", out5 / "report.md"]
+        before += [hashlib.sha256(f.read_bytes()).hexdigest() for f in guarded[-2:]]
+        s5.figures(json.loads((out5 / "metrics.json").read_text(encoding="utf-8")),
+                   pd.read_parquet(out5 / "per_snapshot.parquet"), out5)
     after = [hashlib.sha256(f.read_bytes()).hexdigest() for f in guarded]
     assert before == after, "replot no debe modificar metrics.json ni report.md"
     print("Figuras rehechas (metrics.json y report.md sin cambios).")
@@ -290,11 +300,33 @@ def run_s4(commit: str) -> None:
     print(f"→ {out4}")
 
 
+def run_s5(commit: str) -> None:
+    """S5 (PROTOCOL.md §S5, configuración v5): IMS, antelación y falsas alarmas en el tiempo."""
+    from rotorscope.bench import s5
+
+    out5 = ROOT / "results" / "s5"
+    if (out5 / "git_hash.txt").exists():
+        raise SystemExit("results/s5/ ya existe: bench.final se ejecuta una vez (declara PROTOCOL_vN para repetir)")
+    root = ROOT / "data" / "ims"
+    manifest = json.loads((ROOT / "data" / "MANIFEST.json").read_text())
+    files = {k: v for k, v in manifest.items() if k.startswith("ims/")}
+    if not files:
+        raise SystemExit("IMS no está descargado: uv run python scripts/get_ims.py")
+    summ = s5.run_final(root, out5, commit, files)
+    for m in s5.CONFIG["methods"]:
+        fa = summ["aggregate"][m]["false_alarms"]
+        print(f"{m}: antelación {summ['aggregate'][m]['lead_time_h']} · falsas alarmas {fa['k']}/{fa['T_h']:.1f} h")
+    print(f"→ {out5}")
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
     commit = check_protocol_committed(ROOT)
     if "--replot" in sys.argv:  # solo presentación: rehace las figuras sin evaluar (ver replot)
         replot()
+        return
+    if "--step" in sys.argv and sys.argv[sys.argv.index("--step") + 1] == "s5":
+        run_s5(commit)
         return
     if "--step" in sys.argv and sys.argv[sys.argv.index("--step") + 1] == "s4":
         run_s4(commit)

@@ -207,3 +207,65 @@ Implicaciones:
   (p. ej. un producto o un servicio que se apoye en el benchmark de Paderborn, o modelos entrenados con esos datos)
   exige pedir permiso a la Universität Paderborn o rehacer esa validación con datos con licencia comercial.
 - Ottawa sí permite uso comercial con atribución. CWRU debe aclararse con su fuente antes de usarlo comercialmente.
+
+---
+
+## 5. IMS Bearing Data (NASA PCoE "4. Bearings") — rol: TEST (Paso 5, ensayos hasta el fallo)
+
+- **Fuente**: NASA Prognostics Data Repository (Prognostics Center of Excellence, NASA Ames), entrada "4. Bearings":
+  datos del NSF I/UCR Center for Intelligent Maintenance Systems (IMS), University of Cincinnati, con Rexnord.
+  Enlace de descarga de la página oficial (consultada el 2026-11-19):
+  https://phm-datasets.s3.amazonaws.com/NASA/4.+Bearings.zip (1 075 597 174 bytes). `scripts/get_ims.py` descarga,
+  registra el SHA-256 del zip y de cada archivo interno (`IMS.7z`, `1st_test.rar`, `2nd_test.rar`, `3rd_test.rar` y el
+  Readme) en `data/MANIFEST.json` y `scripts/data_hashes.json`, y extrae con el `tar` de Windows (libarchive).
+  SHA-256 del zip: `21001ac266c465f5d345ec42d7b508c6a6328487fd9d4d7774422dd5ea10ad83`.
+- **Documentación**: "Readme Document for IMS Bearing Data.pdf" (dentro de `IMS.7z`) y el artículo de referencia que
+  cita: Qiu, Lee, Lin, Yu, "Wavelet filter-based weak signature detection method and its application on roller bearing
+  prognostics", Journal of Sound and Vibration 289 (2006) 1066–1090.
+- **Condiciones de uso, tal como figuran**: ni el Readme ni la página de NASA indican una licencia. La página pide que
+  las publicaciones que usen los datos reconozcan el repositorio y a los donantes, con la cita "J. Lee, H. Qiu, G. Yu,
+  J. Lin, and Rexnord Technical Services (2007). IMS, University of Cincinnati. 'Bearing Data Set', NASA Prognostics
+  Data Repository, NASA Ames Research Center, Moffett Field, CA", y avisa de que los datos se usan bajo la propia
+  responsabilidad (ni NASA ni los donantes asumen responsabilidad por su uso ni por sistemas desarrollados con ellos).
+  Uso comercial: **no aclarado** (sin licencia explícita); consultar antes de cualquier uso comercial. Rotorscope no
+  redistribuye los datos.
+- **Banco (Readme)**: 4 rodamientos Rexnord ZA-2115 de doble hilera en un eje; 2000 rpm constantes (motor de
+  corriente alterna acoplado por correas); carga radial de 6000 lb aplicada por un muelle (en la figura 1, sobre los
+  rodamientos 2 y 3); lubricación forzada. Acelerómetros PCB 353B33 en el alojamiento (ensayo 1: dos por rodamiento, x
+  e y; ensayos 2 y 3: uno). Tarjeta NI DAQ 6062E. "Todos los fallos ocurrieron tras superar la vida de diseño (más de
+  100 millones de revoluciones)". **No se documenta inversor ni interferencia eléctrica** → en S5 no se excluye ninguna
+  banda (PROTOCOL_v5 b). No hay canal de velocidad. Geometría del ZA-2115: no está en el Readme → verified = false (no
+  se usa: S5 no hace identificación).
+- **Snapshots**: ficheros de texto ASCII de 1 s (20 480 muestras a 20 kHz), una columna por canal; el nombre es la fecha
+  y hora (AAAA.MM.DD.hh.mm.ss). Intervalo de 10 min (los primeros del ensayo 1, cada 5 min). "Los intervalos más largos
+  indican que el ensayo se reanudó el siguiente día laborable" (Readme).
+
+### Rodamientos que fallan (Readme, verificado)
+
+| ensayo | canales | rodamiento que falla al final del ensayo | resto ("no fallan") |
+|---|---|---|---|
+| 1 (2003-10-22 → 2003-11-25) | 8: rod. 1 = 1-2, rod. 2 = 3-4, rod. 3 = 5-6, rod. 4 = 7-8 | **rod. 3: pista interior; rod. 4: rodillo** | 1, 2 |
+| 2 (2004-02-12 → 2004-02-19) | 4: rod. k = canal k | **rod. 1: pista exterior** | 2, 3, 4 |
+| 3 (2004-03-04 → 2004-04-04) | 4: rod. k = canal k | **rod. 3: pista exterior** | 1, 2, 4 |
+
+El Readme dice "al final del ensayo hasta el fallo" ocurrió el defecto: no da el instante del fallo ni consta una
+inspección de los rodamientos que no se citan.
+
+### Auditoría de estructura (2026-11-19, `scripts/audit_ims.py`; nombres, fechas y filas × columnas, nunca los valores)
+
+| ensayo | ficheros (Readme) | ficheros en el archivo | primero → último | forma | intervalo mediano | paradas > 30 min | horas de funcionamiento (intervalos ≤ 30 min) |
+|---|---|---|---|---|---|---|---|
+| 1 | 2156 | 2156 | 2003-10-22 12:06:24 → 2003-11-25 23:39:56 | 20 480 × 8 (todos) | 10 min (149 de 5 min; mínimo 13 s) | 24 (486 h) | 341 h de 828 h de reloj |
+| 2 | 984 | 984 | 2004-02-12 10:32:39 → 2004-02-19 06:22:39 | 20 480 × 4 (todos) | 10 min (todos) | 0 | 164 h |
+| 3 | 4448 | **6324** | 2004-03-04 09:27:46 → **2004-04-18 02:42:55** | 20 480 × 4 (todos) | 10 min | 4 (20,5 h) | 1053 h de 1073 h de reloj |
+
+**Discrepancia del ensayo 3**: el Readme da 4448 ficheros hasta el 2004-04-04 19:01:57; el archivo `3rd_test.rar`
+contiene 6324 (en una carpeta llamada `4th_test/txt`) hasta el 2004-04-18 02:42:55. Los 4448 del Readme son
+**exactamente los primeros** (el n.º 4448 es `2004.04.04.19.01.57`), y después el registro sigue cada 10 min otros 14
+días sin documentación. Decisión, tomada antes de cargar la vibración (PROTOCOL.md §S5): **análisis principal = rango
+documentado (4448 ficheros; "final del ensayo" = 2004-04-04 19:01:57)**; **sensibilidad = los 6324 ficheros** (final =
+último fichero). Pendiente para Julián: preguntar a NASA/IMS cuál es el final real del ensayo 3.
+
+Línea base resultante (primer 10 % del rango documentado; mitad ajusta, mitad calibra): ensayo 1 → 215 snapshots
+(107 + 108; 1080 ventanas de calibración), ensayo 2 → 98 (49 + 49; 490), ensayo 3 → 444 (222 + 222; 2220). Todas ≥ 59
+y ≥ 120 ventanas (PROTOCOL.md §S5).

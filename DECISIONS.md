@@ -169,3 +169,23 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
   por tanto no independiente en Paderborn; (c) velocidad medida de Paderborn (canal `speed`, comprobado en la
   estructura) y, si falta, estimación con los armónicos 1×–5×; (d) combinado de 3 detectores (RMS, Mahalanobis,
   env_sk) con p mínima 3/(n+1).
+
+### 2026-11-19 · Paso 5 (IMS; decisiones de Julián; sección S5 de PROTOCOL.md, antes de evaluar)
+
+- **Configuración de detección = PROTOCOL_v5**: combinado de 3 detectores (RMS, Mahalanobis, env_sk; p mínima
+  3/(n+1)) y exclusión configurable de bandas de interferencia (`features.allowed_bands`, `interference_bands`). En IMS
+  el Readme no documenta inversor ni interferencia → **no se excluye ninguna banda**. IMS es la primera prueba
+  independiente de esas novedades.
+- **Definiciones de Julián** escritas como §S5 de PROTOCOL.md (no hace falta un v6: no cambian ninguna regla de v5).
+  Añadidas por mí, declaradas antes de evaluar: (1) **p-valor del snapshot** = min(1, 2·p₍₅₎) de sus 10 ventanas
+  (mezcla por cuantiles, válida con cualquier dependencia; la calibración sigue siendo por ventana como pidió Julián;
+  la alternativa por medianas de snapshot dejaba el ensayo 2 con p mínima 0,06 > α); (2) por esa mezcla, segunda
+  comprobación n_cal ≥ 120 además de ≥ 59; (3) **exposición de las falsas alarmas = horas de funcionamiento** (los
+  huecos > 30 min son paradas del banco; el ensayo 1 estuvo parado 486 de sus 828 h); horas de reloj como secundaria;
+  (4) "consecutivos" = consecutivos en la lista de ficheros; (5) canal del ensayo 1 = el primero de cada par.
+- **Ensayo 3: discrepancia con el Readme** (auditoría de estructura): el archivo trae 6324 ficheros hasta el
+  2004-04-18; el Readme, 4448 hasta el 2004-04-04 19:01:57, que son exactamente los primeros. Principal = rango
+  documentado; sensibilidad = 6324 ficheros. Decidido sin cargar la vibración.
+- **Sin regla GO/NO-GO** en S5 (descriptivo): 4 rodamientos que fallan en 3 ensayos.
+- **Prueba del código antes de congelar**: `s5.run_final` de punta a punta con snapshots SINTÉTICOS (no IMS). Mostró
+  que con n_cal = 100 ventanas el combinado no puede alarmar por snapshot (p mínima 0,059): de ahí la comprobación (2).

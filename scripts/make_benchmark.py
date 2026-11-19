@@ -1,4 +1,4 @@
-"""Genera BENCHMARK.md SOLO a partir de results/s1–s4 (ningún número escrito a mano).
+"""Genera BENCHMARK.md SOLO a partir de results/s1–s5 (ningún número escrito a mano).
 
 Uso: uv run python scripts/make_benchmark.py
 """
@@ -208,6 +208,47 @@ def modes(det: dict[str, Any], s4: dict[str, Any]) -> list[str]:
     return L + [""]
 
 
+S5_NAMES = {"combo3": "**Rotorscope v5 (RMS + Mahalanobis + envolvente SK)**", "rms": "RMS", "kurtosis": "curtosis",
+            "env_sk": "envolvente, banda por SK", "combo2": "Bonferroni RMS + Mahalanobis (S3/S4)",
+            "rotorscope": "Mahalanobis S1"}
+S5_TEST = {"1st_test": "ensayo 1", "2nd_test": "ensayo 2", "3rd_test": "ensayo 3"}
+S5_FAIL = {"inner": "pista interior", "outer": "pista exterior", "roller": "rodillo"}
+
+
+def _c(x: float, nd: int = 1) -> str:
+    return f"{x:.{nd}f}".replace(".", ",")
+
+
+def ims(s5: dict[str, Any], h5: str) -> list[str]:
+    agg, pb = s5["aggregate"], s5["per_bearing"]
+    failing = [b for b in pb if b["failed"]]
+    L = ["## IMS (ensayos hasta el fallo, Paso 5)", "",
+         f"Generado desde `results/s5` (commit de evaluación `{h5}`, `PROTOCOL.md` §S5 con la configuración de "
+         "PROTOCOL_v5). NASA PCoE \"4. Bearings\" (IMS, University of Cincinnati): 3 ensayos hasta el fallo, 4 rodamientos "
+         "por ensayo, snapshots de 1 s cada ~10 min. **Modo principal (línea base de la propia máquina):** primer 10 % de "
+         "cada rodamiento (mitad ajusta, mitad calibra). Evento = ≥ 3 de 5 snapshots consecutivos con p < 0,05; "
+         "refractario 6 h. **Descriptivo, sin regla GO/NO-GO** (4 rodamientos que fallan, 8 que no; n = 3 ensayos). "
+         "Primera prueba independiente del combinado de 3 detectores de v5.", "",
+         "### Antelación: horas entre el primer evento y el final del ensayo (rodamientos que fallan)", "",
+         "| método | " + " | ".join(f"{S5_TEST[b['test']]}, rod. {b['bearing']} ({S5_FAIL[b['failed']]})" for b in failing)
+         + " |", "|---|" + "---|" * len(failing)]
+    for m in S5_NAMES:
+        L.append(f"| {S5_NAMES[m]} | " + " | ".join(
+            f"{_c(b['methods'][m]['lead_time_h'])} h" if b["methods"][m]["events_hours_before_end"] else "sin aviso"
+            for b in failing) + " |")
+    L += ["", "### Falsas alarmas en la fase [10 %, 50 %] de los 8 rodamientos que no fallan", "",
+          "| método | eventos / horas de funcionamiento | por 100 h [IC 95 % Garwood] | FPR por snapshot [IC bootstrap] |",
+          "|---|---|---|---|"]
+    for m in S5_NAMES:
+        fa, fs = agg[m]["false_alarms"], agg[m]["fpr_snapshot_healthy"]
+        L.append(f"| {S5_NAMES[m]} | {fa['k']} / {_c(fa['T_h'])} | {_c(fa['per_100h'], 2)} [{_c(fa['lo_100h'], 2)}; "
+                 f"{_c(fa['hi_100h'], 2)}] | {_c(100 * fs['mean'])} % [{_c(100 * fs['lo'])}; {_c(100 * fs['hi'])}] |")
+    L += ["", "Los snapshots no son continuos, hay dependencia temporal (el IC de Poisson es optimista si los eventos se "
+          "agrupan) y \"final del ensayo\" no es el instante exacto del fallo. Detalle por rodamiento y todos los "
+          "eventos en `results/s5/report.md`.", ""]
+    return L
+
+
 def main() -> None:
     s1, h1 = load("s1")
     s2, h2 = load("s2")
@@ -215,10 +256,13 @@ def main() -> None:
     det = s3["detection_main"]
     has4 = (ROOT / "results" / "s4" / "metrics.json").exists()
     s4, h4 = load("s4") if has4 else ({}, "")
-    L = [f"# BENCHMARK {'v2' if has4 else 'v1'} — Rotorscope", "",
+    has5 = (ROOT / "results" / "s5" / "metrics.json").exists()
+    s5, h5 = load("s5") if has5 else ({}, "")
+    L = [f"# BENCHMARK {'v3' if has5 else 'v2' if has4 else 'v1'} — Rotorscope", "",
          "Generado por `scripts/make_benchmark.py` a partir de `results/` (ningún número escrito a mano). Commits de "
-         f"evaluación: S1 `{h1}`, S2 `{h2}`, S3 `{h3}`" + (f", S4 `{h4}`" if has4 else "") + ". Protocolos: "
-         f"`PROTOCOL.md` v1–v{4 if has4 else 3}.", "",
+         f"evaluación: S1 `{h1}`, S2 `{h2}`, S3 `{h3}`" + (f", S4 `{h4}`" if has4 else "")
+         + (f", S5 `{h5}`" if has5 else "") + ". Protocolos: "
+         f"`PROTOCOL.md` v1–v{5 if has5 else 4 if has4 else 3}.", "",
          "Datos de test: Ottawa (UORED-VAFCLS, CC BY 4.0), 20 rodamientos con grabaciones sano / en desarrollo / fallo "
          "de 10 s. **Análisis principal: rodamientos 1–10 y 16–20 (n = 15)**; los de bola 11–15 tienen la carga "
          "confundida con el fallo y se reportan aparte en `results/s3/report.md`. Desarrollo: CWRU. Unidad "
@@ -251,6 +295,7 @@ def main() -> None:
          *severity(det), "",
          *modes(det, s4),
          *(paderborn(s4, h4) if has4 else []),
+         *(ims(s5, h5) if has5 else []),
          "## Qué NO demuestra", "",
          "- Nada a nivel industrial: es validación de nivel 1–2 (bancos de laboratorio, fallos acelerados o sembrados).",
          "- n = 15 rodamientos en el análisis principal (5 por tipo de fallo): los IC son anchos y las diferencias "
@@ -278,7 +323,9 @@ def main() -> None:
          "uv run python -m rotorscope.bench.final --step s3 # S3",
          "uv run python scripts/get_paderborn.py            # Paderborn: 32 .rar del servidor oficial (≈ 5 GB)",
          "uv run python -m rotorscope.bench.dev --step s4   # f̂ y umbrales en CWRU",
-         "uv run python -m rotorscope.bench.final --step s4 # S4", "uv run python scripts/make_benchmark.py", "```", "",
+         "uv run python -m rotorscope.bench.final --step s4 # S4",
+         "uv run python scripts/get_ims.py                  # IMS (NASA PCoE, ≈ 1,1 GB comprimido)",
+         "uv run python -m rotorscope.bench.final --step s5 # S5", "uv run python scripts/make_benchmark.py", "```", "",
          "`bench.final` se niega a ejecutarse si PROTOCOL.md tiene cambios sin guardar o si `results/<paso>/` ya existe.",
          ""]
     (ROOT / "BENCHMARK.md").write_text("\n".join(L), encoding="utf-8")

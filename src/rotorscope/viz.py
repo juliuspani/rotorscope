@@ -354,3 +354,68 @@ def s4_envelope_figure(env: tuple[Array, Array, tuple[float, float]], f_shaft: f
                  "por segundo (f_eje estimada del espectro)", fontsize=10)
     ax.legend(frameon=False, fontsize=8, loc="upper right")
     _save(fig, out)
+
+
+ALARM_RED = "#B23A48"
+
+
+def s5_timeline_figure(failing: list[dict[str, Any]], snaps: Any, alpha: float, test_es: dict[str, str],
+                       fail_es: dict[str, str], out: Path) -> None:
+    """IMS: para cada rodamiento que falla, score de Mahalanobis (mediana del snapshot) y p-valor del combinado de 3
+    detectores por snapshot en el tiempo hasta el final del ensayo, con los eventos de alarma del combinado."""
+    n = len(failing)
+    fig, axes = plt.subplots(n, 2, figsize=(12, 2.7 * n + 1.2), squeeze=False)
+    for i, b in enumerate(failing):
+        sel = (snaps["test"] == b["test"]) & (snaps["bearing"] == b["bearing"])
+        d_s = snaps[sel & (snaps["method"] == "rotorscope")]
+        d_p = snaps[sel & (snaps["method"] == "combo3")]
+        x_s, x_p = -d_s["hours_before_end"].to_numpy(), -d_p["hours_before_end"].to_numpy()
+        ev = d_p["event"].to_numpy(dtype=bool)
+        name = f"{test_es[b['test']]} · rodamiento {b['bearing']} ({fail_es[b['failed']]})"
+        ax = axes[i, 0]
+        ax.plot(x_s, d_s["median_score"].to_numpy(), color=GREY, lw=0.6)
+        ax.set_yscale("log")
+        ax.set_ylabel("Cuánto se aparta de la\nmáquina sana (score de\nMahalanobis, log)", fontsize=8)
+        ax.set_title(name, fontsize=9, loc="left")
+        ax = axes[i, 1]
+        ax.plot(x_p, d_p["p"].to_numpy(), color=ACCENT, lw=0.6, label="p-valor de cada snapshot")
+        ax.axhline(alpha, color="black", ls="--", lw=0.8, label=f"Límite de alarma (α = {_pct(alpha)})")
+        ax.scatter(x_p[ev], np.full(ev.sum(), 1.6), marker="v", color=ALARM_RED, s=22, zorder=4,
+                   label="Evento de alarma (≥ 3 de 5 snapshots)")
+        ax.set_yscale("log")
+        ax.set_ylim(top=2.5)
+        ax.yaxis.set_major_formatter(PCT)
+        ax.set_ylabel("Parecido a la máquina sana\n(p-valor conformal)", fontsize=8)
+        ax.set_title(name, fontsize=9, loc="left")
+        for a in axes[i]:
+            a.axvline(0, color=ALARM_RED, lw=1.2, label="Final del ensayo" if a is ax else None)
+            a.xaxis.set_major_formatter(COMMA)
+            a.set_xlabel("Horas hasta el final del ensayo (h)", fontsize=8)
+        if i == 0:
+            ax.legend(frameon=True, framealpha=0.9, edgecolor="none", fontsize=7, loc="lower left")
+    fig.suptitle("¿Avisa antes del fallo? IMS (NASA), 4 rodamientos que fallan al final de su ensayo\n"
+                 "Línea base = primer 10 % de cada rodamiento (no se dibuja) · izquierda: score · derecha: Rotorscope "
+                 "v5 (RMS + Mahalanobis + envolvente)\nPor debajo de la línea discontinua = snapshot en alarma · "
+                 "triángulos = eventos de alarma · línea roja = final del ensayo", fontsize=10)
+    _save(fig, out)
+
+
+def s5_lead_time_figure(failing: list[dict[str, Any]], names: dict[str, str], methods: list[str],
+                        test_es: dict[str, str], fail_es: dict[str, str], out: Path) -> None:
+    """Antelación (horas entre el primer evento y el final del ensayo) por método y rodamiento que falla."""
+    fig, ax = plt.subplots(figsize=(9, 4.4))
+    w = 0.8 / len(methods)
+    colors = [ACCENT, GREY, LIGHT, "#7A9E7E", "#C9A227", "#5B6C8F"]
+    x = np.arange(len(failing))
+    for j, m in enumerate(methods):
+        v = [b["methods"][m]["lead_time_h"] for b in failing]
+        ax.bar(x + (j - (len(methods) - 1) / 2) * w, v, w, color=colors[j % len(colors)], label=names[m])
+    ax.set_xticks(x, [f"{test_es[b['test']]}\nrodamiento {b['bearing']}\n({fail_es[b['failed']]})" for b in failing],
+                  fontsize=8)
+    ax.yaxis.set_major_formatter(COMMA)
+    ax.set_ylabel("Horas de aviso antes del final\n(antelación del primer evento, h)")
+    ax.set_title("¿Con cuánta antelación avisa? IMS (NASA), rodamientos que fallan\nPrimer evento de alarma (≥ 3 de 5 "
+                 "snapshots con p < 5 %) · 0 = no avisa · más alto = antes (un aviso muy temprano puede ser falso)",
+                 fontsize=10)
+    ax.legend(frameon=False, fontsize=7.5, loc="upper left", ncol=2)
+    _save(fig, out)
