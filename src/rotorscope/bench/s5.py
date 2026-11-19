@@ -27,8 +27,8 @@ from scipy import stats as sst
 
 from rotorscope.bench.baselines import score_sets
 from rotorscope.conformal import p_values
-from rotorscope.dsp import Array
-from rotorscope.features import WindowStats, allowed_bands, candidate_bands, concat, raw_window_stats, select_band
+from rotorscope.dsp import Array, candidate_bands
+from rotorscope.features import WindowStats, allowed_bands, concat, raw_window_stats, select_band
 from rotorscope.io import ims
 
 CONFIG: dict[str, Any] = {
@@ -141,7 +141,7 @@ class BearingResult:
 
 def evaluate_bearing(run: BearingRun, failed: str | None, fs: float) -> BearingResult:
     n = len(run.stats)
-    idx = split_indices(n, CONFIG["baseline_frac"], tuple(CONFIG["healthy_phase"]))  # type: ignore[arg-type]
+    idx = split_indices(n, CONFIG["baseline_frac"], tuple(CONFIG["healthy_phase"]))
     f0, f1 = idx["fit"]
     c0, c1 = idx["cal"]
     m0, m1 = idx["monitor"]
@@ -176,7 +176,7 @@ def evaluate_bearing(run: BearingRun, failed: str | None, fs: float) -> BearingR
 
 def p_min_snapshot(method: str, n_cal: int, n_win: int = 10) -> float:
     k = {"combo3": 3, "combo2": 2}.get(method, 1)
-    return min(1.0, n_win / CONFIG["snapshot_rank"] * k / (n_cal + 1))
+    return min(1.0, float(n_win / CONFIG["snapshot_rank"] * k / (n_cal + 1)))
 
 
 def summarize(results: list[BearingResult]) -> dict[str, Any]:

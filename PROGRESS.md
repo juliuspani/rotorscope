@@ -5,6 +5,59 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 
 ---
 
+## 2026-11-19 · Paso 6 (API, CLI e informe HTML) · **COMPLETADO** (CI pendiente de confirmar abajo)
+
+**Hecho**
+- **API pública** (`src/rotorscope/api.py`, exportada en `rotorscope`):
+  - `Baseline.fit(signals, fs, rpm, load, asset_id, meta, interference)` → `.save()` / `.load()` (`.npz` + `.json`
+    con versión, configuración y SHA-256 de los datos);
+  - `diagnose(...)` → `Diagnosis`: p-valor conformal, alarma, defecto o ABSTAIN con motivos, validez, avisos,
+    hipótesis y evidencia;
+  - sin estado global y determinista (test).
+- **Detectores seleccionables**: `combo` (por defecto, PROTOCOL_v5), `rms`, `mahalanobis` y `env_sk`. README.md recoge
+  dónde destacó cada uno según BENCHMARK.md (`--help` lo resume).
+- **Validez** con la definición de Julián (`check_validity`), con aviso visible "modo entre máquinas: no validado" y
+  "validez no verificable".
+- **Comprobación de n_cal**: si la línea base no basta, error claro con el mínimo (combo 120 ventanas, uno solo 40, con
+  α = 5 %).
+- **CLI** (typer): `fit-baseline`, `diagnose` (`--html`), `report` (`--lang es`), `bearings` (geometrías con fuente) y
+  `bench`. Lee CSV, WAV, MAT y NPY con errores accionables. `rotorscope.toml` se valida con una dataclass
+  (`config.py`).
+- **Informe HTML autocontenido** (`report.py`, inglés por defecto, español con `--lang es`):
+  - un recuadro sencillo con alarma, estado y validez;
+  - la figura "¿Hay alarma?";
+  - solo si hay alarma, "¿Qué pieza falla?" y la tabla de evidencia;
+  - detalles técnicos;
+  - la caja "Hipótesis y límites".
+  Nunca habla de probabilidad de fallo (test).
+- **Calidad**: `mypy --strict` en `src/` sin errores; 12 tests nuevos (`tests/test_api.py`, 72 en total); cobertura del
+  núcleo ≥ 85 % (api 97 %, report 97 %, cli 86 %, files 87 %, config 88 %); CI con mypy y cobertura.
+- **Quickstart** (`examples/quickstart.md`) ejecutado en un entorno limpio (`uv venv` + `uv pip install .`): 3
+  comandos, de un fichero Ottawa a un informe.
+- **Capturas reales** del informe: `docs/assets/candidates/report.png` y `report_es.png`.
+
+**Resultados** (demostración, no evaluación; ninguna métrica nueva)
+- Ottawa rodamiento 1: línea base `H_1_0` (10 s → 50 + 50 ventanas), medición `I_1_2` ("fallo"), detector RMS. Sale
+  alarma SÍ (p = 3,9 %) y "no lo sé" (líneas de defecto sobre armónicos del eje; evidencia < z_min), con validez
+  verificada.
+- El combinado no puede alarmar con esa línea base (necesita 120 ventanas): la API da el error con el mínimo, como pidió
+  Julián.
+- Mahalanobis da p = 7,8 % (**sin alarma**) aunque todas sus ventanas están por debajo del 5 %: con solo 50 ventanas
+  de calibración, la regla de la medición completa (2 × p de rango central) es muy exigente. Documentado en el
+  quickstart y con el aviso `low_calibration` en el informe.
+
+**Decisiones pendientes para Julián**
+1. ¿Aceptas la regla de la medición completa, p = 2·p₍⌈K/2⌉₎? Es la de S5, generalizada. Es válida con dependencia,
+   pero exigente con líneas base cortas.
+2. ¿Aceptas que la carga solo se compare si se conoce en las dos? Si no, queda una nota y no "no verificable".
+3. ¿Aceptas usar el umbral "n_cal < 2× mínimo" solo para mostrar el aviso de pocas ventanas?
+4. Siguen abiertas las del Paso 5: el final del ensayo 3 de IMS, el aviso a 608 h y el anexo de Paderborn con v5.
+
+**Siguiente paso**: Paso 7 (velocidad de giro estimada con incertidumbre: `estimate_speed` sin tacómetro y motivo de
+abstención `rpm_uncertain`).
+
+---
+
 ## 2026-11-19 · Paso 5 (IMS) · **COMPLETADO** (descriptivo, sin regla GO/NO-GO; ver decisiones pendientes)
 
 **Hecho**: IMS descargado de la página oficial de NASA PCoE (zip, `IMS.7z`, 3 `.rar` y Readme con SHA-256 en

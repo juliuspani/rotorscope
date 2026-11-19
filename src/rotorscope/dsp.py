@@ -34,7 +34,7 @@ def bandpass(x: Array, fs: float, band: tuple[float, float], order: int = 4) -> 
 def envelope(x: Array, fs: float, band: tuple[float, float] | None = None) -> Array:
     """Envolvente |señal analítica| (Hilbert), opcionalmente tras un filtro paso banda."""
     xb = bandpass(x, fs, band) if band is not None else np.asarray(x, dtype=np.float64) - np.mean(x)
-    return np.abs(sps.hilbert(xb))
+    return np.asarray(np.abs(sps.hilbert(xb)), dtype=np.float64)
 
 
 def envelope_spectrum(x: Array, fs: float, band: tuple[float, float] | None = None) -> tuple[Array, Array]:

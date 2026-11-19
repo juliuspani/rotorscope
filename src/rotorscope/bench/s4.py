@@ -176,7 +176,7 @@ def _sel(meas: dict[tuple[str, str, int], Meas], codes: list[str], cond: str,
 
 
 def _test_codes() -> list[str]:
-    return CONFIG["test_healthy"] + GROUPS["artificial"] + GROUPS["real"]
+    return list(CONFIG["test_healthy"]) + GROUPS["artificial"] + GROUPS["real"]
 
 
 # ----------------------------------------------------------------------------------------------- bootstrap
@@ -790,7 +790,7 @@ def run_final(meas: dict[tuple[str, str, int], Meas], speed: dict[str, Any], out
                   or b["methods"][p]["measurement_fpr"]["violation"]]
     Bv_raw: dict[str, dict[str, ConfigResult]] = {}
     if viol_pairs:
-        Bv_raw = scenario_B(meas, methods, recal=True, pairs=[tuple(k.split("->")) for k in viol_pairs])  # type: ignore[misc]
+        Bv_raw = scenario_B(meas, methods, recal=True, pairs=[tuple(k.split("->")) for k in viol_pairs])
         res["B_recal"] = _blocks(Bv_raw, False, False)
     alarms = {(r.code, r.cond, r.n): bool(r.p_meas < CONFIG["alpha_op"])
               for c, by_m in A_raw.items() for r in by_m[p].results}

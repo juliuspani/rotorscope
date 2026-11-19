@@ -40,7 +40,7 @@ def _read_matrix(path: Path) -> np.ndarray:
     df = pd.read_csv(path, header=None)
     if not np.issubdtype(df.dtypes.iloc[0], np.number):
         df = pd.read_csv(path)
-    return df.to_numpy(dtype=np.float64)
+    return np.asarray(df.to_numpy(dtype=np.float64))
 
 
 def load(path: Path) -> Recording:

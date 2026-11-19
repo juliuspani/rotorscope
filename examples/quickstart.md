@@ -1,0 +1,93 @@
+# Quickstart: from an Ottawa file to an HTML report in 3 commands
+
+Tested on 2026-11-19 in a clean environment (`uv venv` + `uv pip install .`, Python 3.12, Windows 11).
+
+## 0. Install and get two files
+
+```bash
+git clone https://github.com/juliuspani/rotorscope.git
+cd rotorscope
+uv venv
+uv pip install .
+```
+
+Download the Ottawa bearing dataset (UORED-VAFCLS, Mendeley Data, DOI 10.17632/y2px5tg92h, **CC BY 4.0**) and take
+two files of bearing 1:
+
+- `H_1_0.mat`: healthy recording (10 s at 42 kHz). It will be the **baseline** of this machine.
+- `I_1_2.mat`: the same bearing with an inner-race fault ("faulty" state).
+
+Each file has 5 columns: vibration, microphone, speed (rpm), load (N) and temperature. The vibration is column 0. The
+speed and the load are a single number in the first row: 1819 rpm and 400 N for both files.
+
+## 1. Fit the healthy baseline
+
+```bash
+rotorscope fit-baseline H_1_0.mat --fs 42000 --channel 0 --rpm 1819 --load 400 --asset-id ottawa-01 -o baseline-ottawa-01
+```
+
+```
+Baseline: 50 fit windows + 50 calibration windows of 0.1 s · envelope band 16600–18900 Hz · asset_id ottawa-01
+  combo        α = 0.05: cannot alarm: needs ≥ 120 calibration windows
+  rms          α = 0.05: OK
+  mahalanobis  α = 0.05: OK
+  env_sk       α = 0.05: OK
+```
+
+10 s of healthy signal give 100 windows: half fit the detectors, half calibrate them. The default detector (`combo`)
+combines three detectors, so it needs at least 120 calibration windows (24 s of healthy signal) to be able to alarm at
+α = 5 %. With this baseline, `diagnose` with the default detector stops with an error that gives you the minimum.
+That is why the next command chooses `--detector rms`.
+
+## 2. Diagnose the faulty recording
+
+```bash
+rotorscope diagnose I_1_2.mat -b baseline-ottawa-01 --fs 42000 --channel 0 --rpm 1819 --load 400 --asset-id ottawa-01 --bearing 6203ZZ --bearing FAFNIR_203KD --detector rms -o diagnosis.json
+```
+
+```
+Alarm: YES (conformal p-value 0.0392, α = 0.05, detector rms) · state: I don't know (shaft_harmonic_overlap, weak_evidence) · validity: verified
+```
+
+- **Two bearing models are given** (`--bearing` twice) because the documentation does not say which one is mounted. Both
+  must agree before a part is named.
+- **"I don't know"** is the expected answer on Ottawa. With these geometries most defect lines fall on the shaft
+  harmonics, and no part has a strong enough mark.
+- **Honesty note:** we ran this file with all three single detectors. RMS gives an alarm (p = 3.9 %). Mahalanobis gives
+  p = 7.8 %, so **no alarm**, even though all its windows are below 5 %. The envelope-SK detector gives p = 35 %.
+  With only 50 calibration windows the whole-measurement rule is strict: half of the windows must score above almost
+  all the calibration windows. The report warns about this. RMS was chosen for this example because it is the
+  simplest detector and it was as good as the best on Ottawa in BENCHMARK.md. Do not read the RMS result as "RMS is
+  better".
+
+## 3. Render the report
+
+```bash
+rotorscope report diagnosis.json -o report.html
+```
+
+For Spanish, add `--lang es`. The report is a single HTML file with no external resources:
+
+- a summary box (alarm, state, validity);
+- the "Is there an alarm?" figure;
+- the "Which part is failing?" figure (only when there is an alarm) and the evidence table;
+- technical details;
+- the "Assumptions and limits" box.
+
+Screenshots: [`docs/assets/candidates/report.png`](../docs/assets/candidates/report.png) and
+[`report_es.png`](../docs/assets/candidates/report_es.png).
+
+## Python API
+
+```python
+from rotorscope import Baseline, diagnose
+from rotorscope.io.files import read_signal
+
+x0, fs = read_signal("H_1_0.mat", fs=42000, channel=0)
+base = Baseline.fit(x0, fs, rpm=1819, load=400, asset_id="ottawa-01")
+base.save("baseline-ottawa-01")  # .npz + .json (version, configuration, data hash)
+
+x1, _ = read_signal("I_1_2.mat", fs=42000, channel=0)
+d = diagnose(x1, fs, base, rpm=1819, load=400, asset_id="ottawa-01", detector="rms")
+print(d.alarm, d.p_value, d.state, d.abstain_reasons, d.validity)
+```

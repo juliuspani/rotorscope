@@ -32,6 +32,7 @@ build-backend = "uv_build"
 dev = [
     "mypy>=2.4.1",
     "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
     "ruff>=0.17.5",
 ]
 
@@ -54,3 +55,14 @@ addopts = "-q"
 [tool.mypy]
 python_version = "3.11"
 ignore_missing_imports = true
+strict = true
+
+# Cobertura del NÚCLEO (API, CLI, informe, DSP, física, conformal, identificación, lectura de ficheros): ≥ 85 %.
+# Fuera del núcleo: los bancos (bench/, viz.py), los cargadores de cada dataset y la referencia source-only.
+[tool.coverage.run]
+source = ["rotorscope"]
+omit = ["*/rotorscope/bench/*", "*/rotorscope/viz.py", "*/rotorscope/source_only.py", "*/rotorscope/io/cwru.py",
+        "*/rotorscope/io/ottawa.py", "*/rotorscope/io/paderborn.py", "*/rotorscope/io/ims.py"]
+
+[tool.coverage.report]
+fail_under = 85

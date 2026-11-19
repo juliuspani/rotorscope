@@ -190,3 +190,35 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
 - **Sin regla GO/NO-GO** en S5 (descriptivo): 4 rodamientos que fallan en 3 ensayos.
 - **Prueba del código antes de congelar**: `s5.run_final` de punta a punta con snapshots SINTÉTICOS (no IMS). Mostró
   que con n_cal = 100 ventanas el combinado no puede alarmar por snapshot (p mínima 0,059): de ahí la comprobación (2).
+
+### 2026-11-19 · Paso 6 (API, CLI e informe HTML; condiciones de Julián)
+
+- **Detección de la API = configuración de PROTOCOL_v5 tal como se evaluó en IMS** (sin umbrales nuevos):
+  - ventanas de 0,1 s; la línea base se parte en bloques contiguos (la primera mitad ajusta, la segunda calibra);
+  - p-valor por ventana de cada detector; combinado = Bonferroni de 3;
+  - **p de la medición = min(1, 2·p₍⌈K/2⌉₎)** de sus K ventanas (la misma mezcla por cuantiles que el p del
+    snapshot de S5, generalizada a K ventanas); alarma si p < α.
+  - Detectores: `combo` (por defecto), `rms`, `mahalanobis`, `env_sk`.
+  - La identificación usa la política del Paso 4 (C1 revisada, f̂ y σ_f de la señal, z_min 25 y m_min 5 fijados con
+    CWRU), con la banda de máxima SK de la propia medición, igual que en S4.
+- **n_cal mínimo** = ⌊2·k/α⌋ (k = detectores combinados): combo 120 y uno solo 40 con α = 5 %. Si no se llega, error con
+  el mínimo y alternativas. Si n_cal < 2× el mínimo, aviso `low_calibration`. Este último umbral es una regla de
+  presentación mía, no evaluada; no cambia la alarma.
+- **Validez** (definición de Julián en PROGRESS.md):
+  - fs distinta = error;
+  - otra máquina (asset_id), o velocidad o carga fuera del rango de la línea base ± 5 % → `not_validated` + aviso
+    "modo entre máquinas: no validado";
+  - sin asset_id o sin velocidad → "validez no verificable".
+  - Añadido por mí: la carga solo se compara si se conoce en las dos. Si falta, queda una nota y no bloquea, porque
+    Julián dijo "y carga, si se conoce".
+- **Sin jinja2**: el HTML se genera con la biblioteca estándar (`html.escape`) y las figuras van embebidas en base64.
+  Es una dependencia menos y el resultado es el mismo informe autocontenido.
+- **mypy --strict** en `src/` (se corrigieron 9 avisos antiguos sin cambiar la lógica) y **cobertura ≥ 85 % del núcleo**
+  (`[tool.coverage]` en pyproject: fuera quedan los bancos, viz y los cargadores de cada dataset). Las dos van en la CI.
+- **Quickstart con Ottawa** (datos que fueron de test): ya no hay ninguna evaluación pendiente en Ottawa (S1–S3 cerrados),
+  así que usar dos de sus ficheros como demostración no contamina nada y no produce métricas. Se probaron los 3
+  detectores simples en `I_1_2`:
+  - RMS: alarma, p 3,9 %;
+  - Mahalanobis: sin alarma, p 7,8 %, aunque el 100 % de sus ventanas están por debajo del 5 %;
+  - env_sk: sin alarma, p 35 %.
+  El ejemplo usa RMS y lo dice en `examples/quickstart.md`.

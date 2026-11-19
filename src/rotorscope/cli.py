@@ -1,0 +1,203 @@
+"""CLI de Rotorscope: fit-baseline, diagnose, report, bearings y bench (`rotorscope --help`, examples/quickstart.md)."""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+from typing import Annotated
+
+import typer
+
+from rotorscope.api import DETECTORS, Baseline, Diagnosis, RotorscopeError, diagnose, n_cal_required
+from rotorscope.config import Config
+from rotorscope.io.files import read_signal
+from rotorscope.physics import BearingGeometry
+
+app = typer.Typer(help="Rotorscope: calibrated vibration alarms for rotating machinery, with physical evidence and "
+                       "explicit abstention. Scores are not probabilities.",
+                  no_args_is_help=True, add_completion=False, pretty_exceptions_enable=False)
+
+DETECTOR_HELP = ("Detector: combo (default; RMS + Mahalanobis + envelope-SK, PROTOCOL_v5: tested only on IMS, warned "
+                 "on 3/4 failing bearings with 0.22 false alarms per 100 h), rms (IMS: warned on 4/4, 0.29 false "
+                 "alarms per 100 h; Ottawa-II: as good as the combination), mahalanobis (Ottawa-I: best AUROC 0.99), "
+                 "env_sk (Paderborn-A: best detector, AUROC 0.94 with no false alarms; weak on Ottawa and IMS). "
+                 "See BENCHMARK.md.")
+
+Fs = Annotated[float | None, typer.Option("--fs", help="Sampling rate in Hz (not needed for WAV).")]
+Channel = Annotated[int | None, typer.Option("--channel", help="Column/channel with the vibration (0 = first).")]
+Rpm = Annotated[float | None, typer.Option("--rpm", help="Shaft speed in rpm.")]
+Load = Annotated[float | None, typer.Option("--load", help="Load (any unit, the same as the baseline).")]
+Asset = Annotated[str | None, typer.Option("--asset-id", help="Machine identifier (same machine = same asset_id).")]
+Cfg = Annotated[Path | None, typer.Option("--config", help="rotorscope.toml (alpha, window_s, z_min, m_min, "
+                                                           "detector).")]
+
+
+def _fail(e: Exception) -> typer.Exit:
+    typer.echo(f"Error: {e}", err=True)
+    return typer.Exit(2)
+
+
+def _config(path: Path | None) -> Config:
+    return Config.from_toml(path) if path is not None else Config()
+
+
+def catalog() -> dict[str, BearingGeometry]:
+    """Geometrías con fuente citada (las de los bancos usados en el proyecto)."""
+    from rotorscope.io import cwru, ottawa, paderborn
+
+    return {"6205-2RS-SKF": cwru.GEOMETRY, **ottawa.GEOMETRIES, "6203-IBU-MTK": paderborn.GEOMETRY,
+            "6203-FAG": paderborn.GEOMETRY_FAG}
+
+
+def bearing_from(spec: str) -> BearingGeometry:
+    """Nombre del catálogo o fichero JSON {name, n_balls, d_ball, d_pitch, contact_angle_deg, source, verified}.
+    Sin `source` la geometría queda verified=false (regla 6) y la identificación se abstiene."""
+    cat = catalog()
+    if spec in cat:
+        return cat[spec]
+    p = Path(spec)
+    if not p.exists():
+        raise RotorscopeError(f"--bearing '{spec}' no está en el catálogo ({', '.join(cat)}) ni es un fichero JSON. "
+                              "Ver `rotorscope bearings`.")
+    d = json.loads(p.read_text(encoding="utf-8"))
+    missing = {"n_balls", "d_ball", "d_pitch"} - set(d)
+    if missing:
+        raise RotorscopeError(f"{p.name}: faltan {sorted(missing)} (n_balls, d_ball y d_pitch en las mismas unidades).")
+    source = str(d.get("source", "")).strip()
+    return BearingGeometry(name=str(d.get("name", p.stem)), n_balls=int(d["n_balls"]), d_ball=float(d["d_ball"]),
+                           d_pitch=float(d["d_pitch"]), contact_angle_deg=float(d.get("contact_angle_deg", 0.0)),
+                           source=source or "sin fuente", verified=bool(d.get("verified", False)) and bool(source))
+
+
+def _band(spec: str) -> tuple[float, float]:
+    try:
+        f, m = (float(v) for v in spec.split(":"))
+    except ValueError as e:
+        raise RotorscopeError(f"--exclude-band '{spec}': usa FRECUENCIA:MARGEN en Hz, p. ej. 16000:1000.") from e
+    return f, m
+
+
+@app.callback()
+def _setup() -> None:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+        sys.stderr.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+
+
+@app.command("fit-baseline")
+def fit_baseline(
+    files: Annotated[list[Path], typer.Argument(help="Healthy recordings of the machine, in time order.")],
+    out: Annotated[Path, typer.Option("-o", "--out", help="Output prefix: writes OUT.npz and OUT.json.")],
+    fs: Fs = None, channel: Channel = None, rpm: Rpm = None, load: Load = None, asset_id: Asset = None,
+    exclude_band: Annotated[list[str] | None, typer.Option(
+        "--exclude-band", help="Interference to keep out of the envelope band, FREQ:MARGIN in Hz (repeatable). "
+                               "Only with a documented source (e.g. an inverter's switching frequency).")] = None,
+    config: Cfg = None,
+) -> None:
+    """Fit the healthy baseline of ONE machine in ONE operating condition."""
+    try:
+        cfg = _config(config)
+        sigs, rate = [], None
+        for f in files:
+            x, r = read_signal(f, fs, channel)
+            if rate is not None and r != rate:
+                raise RotorscopeError(f"{f.name}: fs = {r:g} Hz, distinta de la de los ficheros anteriores ({rate:g}).")
+            sigs.append(x)
+            rate = r
+        assert rate is not None
+        bl = Baseline.fit(sigs, rate, rpm=rpm, load=load, asset_id=asset_id, win_s=cfg.window_s,
+                          interference=[_band(b) for b in exclude_band or []])
+        npz, js = bl.save(out)
+    except RotorscopeError as e:
+        raise _fail(e) from None
+    typer.echo(f"Baseline: {bl.n_fit} fit windows + {bl.n_cal} calibration windows of {bl.win_s:g} s · "
+               f"envelope band {bl.band[0]:.0f}–{bl.band[1]:.0f} Hz · asset_id {bl.asset_id or 'unknown'}")
+    for d in DETECTORS:
+        need = n_cal_required(d, cfg.alpha)
+        status = ("not available (needs --rpm)" if d not in bl.detectors else
+                  "OK" if bl.n_cal >= need else f"cannot alarm: needs ≥ {need} calibration windows")
+        typer.echo(f"  {d:<12} α = {cfg.alpha:g}: {status}")
+    typer.echo(f"→ {npz} + {js.name}")
+
+
+@app.command("diagnose")
+def diagnose_cmd(
+    file: Annotated[Path, typer.Argument(help="Measurement to diagnose (CSV, WAV, MAT or NPY).")],
+    baseline: Annotated[Path, typer.Option("--baseline", "-b", help="Baseline prefix from fit-baseline.")],
+    out: Annotated[Path, typer.Option("-o", "--out", help="Diagnosis JSON.")] = Path("diagnosis.json"),
+    fs: Fs = None, channel: Channel = None, rpm: Rpm = None, load: Load = None, asset_id: Asset = None,
+    bearing: Annotated[list[str] | None, typer.Option(
+        "--bearing", help="Bearing geometry: catalog name (`rotorscope bearings`) or JSON file. Repeat it if the "
+                          "model is uncertain: then all candidates must agree.")] = None,
+    detector: Annotated[str | None, typer.Option("--detector", help=DETECTOR_HELP)] = None,
+    alpha: Annotated[float | None, typer.Option("--alpha", help="Alarm limit for the conformal p-value.")] = None,
+    config: Cfg = None,
+    html: Annotated[Path | None, typer.Option("--html", help="Also write the HTML report here.")] = None,
+    lang: Annotated[str, typer.Option("--lang", help="Report language: en or es.")] = "en",
+) -> None:
+    """Compare a measurement with the healthy baseline: calibrated alarm and, if there is one, which part fails."""
+    try:
+        cfg = _config(config)
+        bl = Baseline.load(baseline)
+        x, rate = read_signal(file, fs, channel)
+        geoms = [bearing_from(b) for b in bearing or []]
+        d = diagnose(x, rate, bl, rpm=rpm, load=load, asset_id=asset_id, bearing=geoms or None,
+                     detector=detector or cfg.detector, alpha=alpha if alpha is not None else cfg.alpha,
+                     z_min=cfg.z_min, m_min=cfg.m_min)
+        d.to_json(out)
+        if html is not None:
+            _write_report(d, html, lang)
+    except RotorscopeError as e:
+        raise _fail(e) from None
+    state = {"healthy": "healthy", "fault": f"fault in {d.defect}", "unknown": "I don't know ("
+             + ", ".join(r for r in d.abstain_reasons) + ")"}[d.state]
+    typer.echo(f"Alarm: {'YES' if d.alarm else 'NO'} (conformal p-value {d.p_value:.3g}, α = {d.alpha:g}, "
+               f"detector {d.detector}) · state: {state} · validity: {d.validity}")
+    if "cross_machine" in d.warnings:
+        typer.echo("WARNING: cross-machine mode: not validated (" + ", ".join(d.validity_issues) + ")")
+    typer.echo(f"→ {out}" + (f" + {html}" if html is not None else ""))
+
+
+def _write_report(d: Diagnosis, out: Path, lang: str) -> None:
+    from rotorscope.report import LANGS, render_html
+
+    if lang not in LANGS:
+        raise RotorscopeError(f"--lang '{lang}': opciones {', '.join(LANGS)}.")
+    out.write_text(render_html(d, lang), encoding="utf-8")
+
+
+@app.command("report")
+def report_cmd(
+    diagnosis: Annotated[Path, typer.Argument(help="Diagnosis JSON from `rotorscope diagnose`.")],
+    out: Annotated[Path, typer.Option("-o", "--out", help="HTML file.")] = Path("report.html"),
+    lang: Annotated[str, typer.Option("--lang", help="Language: en (default) or es.")] = "en",
+) -> None:
+    """Render the self-contained HTML report of a diagnosis (does not recompute anything)."""
+    try:
+        if not diagnosis.exists():
+            raise RotorscopeError(f"No existe '{diagnosis}': créalo con `rotorscope diagnose`.")
+        _write_report(Diagnosis.from_json(diagnosis), out, lang)
+    except RotorscopeError as e:
+        raise _fail(e) from None
+    typer.echo(f"→ {out}")
+
+
+@app.command("bearings")
+def bearings_cmd() -> None:
+    """List the bearing geometries in the catalog, with their source."""
+    for name, g in catalog().items():
+        typer.echo(f"{name}: {g.n_balls} balls, d = {g.d_ball}, D_pitch = {g.d_pitch}, {g.contact_angle_deg}° · "
+                   f"verified = {g.verified}\n    source: {g.source}")
+
+
+@app.command("bench", context_settings={"allow_extra_args": True, "ignore_unknown_options": True})
+def bench_cmd(ctx: typer.Context,
+              mode: Annotated[str, typer.Argument(help="dev (CWRU) or final (test data; run once).")]) -> None:
+    """Run the benchmark: `rotorscope bench dev --step s4` or `rotorscope bench final --replot`."""
+    if mode not in ("dev", "final"):
+        raise _fail(RotorscopeError("bench: usa 'dev' o 'final'."))
+    from rotorscope.bench import dev, final
+
+    sys.argv = [f"rotorscope.bench.{mode}", *ctx.args]
+    (dev.main if mode == "dev" else final.main)()

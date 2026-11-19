@@ -317,8 +317,9 @@ def figures(main: dict[str, Any], rows: list[dict[str, Any]], idx_main: list[int
     figs = {"fig_risk_coverage.png": "curva riesgo-cobertura (barrido de z_min con m_min fijo), análisis principal"}
     risk_coverage_figure(main["risk_coverage"], main["coverage"]["point"], 1 - main["precision"]["point"],
                          1 - main["always_precision"]["point"], out / "fig_risk_coverage.png", CONFIG["min_coverage"])
-    cases = {"hit": lambda r: r["pred"] == r["truth"], "abstention": lambda r: r["pred"] == ABSTAIN,
-             "error": lambda r: r["pred"] not in (ABSTAIN, r["truth"])}
+    cases: dict[str, Callable[[dict[str, Any]], bool]] = {
+        "hit": lambda r: r["pred"] == r["truth"], "abstention": lambda r: r["pred"] == ABSTAIN,
+        "error": lambda r: r["pred"] not in (ABSTAIN, r["truth"])}
     for name, cond in cases.items():
         i = next((j for j in idx_main if cond(rows[j])), None)
         if i is None:

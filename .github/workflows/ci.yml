@@ -17,4 +17,5 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: uv sync --all-groups
       - run: uv run ruff check .
-      - run: uv run pytest
+      - run: uv run mypy src
+      - run: uv run pytest --cov --cov-report=term

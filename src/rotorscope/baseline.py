@@ -24,4 +24,4 @@ class RobustBaseline:
 
     def score(self, X: Array) -> Array:
         d = X - self.location
-        return np.einsum("ij,jk,ik->i", d, self.precision, d)
+        return np.asarray(np.einsum("ij,jk,ik->i", d, self.precision, d), dtype=np.float64)
