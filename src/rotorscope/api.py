@@ -362,8 +362,13 @@ def _geometries(bearing: BearingGeometry | Sequence[BearingGeometry] | None) -> 
 
 def diagnose(signal: Array, fs: float, baseline: Baseline, *, rpm: float | None = None, load: float | None = None,
              asset_id: str | None = None, bearing: BearingGeometry | Sequence[BearingGeometry] | None = None,
-             detector: str = "combo", alpha: float = 0.05, z_min: float = 25.0, m_min: float = 5.0) -> Diagnosis:
-    """Compara una medición con la línea base sana: alarma calibrada y, si hay alarma, qué pieza falla o ABSTAIN."""
+             detector: str = "combo", alpha: float = 0.05, z_min: float = 25.0, m_min: float = 5.0,
+             rpm_nominal: float | None = None) -> Diagnosis:
+    """Compara una medición con la línea base sana: alarma calibrada y, si hay alarma, qué pieza falla o ABSTAIN.
+
+    rpm: velocidad medida (tacómetro). rpm_nominal: velocidad de placa o consigna del variador; si no hay `rpm`, la
+    velocidad real se estima de la señal en ±5 % de ella (estimador de un pico, PROTOCOL_v6 a) con su incertidumbre.
+    Sin ninguna de las dos no se identifica la pieza (rpm_missing)."""
     if detector not in DETECTORS:
         raise RotorscopeError(f"Detector '{detector}' desconocido. Opciones: {', '.join(DETECTORS)}.")
     if not 0 < alpha < 1:
@@ -380,17 +385,26 @@ def diagnose(signal: Array, fs: float, baseline: Baseline, *, rpm: float | None 
             f"{len(DETECTORS[detector])}/(n_cal + 1)). Soluciones: crea la línea base con al menos "
             f"{2 * need * baseline.win_s:g} s de señal sana (la mitad de las ventanas calibra), usa un α mayor"
             + (f", o un detector que sí puede con esta línea base: {', '.join(alt)}." if alt else "."))
-    validity = check_validity(baseline, fs, asset_id, rpm, load)
+    if rpm_nominal is not None and not (np.isfinite(rpm_nominal) and rpm_nominal > 0):
+        raise RotorscopeError(f"rpm_nominal = {rpm_nominal}: debe ser una velocidad positiva en rpm.")
     x = np.asarray(signal, dtype=np.float64).ravel()
     if len(x) < MIN_SECONDS * fs:
         raise RotorscopeError(f"La medición dura {len(x) / fs:.2f} s; hace falta al menos {MIN_SECONDS:g} s.")
     warnings: list[str] = []
+    ref = rpm if rpm is not None else rpm_nominal  # referencia de la búsqueda de f̂ (±5 %)
+    est = (estimate_shaft_frequency(x, fs, ref / 60.0, ID_SPEED_WINDOW, ID_SPEED_SEG_S, ID_SPEED_BOOT, baseline.seed)
+           if ref is not None else None)
+    from_nominal = rpm is None and est is not None
+    if from_nominal:
+        warnings.append("rpm_from_nominal")
+    rpm_eff = rpm if rpm is not None else (60.0 * est.f_hat if est is not None else None)
+    validity = check_validity(baseline, fs, asset_id, rpm_eff, load)
     if baseline.n_cal < 2 * need:  # puede alarmar, pero solo si la mitad de las ventanas supera a casi toda la cal.
         warnings.append("low_calibration")
     if validity.status == "not_validated":
         warnings.append("cross_machine")
-    if rpm is not None:
-        f_feat = rpm / 60.0
+    if rpm_eff is not None:
+        f_feat = rpm_eff / 60.0
     elif baseline.rpms:
         f_feat = float(np.median(baseline.rpms)) / 60.0
         if "mahalanobis" in DETECTORS[detector]:
@@ -411,9 +425,7 @@ def diagnose(signal: Array, fs: float, baseline: Baseline, *, rpm: float | None 
     f_hat = sigma = None
     env = None
     unc = False
-    if alarm and rpm is not None:
-        est = estimate_shaft_frequency(x, fs, rpm / 60.0, ID_SPEED_WINDOW, ID_SPEED_SEG_S, ID_SPEED_BOOT,
-                                       baseline.seed)
+    if alarm and est is not None:
         f_hat, sigma = est.f_hat, est.sigma_f
         if est.at_edge:
             warnings.append("speed_estimate_at_edge")
@@ -447,7 +459,9 @@ def diagnose(signal: Array, fs: float, baseline: Baseline, *, rpm: float | None 
                         "d_pitch": g.d_pitch, "contact_angle_deg": g.contact_angle_deg} for n, g in geoms.items()},
         f_shaft=f_hat, sigma_f=sigma, envelope=env,
         measurement={"fs": float(fs), "rpm": rpm, "load": load, "asset_id": asset_id, "seconds": len(x) / fs,
-                     "clipped": clipped},
+                     "clipped": clipped, "rpm_nominal": rpm_nominal if from_nominal else None,
+                     "rpm_estimated": 60.0 * est.f_hat if from_nominal and est is not None else None,
+                     "rpm_estimated_sigma": 60.0 * est.sigma_f if from_nominal and est is not None else None},
         baseline={"asset_id": baseline.asset_id, "rpm": list(baseline.rpms), "load": list(baseline.loads),
                   "n_fit": baseline.n_fit, "n_cal": baseline.n_cal, "band": list(baseline.band),
                   "data_sha256": baseline.data_sha256, "version": baseline.version},

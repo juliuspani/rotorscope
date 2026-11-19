@@ -26,7 +26,10 @@ DETECTOR_HELP = ("Detector: combo (default; RMS + Mahalanobis + envelope-SK, PRO
 
 Fs = Annotated[float | None, typer.Option("--fs", help="Sampling rate in Hz (not needed for WAV).")]
 Channel = Annotated[int | None, typer.Option("--channel", help="Column/channel with the vibration (0 = first).")]
-Rpm = Annotated[float | None, typer.Option("--rpm", help="Shaft speed in rpm.")]
+Rpm = Annotated[float | None, typer.Option("--rpm", help="Measured shaft speed in rpm (tachometer).")]
+RpmNominal = Annotated[float | None, typer.Option(
+    "--rpm-nominal", help="Nameplate or drive set-point speed in rpm. Without --rpm, the real speed is estimated from "
+                          "the vibration within ±5 % of it. With neither, the part is not identified.")]
 Load = Annotated[float | None, typer.Option("--load", help="Load (any unit, the same as the baseline).")]
 Asset = Annotated[str | None, typer.Option("--asset-id", help="Machine identifier (same machine = same asset_id).")]
 Cfg = Annotated[Path | None, typer.Option("--config", help="rotorscope.toml (alpha, window_s, z_min, m_min, "
@@ -127,6 +130,7 @@ def diagnose_cmd(
     baseline: Annotated[Path, typer.Option("--baseline", "-b", help="Baseline prefix from fit-baseline.")],
     out: Annotated[Path, typer.Option("-o", "--out", help="Diagnosis JSON.")] = Path("diagnosis.json"),
     fs: Fs = None, channel: Channel = None, rpm: Rpm = None, load: Load = None, asset_id: Asset = None,
+    rpm_nominal: RpmNominal = None,
     bearing: Annotated[list[str] | None, typer.Option(
         "--bearing", help="Bearing geometry: catalog name (`rotorscope bearings`) or JSON file. Repeat it if the "
                           "model is uncertain: then all candidates must agree.")] = None,
@@ -144,7 +148,7 @@ def diagnose_cmd(
         geoms = [bearing_from(b) for b in bearing or []]
         d = diagnose(x, rate, bl, rpm=rpm, load=load, asset_id=asset_id, bearing=geoms or None,
                      detector=detector or cfg.detector, alpha=alpha if alpha is not None else cfg.alpha,
-                     z_min=cfg.z_min, m_min=cfg.m_min)
+                     z_min=cfg.z_min, m_min=cfg.m_min, rpm_nominal=rpm_nominal)
         d.to_json(out)
         if html is not None:
             _write_report(d, html, lang)
@@ -154,6 +158,10 @@ def diagnose_cmd(
              + ", ".join(r for r in d.abstain_reasons) + ")"}[d.state]
     typer.echo(f"Alarm: {'YES' if d.alarm else 'NO'} (conformal p-value {d.p_value:.3g}, α = {d.alpha:g}, "
                f"detector {d.detector}) · state: {state} · validity: {d.validity}")
+    if d.measurement.get("rpm_estimated") is not None:
+        m = d.measurement
+        typer.echo(f"Estimated speed: {m['rpm_estimated']:.1f} ± {m['rpm_estimated_sigma']:.1f} rpm "
+                   f"(from the nominal {m['rpm_nominal']:g} rpm)")
     if "cross_machine" in d.warnings:
         typer.echo("WARNING: cross-machine mode: not validated (" + ", ".join(d.validity_issues) + ")")
     typer.echo(f"→ {out}" + (f" + {html}" if html is not None else ""))

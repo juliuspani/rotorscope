@@ -68,6 +68,8 @@ T: dict[str, dict[str, Any]] = {
                                  "feature of the Mahalanobis detector.",
             "speed_estimate_at_edge": "The speed estimated from the signal fell at the edge of its ±5 % search "
                                       "window: the identification may be unreliable.",
+            "rpm_from_nominal": "No measured speed: estimated speed {r} ± {sd} rpm, from the nominal {nom} rpm "
+                                "(single-peak estimator within ±5 % of the nominal).",
             "low_calibration": "Few calibration windows ({n} for a minimum of {need}): to raise an alarm, half of "
                                "the windows must look less healthy than almost the whole baseline. A longer healthy "
                                "baseline makes the alarm more sensitive.",
@@ -100,7 +102,7 @@ T: dict[str, dict[str, Any]] = {
               "base": "Baseline (asset_id · speed · load · fit windows)", "band": "Envelope band of the detector",
               "fshaft": "Shaft frequency estimated from the signal", "hash": "Baseline data (SHA-256)",
               "version": "Rotorscope version"},
-        "unknown_v": "unknown",
+        "unknown_v": "unknown", "est_rpm": "{r} ± {sd} rpm (estimated from the nominal {nom})",
         "limits": "Assumptions and limits",
         "limit_items": [
             "The alarm compares this measurement with the healthy baseline of the same machine. Its false-alarm rate "
@@ -162,6 +164,8 @@ T: dict[str, dict[str, Any]] = {
                                  "armónicos del eje del detector Mahalanobis.",
             "speed_estimate_at_edge": "La velocidad estimada de la señal cayó en el borde de su ventana de búsqueda "
                                       "(± 5 %): la identificación puede no ser fiable.",
+            "rpm_from_nominal": "Sin velocidad medida: velocidad estimada {r} ± {sd} rpm, a partir de la nominal "
+                                "{nom} rpm (estimador de un pico en ±5 % de la nominal).",
             "low_calibration": "Pocas ventanas de calibración ({n} para un mínimo de {need}): para dar alarma, la "
                                "mitad de las ventanas tiene que parecer menos sana que casi toda la línea base. Una "
                                "línea base sana más larga hace la alarma más sensible.",
@@ -195,7 +199,7 @@ T: dict[str, dict[str, Any]] = {
               "base": "Línea base (asset_id · velocidad · carga · ventanas de ajuste)",
               "band": "Banda de envolvente del detector", "fshaft": "Frecuencia del eje estimada de la señal",
               "hash": "Datos de la línea base (SHA-256)", "version": "Versión de Rotorscope"},
-        "unknown_v": "desconocido",
+        "unknown_v": "desconocido", "est_rpm": "{r} ± {sd} rpm (estimada a partir de la nominal {nom})",
         "limits": "Hipótesis y límites",
         "limit_items": [
             "La alarma compara esta medición con la línea base sana de la misma máquina. Su tasa de falsas alarmas "
@@ -375,7 +379,10 @@ def render_html(d: Diagnosis, lang: str = "en") -> str:
             validity += " " + _issues(d, lang, {"load_not_compared"}) + "."
     else:
         validity = t[d.validity].format(why=_issues(d, lang))
-    wv = {"n": d.baseline["n_cal"], "need": d.config["n_cal_required"]}
+    m0 = d.measurement
+    wv = {"n": d.baseline["n_cal"], "need": d.config["n_cal_required"],
+          **{k: (fmt(m0[f], lang, 0) if m0.get(f) is not None else "—")
+             for k, f in (("r", "rpm_estimated"), ("sd", "rpm_estimated_sigma"), ("nom", "rpm_nominal"))}}
     warn = "".join(f'<p class="warn">⚠ {escape(t["warnings"][w].format(**wv))}</p>' for w in d.warnings
                    if w in t["warnings"])
     parts = [
@@ -412,7 +419,9 @@ def render_html(d: Diagnosis, lang: str = "en") -> str:
             parts.append(f'<p class="note">{escape(t["no_ev"].format(why=_reasons(d, lang)))}</p>')
     m, b, td = d.measurement, d.baseline, t["d"]
     unk = t["unknown_v"]
-    meas = " · ".join([str(m["asset_id"] or unk), f"{fmt(m['rpm'], lang, 0)} rpm" if m["rpm"] else unk,
+    rpm_txt = (f"{fmt(m['rpm'], lang, 0)} rpm" if m["rpm"] else
+               t["est_rpm"].format(**wv) if m.get("rpm_estimated") is not None else unk)
+    meas = " · ".join([str(m["asset_id"] or unk), rpm_txt,
                        fmt(m["load"], lang, 0) if m["load"] is not None else unk, f"{fmt(m['seconds'], lang)} s"])
     base = " · ".join([str(b["asset_id"] or unk), f"{_range(b['rpm'], lang)} rpm" if b["rpm"] else unk,
                        _range(b["load"], lang), str(b["n_fit"])])

@@ -81,6 +81,19 @@ def test_abstains_without_geometry_or_rpm(base: Baseline) -> None:
     assert d2.alarm and "rpm_missing" in d2.abstain_reasons and d2.validity == "unverifiable"
 
 
+def test_rpm_nominal(base: Baseline) -> None:
+    """Paso 7: con la velocidad de placa desviada un 3 %, se estima la real en ±5 % y se identifica igual."""
+    d = diagnose(faulty(2, 9), FS, base, rpm_nominal=1.03 * RPM, load=400.0, asset_id="m1", bearing=GEOM)
+    assert d.alarm and "rpm_from_nominal" in d.warnings
+    assert abs(d.measurement["rpm_estimated"] - RPM) < 6 and d.measurement["rpm_nominal"] == pytest.approx(1.03 * RPM)
+    assert d.defect == "outer" and d.validity == "verified"  # validez con la velocidad estimada
+    assert "a partir de la nominal" in render_html(d, "es") and "from the nominal" in render_html(d, "en")
+    none = diagnose(faulty(2, 9), FS, base, asset_id="m1", bearing=GEOM)
+    assert none.alarm and "rpm_missing" in none.abstain_reasons and none.measurement["rpm_estimated"] is None
+    with pytest.raises(RotorscopeError, match="rpm_nominal"):
+        diagnose(faulty(2, 9), FS, base, rpm_nominal=-5.0)
+
+
 def test_validity(base: Baseline) -> None:
     assert check_validity(base, FS, "m1", 1850.0, 410.0).status == "verified"
     v = check_validity(base, FS, "m2", RPM, 400.0)
