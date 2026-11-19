@@ -151,3 +151,20 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
   procesar las mediciones en paralelo (11 procesos × 12 hilos de OpenBLAS) OpenBLAS se quedó sin memoria y el proceso
   se paró a mano. No se escribió `results/s4/` ni se calculó ninguna métrica. Corrección: un hilo de BLAS por proceso
   y como máximo 6 procesos (`s4.load_all`). PROTOCOL.md no cambia. Se vuelve a ejecutar una vez.
+
+### 2026-11-19 · Tras el REVISAR de S4 (decisiones de Julián; PROTOCOL_v5 redactado, sin evaluar)
+
+- **Cierre del Paso 4 completado sin reevaluar `results/s4`**: CI del último commit (`c99353e`) en verde; figuras
+  candidatas `s4_validity_ABC.png` y `s4_detection_A.png`; notas de Obsidian.
+- **Cambio de mensaje del producto.** Modo PRINCIPAL = línea base de la propia máquina (Ottawa-I, Paderborn-C),
+  validado en los dos bancos. Modo entre máquinas (Ottawa-II, Paderborn-A/B) = **no validado, experimental, no
+  recomendado**: funcionó en Ottawa-II y falló en Paderborn-A/B; la API avisará si la línea base no es de la misma
+  máquina y condición. El valor de Rotorscope es calibrar cualquier detector frente a la historia sana de la máquina,
+  avisar fuera de validez y abstenerse; no un detector superior. En Paderborn el mejor detector fue la envolvente con
+  banda por curtosis espectral. Escrito en BENCHMARK.md ("Modos de uso", generado desde `results/`).
+- **Licencias**: Paderborn CC BY-NC 4.0 (no comercial), Ottawa CC BY 4.0; implicaciones en DATA.md §4 y README.
+- **PROTOCOL_v5** (redactado y guardado; nada evaluado): (a) variante leave-one-healthy-bearing-out en Paderborn-A;
+  (b) exclusión de bandas de interferencia eléctrica (por defecto en Paderborn 16 kHz ± 1 kHz), motivada por S4 y
+  por tanto no independiente en Paderborn; (c) velocidad medida de Paderborn (canal `speed`, comprobado en la
+  estructura) y, si falta, estimación con los armónicos 1×–5×; (d) combinado de 3 detectores (RMS, Mahalanobis,
+  env_sk) con p mínima 3/(n+1).

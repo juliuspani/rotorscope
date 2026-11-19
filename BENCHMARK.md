@@ -91,6 +91,20 @@ Proporción de rodamientos con mediana sano < en desarrollo < fallo. **No es una
 | envolvente, banda fija | 1/15 (0,07 [0,00; 0,32]) | 3/15 (0,20 [0,04; 0,48]) | 3/15 (0,20 [0,04; 0,48]) | 3/15 (0,20 [0,04; 0,48]) |
 | XGBoost source-only | 1/15 (0,07 [0,00; 0,32]) | 2/15 (0,13 [0,02; 0,40]) | 2/15 (0,13 [0,02; 0,40]) | 2/15 (0,13 [0,02; 0,40]) |
 
+## Modos de uso
+
+**Modo principal (validado en los dos bancos): línea base de la propia máquina.** El detector se calibra con la historia sana de la MISMA máquina en la MISMA condición (Ottawa escenario I; Paderborn escenario C).
+- Ottawa-I (15 rodamientos): FPR por ventana con α = 0,05 de Mahalanobis 0,03 [0,01; 0,05], RMS 0,03 [0,01; 0,06]; violaciones: ninguna.
+- Paderborn-C (6 rodamientos sanos, 4 condiciones): FPR por ventana del combinado con α = 0,05 = 1500 rpm · 0,7 Nm · 1000 N 0,05 [0,03; 0,07]; 900 rpm · 0,7 Nm · 1000 N 0,06 [0,04; 0,08]; 1500 rpm · 0,1 Nm · 1000 N 0,06 [0,02; 0,14]; 1500 rpm · 0,7 Nm · 400 N 0,09 [0,04; 0,15]; violaciones: ninguna.
+
+**Modo entre máquinas (línea base de OTRAS máquinas o de otra condición): NO validado — experimental, no recomendado.**
+- Ottawa-II funcionó (alarma por grabación C3 del combinado: falsas alarmas 1/15 (0,07 [0,00; 0,32]), detecta 'fallo' 15/15 (1,00 [0,78; 1,00])).
+- Paderborn-A/B falló: con la calibración en otros 2 rodamientos sanos, el combinado dio alarma en 0,98 [0,93; 1,00] de las mediciones de rodamientos sanos nuevos (A, 1500 rpm · 0,7 Nm · 1000 N), y en B los 12 pares de condiciones violan la validez. La recalibración en la condición nueva no lo arregla.
+- La API deberá avisar cuando la línea base no sea de la misma máquina y condición.
+
+**Qué aporta Rotorscope:** calibrar cualquier detector frente a la historia sana de la máquina (p-valores conformales con hipótesis explícitas), avisar cuando se usa fuera de su validez y abstenerse en la identificación. No es un detector superior.
+- En Paderborn el mejor detector fue la **envolvente con banda por curtosis espectral** (A, 1500 rpm · 0,7 Nm · 1000 N: AUROC p en daño real 0,94 [0,80; 1,00], FPR por medición 0,00 [0,00; 0,00]), no el combinado de Rotorscope.
+
 ## Paderborn (banco independiente, Paso 4)
 
 Generado desde `results/s4` (commit de evaluación `1f2eadd`, `PROTOCOL.md` v4). KAt Bearing DataCenter (Universität Paderborn, CC BY-NC 4.0): 32 rodamientos 6203 — 6 sanos (1 línea base, 2 calibración, 3 test), 12 con daño artificial y 14 con daño real —, 4 condiciones, 20 mediciones de 4 s por rodamiento y condición. IC 95 %: bootstrap jerárquico (rodamientos y mediciones). Alarma por medición con α = 0,05.

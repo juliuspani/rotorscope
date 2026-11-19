@@ -191,3 +191,19 @@ confusión entre "daño" y "sin rodar" en los artificiales.
 Fabricantes: IBU 15, MTK 11, FAG 6. Fuente de cada fila: `<código>.pdf` dentro de `<código>.rar`. En los FAG la
 frecuencia de la bola (BSF) coincide casi exactamente con 2·f_eje: la evidencia de bola no se puede separar del
 segundo armónico del eje (consecuencia en PROTOCOL_v4).
+
+## 4. Licencias de los datos e implicaciones (2026-11-19)
+
+| Dataset | Rol | Licencia | Uso comercial |
+|---|---|---|---|
+| CWRU Bearing Data Center | desarrollo | sin licencia explícita en la web; uso académico habitual con cita | no aclarado: consultar a Case Western antes de cualquier uso comercial |
+| Ottawa UORED-VAFCLS | test (S1–S3) | **CC BY 4.0** | permitido, con atribución (citar a Sehri, Dumond y Bouchard, 2023) |
+| Paderborn KAt DataCenter | test (S4) | **CC BY-NC 4.0** | **no permitido** sin permiso de los autores (Lessmeier et al., 2016) |
+
+Implicaciones:
+- Rotorscope (código MIT) no redistribuye ningún dataset: `data/` está en `.gitignore` y cada usuario descarga los datos
+  de su fuente oficial.
+- Los resultados publicados (números, figuras) derivados de Paderborn son de uso académico. Un uso comercial futuro
+  (p. ej. un producto o un servicio que se apoye en el benchmark de Paderborn, o modelos entrenados con esos datos)
+  exige pedir permiso a la Universität Paderborn o rehacer esa validación con datos con licencia comercial.
+- Ottawa sí permite uso comercial con atribución. CWRU debe aclararse con su fuente antes de usarlo comercialmente.

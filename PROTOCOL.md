@@ -433,3 +433,64 @@ sus resultados siguen publicados en `results/s1`–`results/s3`.
 per_window.parquet, per_measurement.parquet, identification_rows.parquet, config.yaml, data_versions.json,
 git_hash.txt, figuras). BENCHMARK.md
 añade la sección Paderborn generada desde `results/s4`.
+
+## PROTOCOL_v5 (2026-11-19) — decisiones de Julián tras el REVISAR de S4 (para los pasos siguientes)
+
+Redactado y guardado en git SIN evaluar nada. S1–S4 (v1–v4) no cambian y sus resultados siguen publicados en
+`results/s1`–`results/s4`. Lo que aquí se re-evalúe en Paderborn **no es independiente**: estas reglas se motivaron al
+ver los resultados de S4. La evaluación de v5 se hará en un paso posterior, con su propia sección de ejecución y su
+propia carpeta (`results/s4_v5/`), tras implementarla y con el visto bueno de Julián.
+
+### Cambio de mensaje del producto (no cambia ningún dato)
+- **Modo principal = línea base de la propia máquina** (Ottawa escenario I, Paderborn escenario C): validado en los dos
+  bancos.
+- **Modo entre máquinas** (Ottawa II, Paderborn A/B): **no validado; experimental, no recomendado**. Funcionó en
+  Ottawa-II y falló en Paderborn-A/B. La API avisará cuando la línea base no sea de la misma máquina y condición.
+- El valor de Rotorscope es calibrar cualquier detector frente a la historia sana de la máquina, avisar fuera de
+  validez y abstenerse; no ser un detector superior. En Paderborn el mejor detector fue la envolvente con banda por
+  curtosis espectral (BENCHMARK.md, "Modos de uso").
+
+### a) Variante leave-one-healthy-bearing-out en Paderborn-A (VARIANTE, no sustituye a A)
+- Para cada sano h ∈ {K001…K006} y cada condición c: los otros 5 sanos, ordenados por código, se reparten así:
+  posiciones 1 y 3 → **línea base** (2 rodamientos); posiciones 0, 2 y 4 → **calibración conformal** (3 rodamientos,
+  60 mediciones). Test = h y los 26 dañados en c. El combinado de 3 detectores (d) necesita n_cal ≥ 3/α − 1 = 59
+  calibraciones por medición: con 60, p mínima = 3/61 = 0,049.
+- Métricas de S4-A: FPR por medición en cada h (6 valores, uno por pliegue; IC por bootstrap jerárquico sobre los 6
+  sanos), validez por ventana, detección por medición de los dañados (media de los 6 pliegues por rodamiento dañado),
+  AUROC. Artificial y real por separado.
+- Sigue siendo **modo entre máquinas**: aunque mejore, no cambia que ese modo es experimental.
+
+### b) Exclusión de bandas de interferencia eléctrica conocidas — motivada por S4; re-evaluación en Paderborn NO independiente
+- Configuración `interference_bands: [(f_centro, margen)]`, vacía por defecto en general. **Por defecto en Paderborn:
+  [(16 000 Hz, 1 000 Hz)]**: la frecuencia de conmutación del inversor documentada (Lessmeier et al. 2016, §4.1:
+  "switching frequency of 16 kHz") con un margen igual a la frecuencia máxima del espectro de envolvente analizado
+  (1000 Hz). Justificación física: cualquier componente a menos de 1000 Hz de la portadora se demodula dentro del rango
+  de envolvente que se analiza (0–1000 Hz) y aparece como una "huella" falsa; uno más lejano cae fuera.
+- Regla: se descarta toda banda candidata de curtosis espectral que se solape con [f_centro − margen, f_centro +
+  margen] (y con sus armónicos por debajo de 0,9·fs/2). Afecta a la banda elegida para la detección (env_sk y la
+  feature de Mahalanobis) y para la identificación. La banda fija de 2–5 kHz no cambia.
+- Motivación declarada: en S4 la banda elegida para KA04 (14,6–18,2 kHz) contenía los 16 kHz y su espectro de
+  envolvente mostraba picos a múltiplos de ≈ 52,5 Hz que no son ni defecto ni eje (observación a posteriori).
+
+### c) Velocidad de giro
+- **Paderborn incluye la velocidad medida** (comprobado en la estructura de los ficheros: canal `speed` de `Y`, en rpm,
+  a 4 kHz; auditoría de S4: mediana 1498–1502 rpm y 899–900 rpm). En v5, f_eje = mediana del canal `speed` / 60, y la
+  incertidumbre σ_f = desviación típica del canal en la medición / 60 (fluctuación real de la velocidad durante los
+  4 s). Sustituye en Paderborn a la estimación espectral de v4 (σ_f mediana 0,20 Hz en S4, frente a ≤ 0,05 Hz supuesto).
+- Si un fichero no trae velocidad medida: **estimación con varios armónicos** del eje (1× a 5×) en lugar de uno:
+  f̂ = argmax en ±5 % de la referencia de Σ_{k=1..5} log P(k·f) (espectro de potencia medio de segmentos de 1 s),
+  con interpolación parabólica de esa suma; σ_f por bootstrap de segmentos (como v4). Se valida antes solo en CWRU
+  (desarrollo) y se reporta en Ottawa.
+- La tolerancia física de C1 (v4, b) no cambia: tol_k = max(2·Δf_bin, 3·k·σ_f).
+
+### d) Detector por defecto: combinado de 3 detectores
+- La **envolvente con banda por curtosis espectral (env_sk)** entra como detector de primera clase. Combinado por
+  defecto = **Bonferroni sobre RMS relativo, Mahalanobis y env_sk**: p = min(1, 3·min(p_RMS, p_Mah, p_envSK)), con los
+  tres p-valores de la MISMA línea base y calibración. Válido bajo cualquier dependencia (marginal, por ventana o por
+  medición, bajo intercambiabilidad). **p mínima = 3/(n_cal + 1)**: necesita n_cal ≥ 3/α − 1 = 59 para α = 0,05. En
+  Ottawa-I (20 ventanas) sigue sin ser alcanzable por el diseño del dataset.
+- El combinado de 2 detectores de S3/S4 se sigue reportando como referencia.
+
+### Qué no cambia
+Unidad independiente, bootstrap jerárquico, umbrales de identificación (z_min = 25, m_min = 5; se recalibran solo con
+CWRU si cambia la banda o la velocidad), reglas de decisión de S4 y figuras con la norma de CLAUDE.md.

@@ -169,6 +169,45 @@ def paderborn(s4: dict[str, Any], h4: str) -> list[str]:
     return L + [""]
 
 
+def modes(det: dict[str, Any], s4: dict[str, Any]) -> list[str]:
+    """Sección "Modos de uso" (decisión de Julián tras S4): qué modo está validado y cuál no, con números de results/."""
+    c0 = "N15_M07_F10"
+    oI = det["I"]["methods"]
+    oII = det["II"]["methods"]["combo"]["recording_alarm_c3"]
+    L = ["## Modos de uso", "",
+         "**Modo principal (validado en los dos bancos): línea base de la propia máquina.** El detector se calibra con "
+         "la historia sana de la MISMA máquina en la MISMA condición (Ottawa escenario I; Paderborn escenario C).",
+         f"- Ottawa-I (15 rodamientos): FPR por ventana con α = 0,05 de Mahalanobis {ci(oI['rotorscope']['by_alpha']['0.05']['validity'])}"
+         f", RMS {ci(oI['rms']['by_alpha']['0.05']['validity'])}; violaciones: "
+         f"{'sí' if any(oI[m]['by_alpha']['0.05']['validity']['violation'] for m in ('rotorscope', 'rms')) else 'ninguna'}."]
+    if s4:
+        C = s4["C"]
+        L.append("- Paderborn-C (6 rodamientos sanos, 4 condiciones): FPR por ventana del combinado con α = 0,05 = "
+                 + "; ".join(f"{COND_ES[c]} {ci(C[c]['combo']['healthy']['validity']['0.05'])}" for c in C)
+                 + "; violaciones: " + ("sí" if any(C[c]["combo"]["healthy"]["validity"][a]["violation"]
+                                                     for c in C for a in C[c]["combo"]["healthy"]["validity"])
+                                          else "ninguna") + ".")
+    L += ["", "**Modo entre máquinas (línea base de OTRAS máquinas o de otra condición): NO validado — experimental, no "
+          "recomendado.**",
+          f"- Ottawa-II funcionó (alarma por grabación C3 del combinado: falsas alarmas {cp(oII['unit_fpr'])}, detecta "
+          f"'fallo' {cp(oII['detect_faulty'])})."]
+    if s4:
+        A = s4["A"][c0]["methods"]
+        L += [f"- Paderborn-A/B falló: con la calibración en otros 2 rodamientos sanos, el combinado dio alarma en "
+              f"{ci(A['combo']['measurement_fpr'])} de las mediciones de rodamientos sanos nuevos (A, {COND_ES[c0]}), "
+              "y en B los 12 pares de condiciones violan la validez. La recalibración en la condición nueva no lo arregla.",
+              "- La API deberá avisar cuando la línea base no sea de la misma máquina y condición."]
+    L += ["", "**Qué aporta Rotorscope:** calibrar cualquier detector frente a la historia sana de la máquina (p-valores "
+          "conformales con hipótesis explícitas), avisar cuando se usa fuera de su validez y abstenerse en la "
+          "identificación. No es un detector superior."]
+    if s4:
+        e = s4["A"][c0]["methods"]["env_sk"]
+        L.append(f"- En Paderborn el mejor detector fue la **envolvente con banda por curtosis espectral** (A, {COND_ES[c0]}: "
+                 f"AUROC p en daño real {ci(e['auroc_p']['real'])}, FPR por medición {ci(e['measurement_fpr'])}), no el "
+                 "combinado de Rotorscope.")
+    return L + [""]
+
+
 def main() -> None:
     s1, h1 = load("s1")
     s2, h2 = load("s2")
@@ -210,6 +249,7 @@ def main() -> None:
          "## Severidad ordinal", "",
          "Proporción de rodamientos con mediana sano < en desarrollo < fallo. **No es una severidad calibrada.**", "",
          *severity(det), "",
+         *modes(det, s4),
          *(paderborn(s4, h4) if has4 else []),
          "## Qué NO demuestra", "",
          "- Nada a nivel industrial: es validación de nivel 1–2 (bancos de laboratorio, fallos acelerados o sembrados).",
