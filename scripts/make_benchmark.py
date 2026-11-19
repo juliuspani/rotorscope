@@ -320,6 +320,35 @@ def paderborn_v5(r: dict[str, Any], h: str) -> list[str]:
     return L
 
 
+S7_ARM = {"real": "velocidad conocida", "estimated": "velocidad estimada (con rpm_uncertain)",
+          "estimated_no_rule": "velocidad estimada, sin rpm_uncertain"}
+
+
+def speed_s7(r: dict[str, Any], h: str) -> list[str]:
+    L = ["## Velocidad de giro estimada a partir de la nominal (Paso 7)", "",
+         f"Generado desde `results/s7` (commit `{h}`, `PROTOCOL.md` §S7, PROTOCOL_v6 a). Estimador de un pico en ±5 % de "
+         "la velocidad nominal (CWRU: la de su documentación por carga; Ottawa: 1750 rpm; Paderborn: la de cada "
+         "condición). El error se mide solo donde la velocidad es conocida. CWRU es el conjunto de desarrollo. "
+         "**Descriptivo.**", "",
+         "| fuente | grabaciones / unidades | error absoluto mediano, Hz [IC] | p90 / máx., Hz | errores > 1 % | |error| ≤ 3σ_f [IC] | máximo en el borde |",
+         "|---|---|---|---|---|---|---|"]
+    for src, v in r["speed"].items():
+        ab = v["abs_err_hz"]
+        L.append(f"| {src} | {v['n_recordings']} / {v['n_units']} | {ci(v['median_abs_err_hz'], 'point')} | "
+                 f"{_c(ab['p90'], 3)} / {_c(ab['max'], 2)} | {v['n_large']} | {ci(v['within_3sigma'], 'point')} | "
+                 f"{v['n_at_edge']} |")
+    L += ["", "Identificación con la alarma supuesta (grabaciones con defecto): cobertura y precisión condicionada con "
+          "velocidad conocida frente a estimada.", "",
+          "| fuente | brazo | cobertura [IC] | precisión condicionada [IC] |", "|---|---|---|---|"]
+    for src, v in r["identification"].items():
+        for arm, lab in S7_ARM.items():
+            L.append(f"| {src} | {lab} | {ci(v[arm]['coverage'], 'point')} | {ci(v[arm]['precision'], 'point')} |")
+        d = v["estimated_minus_real"]
+        L.append(f"| {src} | diferencia pareada (estimada − conocida) | {ci(d['coverage'], 'point')} | "
+                 f"{ci(d['precision'], 'point')} |")
+    return L + ["", "Detalle por grabación y por unidad en `results/s7/`.", ""]
+
+
 def v6_verdict(mean: float, violation: bool, n: int, alpha: float) -> str:
     """Regla de validez de falsas alarmas de PROTOCOL_v6 b (no retroactiva)."""
     if violation:
@@ -378,6 +407,8 @@ def main() -> None:
     s5, h5 = load("s5") if has5 else ({}, "")
     has45 = (ROOT / "results" / "s4_v5" / "metrics.json").exists()
     s45, h45 = load("s4_v5") if has45 else ({}, "")
+    has7 = (ROOT / "results" / "s7" / "metrics.json").exists()
+    s7, h7 = load("s7") if has7 else ({}, "")
     L = [f"# BENCHMARK {'v3' if has5 else 'v2' if has4 else 'v1'} — Rotorscope", "",
          "Generado por `scripts/make_benchmark.py` a partir de `results/` (ningún número escrito a mano). Commits de "
          f"evaluación: S1 `{h1}`, S2 `{h2}`, S3 `{h3}`" + (f", S4 `{h4}`" if has4 else "")
@@ -417,6 +448,7 @@ def main() -> None:
          *(paderborn(s4, h4) if has4 else []),
          *(ims(s5, h5) if has5 else []),
          *(paderborn_v5(s45, h45) if has45 else []),
+         *(speed_s7(s7, h7) if has7 else []),
          *(v6_note(s3, s4, s5, s45) if has4 and has5 else []),
          "## Qué NO demuestra", "",
          "- Nada a nivel industrial: es validación de nivel 1–2 (bancos de laboratorio, fallos acelerados o sembrados).",
