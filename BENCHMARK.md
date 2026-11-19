@@ -225,6 +225,56 @@ Los snapshots no son continuos, hay dependencia temporal (el IC de Poisson es op
 
 **Sensibilidad (ensayo 3 con los 6324 ficheros del archivo, no solo los documentados):** con otra línea base (primer 10 % de todos) el combinado avisa 149,7 h antes del último fichero, pero da 22 eventos en la fase sana de los 3 rodamientos que no fallan (1263,4 h). Las falsas alarmas dependen mucho del tramo elegido como línea base.
 
+## Paderborn con PROTOCOL_v5 (anexo, **no independiente**)
+
+Generado desde `results/s4_v5` (commit `e757e6f`, `PROTOCOL.md` §S4_v5). **No es una prueba independiente**: las reglas de v5 se motivaron al ver S4 en estos mismos datos. Configuración v5: combinado de 3 detectores, exclusión de 16 kHz ± 1 kHz en la banda de envolvente, velocidad medida en la identificación y variante leave-one-healthy-out (LOHO) de Paderborn-A (en cada pliegue: 1 sano de test, 2 de línea base y 3 de calibración). Sigue siendo **modo entre máquinas**.
+
+### LOHO: falsas alarmas por medición en sanos dejados fuera y detección por medición (α = 0,05)
+
+| condición | método | FPR por medición [IC] | FPR por ventana [IC] | detección daño artificial | detección daño real | AUROC p, daño real |
+|---|---|---|---|---|---|---|
+| N15_M07_F10 | **Rotorscope v5 (RMS + Mahalanobis + envolvente SK)** | 0,32 [0,00; 0,67] | 0,18 [0,01; 0,42] | 0,85 [0,76; 0,94] | 0,98 [0,95; 1,00] | 0,84 [0,66; 1,00] |
+| N15_M07_F10 | Bonferroni RMS + Mahalanobis | 0,32 [0,00; 0,67] | 0,19 [0,00; 0,44] | 0,31 [0,12; 0,54] | 0,57 [0,36; 0,78] | 0,65 [0,40; 0,88] |
+| N15_M07_F10 | RMS relativo | 0,17 [0,00; 0,50] | 0,09 [0,00; 0,28] | 0,17 [0,00; 0,42] | 0,29 [0,08; 0,51] | 0,60 [0,34; 0,85] |
+| N15_M07_F10 | Mahalanobis S1 | 0,17 [0,00; 0,50] | 0,14 [0,00; 0,41] | 0,30 [0,12; 0,52] | 0,60 [0,40; 0,79] | 0,75 [0,53; 0,93] |
+| N15_M07_F10 | envolvente, banda por SK | 0,18 [0,00; 0,52] | 0,11 [0,01; 0,27] | 0,74 [0,58; 0,88] | 0,84 [0,65; 0,99] | 0,83 [0,62; 1,00] |
+| N09_M07_F10 | **Rotorscope v5 (RMS + Mahalanobis + envolvente SK)** | 0,25 [0,00; 0,60] | 0,22 [0,01; 0,54] | 0,84 [0,70; 0,94] | 0,90 [0,74; 0,99] | 0,83 [0,62; 0,99] |
+| N09_M07_F10 | Bonferroni RMS + Mahalanobis | 0,23 [0,00; 0,57] | 0,22 [0,00; 0,55] | 0,26 [0,16; 0,41] | 0,29 [0,18; 0,43] | 0,51 [0,29; 0,72] |
+| N09_M07_F10 | RMS relativo | 0,07 [0,00; 0,21] | 0,05 [0,00; 0,11] | 0,08 [0,00; 0,25] | 0,07 [0,00; 0,21] | 0,41 [0,17; 0,68] |
+| N09_M07_F10 | Mahalanobis S1 | 0,23 [0,00; 0,57] | 0,22 [0,00; 0,56] | 0,26 [0,17; 0,39] | 0,32 [0,20; 0,45] | 0,59 [0,35; 0,82] |
+| N09_M07_F10 | envolvente, banda por SK | 0,18 [0,00; 0,52] | 0,13 [0,01; 0,34] | 0,77 [0,57; 0,92] | 0,83 [0,63; 0,98] | 0,82 [0,60; 0,98] |
+| N15_M01_F10 | **Rotorscope v5 (RMS + Mahalanobis + envolvente SK)** | 0,22 [0,00; 0,56] | 0,16 [0,01; 0,40] | 0,88 [0,84; 0,92] | 0,95 [0,89; 0,99] | 0,88 [0,70; 0,99] |
+| N15_M01_F10 | Bonferroni RMS + Mahalanobis | 0,22 [0,00; 0,56] | 0,15 [0,01; 0,38] | 0,26 [0,06; 0,49] | 0,48 [0,28; 0,69] | 0,66 [0,43; 0,87] |
+| N15_M01_F10 | RMS relativo | 0,03 [0,00; 0,11] | 0,05 [0,00; 0,11] | 0,17 [0,00; 0,42] | 0,35 [0,13; 0,57] | 0,64 [0,39; 0,85] |
+| N15_M01_F10 | Mahalanobis S1 | 0,22 [0,00; 0,56] | 0,16 [0,00; 0,42] | 0,26 [0,09; 0,48] | 0,58 [0,37; 0,78] | 0,72 [0,48; 0,92] |
+| N15_M01_F10 | envolvente, banda por SK | 0,18 [0,00; 0,52] | 0,14 [0,01; 0,36] | 0,71 [0,53; 0,85] | 0,81 [0,62; 0,95] | 0,86 [0,64; 0,99] |
+| N15_M07_F04 | **Rotorscope v5 (RMS + Mahalanobis + envolvente SK)** | 0,18 [0,00; 0,51] | 0,17 [0,02; 0,38] | 0,83 [0,75; 0,91] | 0,95 [0,89; 0,99] | 0,90 [0,72; 1,00] |
+| N15_M07_F04 | Bonferroni RMS + Mahalanobis | 0,18 [0,00; 0,51] | 0,18 [0,00; 0,41] | 0,33 [0,13; 0,56] | 0,59 [0,39; 0,79] | 0,72 [0,49; 0,91] |
+| N15_M07_F04 | RMS relativo | 0,18 [0,00; 0,51] | 0,09 [0,00; 0,25] | 0,17 [0,00; 0,42] | 0,31 [0,09; 0,55] | 0,60 [0,35; 0,81] |
+| N15_M07_F04 | Mahalanobis S1 | 0,18 [0,00; 0,51] | 0,14 [0,00; 0,40] | 0,33 [0,15; 0,55] | 0,67 [0,47; 0,84] | 0,79 [0,55; 0,95] |
+| N15_M07_F04 | envolvente, banda por SK | 0,18 [0,00; 0,52] | 0,12 [0,01; 0,31] | 0,69 [0,51; 0,83] | 0,79 [0,60; 0,94] | 0,82 [0,60; 0,99] |
+
+### Identificación (velocidad medida, banda sin 16 kHz; regla C1 física)
+
+| condición | grupo | rodamientos | cobertura | precisión condicionada |
+|---|---|---|---|---|
+| N15_M07_F10 | real_single | 11 | 0,10 [0,00; 0,28] | 1,00 [1,00; 1,00] |
+| N15_M07_F10 | artificial | 12 | 0,16 [0,00; 0,39] | 1,00 [1,00; 1,00] |
+| N15_M07_F10 | multiple | 3 | 0,00 [0,00; 0,00] | — |
+| N09_M07_F10 | real_single | 11 | 0,00 [0,00; 0,00] | — |
+| N09_M07_F10 | artificial | 12 | 0,00 [0,00; 0,00] | — |
+| N09_M07_F10 | multiple | 3 | 0,00 [0,00; 0,00] | — |
+| N15_M01_F10 | real_single | 11 | 0,07 [0,00; 0,20] | 1,00 [1,00; 1,00] |
+| N15_M01_F10 | artificial | 12 | 0,16 [0,00; 0,39] | 1,00 [1,00; 1,00] |
+| N15_M01_F10 | multiple | 3 | 0,00 [0,00; 0,00] | — |
+| N15_M07_F04 | real_single | 11 | 0,00 [0,00; 0,00] | — |
+| N15_M07_F04 | artificial | 12 | 0,16 [0,00; 0,40] | 1,00 [1,00; 1,00] |
+| N15_M07_F04 | multiple | 3 | 0,00 [0,00; 0,00] | — |
+
+**¿Cambia la conclusión sobre el modo entre máquinas?** Regla fijada antes de ejecutar: Se cumplen las condiciones fijadas en §S4_v5 en las 4 condiciones. Como el anexo no es independiente, esto **no** convierte el modo entre máquinas en recomendable: solo justifica una prueba independiente de la variante LOHO.
+
+**Lectura honesta (añadida tras ver el resultado; no cambia la regla):** el criterio era débil. Con solo 6 sanos, el IC del FPR por medición va de 0 a más del 50 %, así que "sin violación" (límite inferior ≤ 5 %) se cumple casi siempre. Las estimaciones puntuales del FPR por medición del combinado son 32 %, 25 %, 22 %, 18 % en las 4 condiciones, frente al 5 % prometido. Hay sanos en alarma en ≥ 90 % de sus mediciones en alguna condición: K001 (90 %; 0 %; 0 %; 0 %), K002 (100 %; 100 %; 100 %; 100 %). Mejora mucho frente a S4-A (98 %), pero **el modo entre máquinas sigue sin ser recomendable**: un sano nuevo puede quedar en alarma permanente.
+
 ## Qué NO demuestra
 
 - Nada a nivel industrial: es validación de nivel 1–2 (bancos de laboratorio, fallos acelerados o sembrados).

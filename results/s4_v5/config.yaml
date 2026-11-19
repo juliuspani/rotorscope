@@ -1,0 +1,90 @@
+alpha_op: 0.05
+f_max_env: 1000.0
+id_majority_folds: 4
+interference_bands:
+- - 16000.0
+  - 1000.0
+loho_baseline_pos:
+- 1
+- 3
+loho_calibration_pos:
+- 0
+- 2
+- 4
+methods:
+- combo3
+- combo
+- rms
+- rotorscope
+- env_sk
+per_window_methods:
+- rms
+- rotorscope
+- env_sk
+primary: combo3
+protocol: PROTOCOL.md §S4_v5 (anexo, no independiente; configuración PROTOCOL_v5)
+s4_config:
+  C_blocks:
+    baseline:
+    - 1
+    - 10
+    calibration:
+    - 11
+    - 15
+    test:
+    - 16
+    - 20
+  alpha_op: 0.05
+  alphas:
+  - 0.01
+  - 0.05
+  - 0.1
+  baseline_bearings:
+  - K001
+  c1_thresholds:
+    fixed2pct:
+      m_min: 5.0
+      z_min: 25.0
+    physical:
+      m_min: 5.0
+      z_min: 25.0
+  calibration_bearings:
+  - K002
+  - K003
+  conditions:
+  - N15_M07_F10
+  - N09_M07_F10
+  - N15_M01_F10
+  - N15_M07_F04
+  majority: 0.5
+  methods:
+  - rotorscope
+  - rms
+  - combo
+  - kurtosis
+  - env_sk
+  - env_fixed
+  - xgb_source
+  min_coverage: 0.3
+  min_detection_nogo: 0.5
+  n_boot: 2000
+  noninferiority_margin: 0.05
+  primary: combo
+  primary_condition: N15_M07_F10
+  protocol: PROTOCOL.md v4 (S4)
+  reference: rms
+  seed: 20261118
+  severity_methods:
+  - rms
+  - rotorscope
+  shaft_k_max: 10
+  speed_boot: 200
+  speed_rel_window: 0.05
+  speed_seg_s: 1.0
+  test_healthy:
+  - K004
+  - K005
+  - K006
+  win_s: 0.1
+seed: 20261118
+win_s: 0.1

@@ -275,3 +275,21 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
     estimador v4, que funciona en CWRU, más `rpm_uncertain`; S7 evaluaría ese caso en CWRU, Ottawa y Paderborn;
   - (B) otro diseño de estimador sin referencia (p. ej. con el canal de corriente o con cepstrum), con su propio
     desarrollo en CWRU.
+
+### 2026-11-19 · Anexo S4_v5 ejecutado una vez (Paderborn con PROTOCOL_v5, no independiente)
+
+- `bench.final --step s4_v5` se ejecutó **una vez** (commit `e757e6f`). Escribió `metrics.json`, `per_measurement.parquet`,
+  `per_window.parquet`, `identification_rows.parquet`, `config.yaml` y `data_versions.json`. Después **falló al escribir
+  `report.md`**: la plantilla pedía la clave `mean` en la cobertura, que se guarda como `point`.
+  - Se corrigió solo la plantilla y se generó `report.md` desde `metrics.json` con `--step s4_v5 --report-only`, que
+    no evalúa nada y comprueba que `metrics.json` no cambia.
+  - Ningún número cambió.
+- **Resultado según la regla fijada**: "se cumplen las condiciones" en las 4 condiciones. Por tanto, solo justifica una
+  prueba independiente de LOHO.
+- **Lectura honesta, añadida tras ver el resultado** (en BENCHMARK.md, sin cambiar la regla): el criterio era débil,
+  porque con 6 sanos el límite inferior del IC es casi siempre 0.
+  - El FPR puntual por medición del combinado es del 18–32 %.
+  - K002 está en alarma en el 100 % de sus mediciones en las 4 condiciones.
+  - **El modo entre máquinas sigue sin ser recomendable.**
+  - Para futuros protocolos con pocos sanos, mejor fijar también un límite para la estimación puntual (o el límite
+    superior). Decide Julián.

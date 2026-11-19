@@ -5,6 +5,66 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 
 ---
 
+## 2026-11-19 · Decisiones (Pasos 5–6) · Anexo Paderborn v5 · Paso 7 · **BLOQUEADO** (Paso 7: velocidad sin referencia)
+
+**Parte 1 — decisiones de Julián (hecho)**
+- DECISIONS.md: se aceptan las del Paso 6 (Rüger r = n/2, carga solo si se conoce en las dos, aviso de pocas
+  ventanas) y las tres de S5 (snapshot = Rüger n/r·p₍ᵣ₎ con n = 10 y r = 5).
+- El aviso a ~600 h del rodillo del ensayo 1 de IMS se marca **"ambiguo"** en BENCHMARK.md, con las dos lecturas. Es
+  un cambio de presentación en `scripts/make_benchmark.py`; `results/s5` no se toca.
+- No se contacta con NASA.
+- **Adenda de PROTOCOL_v5**: un aviso cuenta para la antelación solo si se mantiene hasta el fallo (sin huecos > 24 h
+  entre eventos ni hasta el final). Commit `6c71c14`; hash en DECISIONS.
+
+**Parte 2 — anexo "Paderborn con PROTOCOL_v5 (no independiente)" (hecho, una ejecución)**
+- §S4_v5 guardado antes de ejecutar (`64a28e1`, hash en DECISIONS). Se ejecutó una vez → `results/s4_v5/`; apartado
+  separado en BENCHMARK.md.
+- **Incidencia**: la ejecución guardó todas las métricas y falló al escribir `report.md` (error de plantilla).
+  `report.md` se generó desde `metrics.json` con `--report-only`, sin reevaluar.
+- **Resultados** (LOHO: 1 sano de test, 2 de línea base, 3 de calibración; 4 condiciones):
+  - El combinado v5 detecta el daño real en el 90–98 % de las mediciones y el artificial en el 83–88 %.
+  - En S4-A (combinado de 2) era real 0,85 con FPR 0,98.
+  - **FPR por medición en los sanos dejados fuera: 18–32 %** (IC hasta ~67 %). **K002 está en alarma el 100 % en las 4
+    condiciones.**
+  - La validez en C (mismo rodamiento) se mantiene sin violaciones.
+  - La identificación con velocidad medida y sin 16 kHz tiene cobertura 0–16 % y precisión 1,00 cuando contesta.
+- **Interpretación**: la regla fijada dice "se cumplen las condiciones", lo que solo justifica una prueba
+  independiente. Pero el criterio era débil (con 6 sanos el IC empieza en 0). **La conclusión no cambia: el modo entre
+  máquinas sigue sin ser recomendable.**
+
+**Parte 3 — Paso 7 (BLOQUEADO en la estimación sin referencia)**
+- **Dos intentos honestos de estimar la velocidad sin tacómetro ni nominal fallan en CWRU** (desarrollo;
+  `scripts/dev_s7_blind_speed.py` → `results/dev/s7_blind_speed.json`):
+  - (1) peine 1×–5× de v5 c: error mediano 56,7 Hz (elige ≈ 3× la velocidad);
+  - (2) peine blanqueado con todos los armónicos hasta 500 Hz: 17–57 Hz (elige subarmónicos o múltiplos).
+- Con referencia nominal ± 5 %:
+  - el estimador v4 de un pico tiene un error mediano de 0,008 Hz;
+  - el de varios armónicos de v5 c tiene 0,19 Hz, y su σ subestima el error.
+  Es decir, **v5 c no pasa su validación en CWRU**.
+- No se congeló §S7 ni se ejecutó `bench.final`, para no evaluar un estimador que falla en desarrollo.
+- **En `main`**: la regla **`rpm_uncertain`** (`physics.rpm_uncertain` + `identify`), aplicada en la API. Hay abstención
+  si la incertidumbre σ_f solapa las bandas de dos defectos o de un defecto y un armónico del eje (tolerancia física
+  de v4), y solo si ese solape lo causa la incertidumbre; también con σ_f no finito o con f̂ en el borde. Tiene tests.
+  Con `rpm=None` la API sigue sin identificar (`rpm_missing`).
+- **Borrador** en la rama `paso7-borrador`: estimador a ciegas, API con `rpm=None` y módulo S7.
+
+**Calidad**: ruff, mypy --strict, 77 tests y cobertura del núcleo 95 %.
+
+**CI**: ver la línea de abajo (se añade tras el push).
+
+**Decisiones pendientes para Julián**
+1. Paso 7, una de dos:
+   - (A) pedir una velocidad aproximada (`--rpm-nominal`, de placa) y estimar la real en ±5 % con el estimador v4,
+     que funciona en CWRU; luego S7 se evalúa así en CWRU, Ottawa y Paderborn;
+   - (B) otro estimador sin referencia (canal de corriente, cepstrum…), con su propio desarrollo.
+2. ¿Se retira de v5 c el estimador de varios armónicos? No pasó su validación en CWRU.
+3. Para protocolos con pocos sanos, ¿se fija un límite para el FPR puntual o para el límite superior, y no solo para
+   el inferior?
+
+**Siguiente paso**: tras la decisión (A/B), terminar el Paso 7 (§S7 antes de evaluar, una ejecución, `results/s7/`).
+
+---
+
 ## 2026-11-19 · Paso 6 (API, CLI e informe HTML) · **COMPLETADO**
 
 **Hecho**

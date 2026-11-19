@@ -305,7 +305,18 @@ def paderborn_v5(r: dict[str, Any], h: str) -> list[str]:
         for g, sm in groups.items():
             L.append(f"| {c} | {g} | {sm['n_units']} | {ci(sm['coverage'], 'point')} | "
                      f"{ci(sm['precision'], 'point')} |")
-    L += ["", f"**¿Cambia la conclusión sobre el modo entre máquinas?** {r['interpretation']}", ""]
+    fpr = {c: blk["methods"]["combo3"]["measurement_fpr"]["mean"] for c, blk in r["loho"].items()}
+    always = sorted({h for c, d in r["loho_fold_fpr"].items() for h, v in d.items() if v >= 0.9})
+    always_txt = ", ".join(f"{h} ({'; '.join(_c(100 * r['loho_fold_fpr'][c][h], 0) + ' %' for c in r['loho_fold_fpr'])})"
+                           for h in always)
+    L += ["", f"**¿Cambia la conclusión sobre el modo entre máquinas?** Regla fijada antes de ejecutar: {r['interpretation']}",
+          "", "**Lectura honesta (añadida tras ver el resultado; no cambia la regla):** el criterio era débil. Con solo 6 "
+          "sanos, el IC del FPR por medición va de 0 a más del 50 %, así que \"sin violación\" (límite inferior ≤ 5 %) se "
+          "cumple casi siempre. Las estimaciones puntuales del FPR por medición del combinado son "
+          + ", ".join(f"{_c(100 * v, 0)} %" for v in fpr.values())
+          + " en las 4 condiciones, frente al 5 % prometido. Hay sanos en alarma en ≥ 90 % de sus mediciones en "
+          f"alguna condición: {always_txt}. Mejora mucho frente a S4-A (98 %), pero **el modo entre máquinas sigue sin "
+          "ser recomendable**: un sano nuevo puede quedar en alarma permanente.", ""]
     return L
 
 
