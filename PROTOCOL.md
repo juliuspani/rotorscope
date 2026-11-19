@@ -681,3 +681,33 @@ no que el modo sea recomendable. Si no se cumplen, la conclusión no cambia.
 
 BENCHMARK.md tendrá un apartado separado, "Paderborn con PROTOCOL_v5 (no independiente)", generado desde
 `results/s4_v5`.
+
+## PROTOCOL_v6 (2026-11-19) — decisiones de Julián para el Paso 7 y los protocolos futuros
+
+Guardado en git ANTES de evaluar nada con estas reglas; su hash va en DECISIONS.md. No cambia ningún resultado
+publicado (`results/s1`–`results/s5`, `results/s4_v5`).
+
+### a) Se retira el estimador de varios armónicos de PROTOCOL_v5 c
+- El estimador Σ_{k=1..5} log P(k·f) en ±5 % de la referencia **se retira**. No pasó su validación en CWRU: error
+  mediano 0,19 Hz frente a 0,008 Hz del estimador de un pico, y σ_f subestimada (solo el 39 % de los errores quedan
+  dentro de ±3σ_f) (`scripts/dev_s7_blind_speed.py` → `results/dev/s7_blind_speed.json`). No se usó en ningún
+  resultado.
+- **Alternativa cuando no hay velocidad medida = estimador de un pico de PROTOCOL_v4 (a)**
+  (`rotorscope.speed.estimate_shaft_frequency`):
+  - f̂ es el máximo del espectro de potencia medio (segmentos de 1 s, Hann, relleno ×16, señal bajada a ≈ 2 kHz) en
+    ±5 % de la **velocidad nominal** (de placa o consigna del variador), con interpolación parabólica;
+  - σ_f se obtiene por bootstrap de 200 réplicas de los segmentos.
+- No se implementa la estimación a ciegas (sin referencia): dos intentos fallaron en CWRU (DECISIONS.md, Paso 7). El
+  borrador queda en la rama `paso7-borrador`, sin usar.
+- En Paderborn con velocidad medida no cambia nada: v5 c sigue usando el canal `speed`.
+
+### b) Regla de validez de las falsas alarmas (todos los protocolos futuros; no retroactiva)
+Una condición de validez de las falsas alarmas (FPR por ventana, por medición o por unidad, frente a α) **se cumple**
+solo si se dan las tres cosas:
+- (a) **no hay violación significativa**: el límite inferior del IC 95 % no supera α;
+- (b) el **valor puntual es ≤ 2α**;
+- (c) hay **≥ 10 unidades sanas** independientes.
+
+Si falla (b) o (c) sin que haya violación, el resultado es **"potencia insuficiente"**, no "cumple". Con violación
+significativa es "violación". BENCHMARK.md incluye una nota sobre cómo quedarían los resultados anteriores con esta
+regla, sin cambiar sus veredictos originales.

@@ -20,6 +20,9 @@ con abstención explícita. Industria primero; drones como extensión experiment
 8. Ningún número sin un script reejecutable con semilla. Si algo falla tras 2 intentos honestos: para, documenta y
    marca BLOQUEADO.
 9. Código mínimo: nada de abstracciones sin un segundo uso real. Tipado y tests en todo lo que va en src/.
+10. Validez de las falsas alarmas (protocolos desde el 2026-11-19; no retroactiva): una condición se cumple solo si
+    (a) no hay violación significativa, (b) el valor puntual ≤ 2α y (c) hay ≥ 10 unidades sanas. Si no, el
+    resultado es "potencia insuficiente", no "cumple".
 ## Figuras (todas, también las futuras)
 - Título en forma de pregunta sencilla ("¿Hay alarma? Rodamiento N"); subtítulo con el contexto (datos, escenario,
   cómo leerla: "por debajo de la línea = alarma").
