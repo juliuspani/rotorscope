@@ -13,7 +13,7 @@ Ejemplo completo con un fichero de Ottawa en 3 comandos: [`examples/quickstart.m
 
 ```bash
 rotorscope fit-baseline sano_1.wav sano_2.wav --rpm 1500 --asset-id bomba-7 -o base-bomba-7
-rotorscope diagnose medida.wav -b base-bomba-7 --rpm 1500 --asset-id bomba-7 --bearing 6205-2RS-SKF -o diag.json
+rotorscope diagnose medida.wav -b base-bomba-7 --rpm-nominal 1500 --asset-id bomba-7 --bearing 6205-2RS-SKF -o diag.json
 rotorscope report diag.json -o informe.html --lang es    # inglés por defecto
 ```
 
@@ -27,10 +27,15 @@ rotorscope report diag.json -o informe.html --lang es    # inglés por defecto
 - **Ventanas de calibración**: si la línea base no tiene suficientes para que el detector elegido pueda dar alarma con
   el α pedido, `diagnose` da error y dice el mínimo. El combinado necesita al menos 120 con α = 5 % (24 s de señal sana);
   cada detector solo, 40.
-- **Velocidad de giro**: la identificación necesita `--rpm`, aunque sea aproximada. Con ella, la velocidad real se
-  estima de la señal en ±5 % (f̂ ± σ_f). Si esa incertidumbre solapa las bandas de dos piezas, o de una pieza y el
-  giro del eje, contesta "no lo sé" (`rpm_uncertain`). Sin `--rpm` no identifica: la estimación sin ninguna
-  referencia falló en desarrollo (Paso 7, BLOQUEADO; ver DECISIONS.md).
+- **Velocidad de giro** (para identificar la pieza):
+  - `--rpm`: velocidad medida (tacómetro); se afina con la vibración en ±5 %.
+  - `--rpm-nominal`: velocidad de placa o consigna del variador. Sin `--rpm`, la real se estima de la vibración
+    en ±5 % de la nominal (estimador de un pico, PROTOCOL_v6), y el informe dice "velocidad estimada X ± Y rpm, a
+    partir de la nominal Z". Su error por banco está en `results/s7/report.md`.
+  - Si la incertidumbre de la velocidad solapa las bandas de dos piezas, o de una pieza y el giro del eje, la
+    respuesta es "no lo sé" (`rpm_uncertain`).
+  - **Sin ninguna de las dos**: hay alarma, pero la pieza no se identifica (`rpm_missing`) y la validez es "no
+    verificable". No hay estimación a ciegas: falló en desarrollo (DECISIONS.md, Paso 7).
 - El informe nunca da una "probabilidad de fallo": el p-valor conformal mide cuánto se parece la medición a la línea
   base sana, bajo hipótesis que el propio informe enumera.
 

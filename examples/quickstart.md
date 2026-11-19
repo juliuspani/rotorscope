@@ -60,6 +60,37 @@ Alarm: YES (conformal p-value 0.0392, α = 0.05, detector rms) · state: I don't
   simplest detector and it was as good as the best on Ottawa in BENCHMARK.md. Do not read the RMS result as "RMS is
   better".
 
+### Shaft speed: `--rpm`, `--rpm-nominal` or neither
+
+The part can only be identified if Rotorscope knows the shaft speed, at least roughly:
+
+- `--rpm 1819`: the **measured** speed (tachometer, or the speed column of the Ottawa file). Rotorscope refines it
+  from the vibration within ±5 %.
+- `--rpm-nominal 1750`: the **nameplate** speed, or the drive's set-point. Without `--rpm`, the real speed is
+  estimated from the vibration within ±5 % of the nominal, with its uncertainty. The report shows it ("estimated
+  speed X ± Y rpm, from the nominal Z") and uses that speed for the validity check.
+- **Neither**: there is still an alarm decision, but the part is not identified (`rpm_missing`), and validity is
+  "not verifiable".
+
+With the same file and the nominal speed of the Ottawa rig:
+
+```bash
+rotorscope diagnose I_1_2.mat -b baseline-ottawa-01 --fs 42000 --channel 0 --rpm-nominal 1750 --load 400 --asset-id ottawa-01 --bearing 6203ZZ --bearing FAFNIR_203KD --detector rms -o diagnosis.json
+```
+
+```
+Alarm: YES (conformal p-value 0.0392, α = 0.05, detector rms) · state: I don't know (rpm_uncertain, shaft_harmonic_overlap, weak_evidence) · validity: verified
+Estimated speed: 1786.6 ± 2.0 rpm (from the nominal 1750 rpm)
+```
+
+- The estimate (1786.6 rpm) differs from the speed written in the file (1819 rpm). Step 4 had already found that, on
+  some Ottawa bearings, the recorded speed and the one visible in the spectrum disagree.
+- With this uncertainty, some lines of different parts overlap, so the answer is again "I don't know"
+  (`rpm_uncertain`).
+- Without either option, the state is "I don't know (rpm_missing)".
+
+How good is the estimate on the three test rigs: see `results/s7/report.md` and BENCHMARK.md.
+
 ## 3. Render the report
 
 ```bash
