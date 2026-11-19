@@ -1,6 +1,6 @@
-# BENCHMARK v2 — Rotorscope
+# BENCHMARK v3 — Rotorscope
 
-Generado por `scripts/make_benchmark.py` a partir de `results/` (ningún número escrito a mano). Commits de evaluación: S1 `942e73e`, S2 `9b3123d`, S3 `e7550a6`, S4 `1f2eadd`. Protocolos: `PROTOCOL.md` v1–v4.
+Generado por `scripts/make_benchmark.py` a partir de `results/` (ningún número escrito a mano). Commits de evaluación: S1 `942e73e`, S2 `9b3123d`, S3 `e7550a6`, S4 `1f2eadd`, S5 `4dbe1e1`. Protocolos: `PROTOCOL.md` v1–v5.
 
 Datos de test: Ottawa (UORED-VAFCLS, CC BY 4.0), 20 rodamientos con grabaciones sano / en desarrollo / fallo de 10 s. **Análisis principal: rodamientos 1–10 y 16–20 (n = 15)**; los de bola 11–15 tienen la carga confundida con el fallo y se reportan aparte en `results/s3/report.md`. Desarrollo: CWRU. Unidad independiente: el rodamiento. IC 95 %: bootstrap por rodamiento (2000 réplicas, semilla 20261118) o Clopper-Pearson para proporciones de rodamientos.
 
@@ -193,6 +193,36 @@ Condición 1500 rpm · 0,7 Nm · 1000 N. El resto de condiciones está en `resul
 | Ottawa (validación) | 60 | 0,683 | 1,604 | 0,007 | 15 % |
 | Paderborn (descriptivo, frente al canal de velocidad) | 2559 | 0,167 | 1,250 | 0,199 | 90 % |
 
+## IMS (ensayos hasta el fallo, Paso 5)
+
+Generado desde `results/s5` (commit de evaluación `4dbe1e1`, `PROTOCOL.md` §S5 con la configuración de PROTOCOL_v5). NASA PCoE "4. Bearings" (IMS, University of Cincinnati): 3 ensayos hasta el fallo, 4 rodamientos por ensayo, snapshots de 1 s cada ~10 min. **Modo principal (línea base de la propia máquina):** primer 10 % de cada rodamiento (mitad ajusta, mitad calibra). Evento = ≥ 3 de 5 snapshots consecutivos con p < 0,05; refractario 6 h. **Descriptivo, sin regla GO/NO-GO** (4 rodamientos que fallan, 8 que no; n = 3 ensayos). Primera prueba independiente del combinado de 3 detectores de v5.
+
+### Antelación: horas entre el primer evento y el final del ensayo (rodamientos que fallan)
+
+| método | ensayo 1, rod. 3 (pista interior) | ensayo 1, rod. 4 (rodillo) | ensayo 2, rod. 1 (pista exterior) | ensayo 3, rod. 3 (pista exterior) |
+|---|---|---|---|---|
+| **Rotorscope v5 (RMS + Mahalanobis + envolvente SK)** | 79,0 h | 608,0 h | 74,7 h | sin aviso |
+| RMS | 85,4 h | 623,0 h | 74,7 h | 233,7 h |
+| curtosis | 78,9 h | 591,3 h | 48,2 h | sin aviso |
+| envolvente, banda por SK | 0,2 h | sin aviso | 46,5 h | sin aviso |
+| Bonferroni RMS + Mahalanobis (S3/S4) | 80,4 h | 622,2 h | 74,7 h | sin aviso |
+| Mahalanobis S1 | 82,0 h | 595,1 h | 66,8 h | sin aviso |
+
+### Falsas alarmas en la fase [10 %, 50 %] de los 8 rodamientos que no fallan
+
+| método | eventos / horas de funcionamiento | por 100 h [IC 95 % Garwood] | FPR por snapshot [IC bootstrap] |
+|---|---|---|---|
+| **Rotorscope v5 (RMS + Mahalanobis + envolvente SK)** | 3 / 1369,6 | 0,22 [0,05; 0,64] | 0,3 % [0,0; 0,8] |
+| RMS | 4 / 1369,6 | 0,29 [0,08; 0,75] | 0,5 % [0,0; 0,9] |
+| curtosis | 0 / 1369,6 | 0,00 [0,00; 0,27] | 0,0 % [0,0; 0,0] |
+| envolvente, banda por SK | 0 / 1369,6 | 0,00 [0,00; 0,27] | 0,0 % [0,0; 0,0] |
+| Bonferroni RMS + Mahalanobis (S3/S4) | 3 / 1369,6 | 0,22 [0,05; 0,64] | 0,4 % [0,0; 0,9] |
+| Mahalanobis S1 | 2 / 1369,6 | 0,15 [0,02; 0,53] | 0,2 % [0,0; 0,7] |
+
+Los snapshots no son continuos, hay dependencia temporal (el IC de Poisson es optimista si los eventos se agrupan) y "final del ensayo" no es el instante exacto del fallo. Detalle por rodamiento y todos los eventos en `results/s5/report.md`.
+
+**Sensibilidad (ensayo 3 con los 6324 ficheros del archivo, no solo los documentados):** con otra línea base (primer 10 % de todos) el combinado avisa 149,7 h antes del último fichero, pero da 22 eventos en la fase sana de los 3 rodamientos que no fallan (1263,4 h). Las falsas alarmas dependen mucho del tramo elegido como línea base.
+
 ## Qué NO demuestra
 
 - Nada a nivel industrial: es validación de nivel 1–2 (bancos de laboratorio, fallos acelerados o sembrados).
@@ -220,6 +250,8 @@ uv run python -m rotorscope.bench.final --step s3 # S3
 uv run python scripts/get_paderborn.py            # Paderborn: 32 .rar del servidor oficial (≈ 5 GB)
 uv run python -m rotorscope.bench.dev --step s4   # f̂ y umbrales en CWRU
 uv run python -m rotorscope.bench.final --step s4 # S4
+uv run python scripts/get_ims.py                  # IMS (NASA PCoE, ≈ 1,1 GB comprimido)
+uv run python -m rotorscope.bench.final --step s5 # S5
 uv run python scripts/make_benchmark.py
 ```
 

@@ -199,6 +199,7 @@ segundo armónico del eje (consecuencia en PROTOCOL_v4).
 | CWRU Bearing Data Center | desarrollo | sin licencia explícita en la web; uso académico habitual con cita | no aclarado: consultar a Case Western antes de cualquier uso comercial |
 | Ottawa UORED-VAFCLS | test (S1–S3) | **CC BY 4.0** | permitido, con atribución (citar a Sehri, Dumond y Bouchard, 2023) |
 | Paderborn KAt DataCenter | test (S4) | **CC BY-NC 4.0** | **no permitido** sin permiso de los autores (Lessmeier et al., 2016) |
+| IMS (NASA PCoE "4. Bearings") | test (S5) | sin licencia explícita; se pide citar el repositorio y a los donantes (§5) | no aclarado: consultar a NASA/IMS antes de cualquier uso comercial |
 
 Implicaciones:
 - Rotorscope (código MIT) no redistribuye ningún dataset: `data/` está en `.gitignore` y cada usuario descarga los datos

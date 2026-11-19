@@ -415,7 +415,9 @@ def s5_lead_time_figure(failing: list[dict[str, Any]], names: dict[str, str], me
     ax.yaxis.set_major_formatter(COMMA)
     ax.set_ylabel("Horas de aviso antes del final\n(antelación del primer evento, h)")
     ax.set_title("¿Con cuánta antelación avisa? IMS (NASA), rodamientos que fallan\nPrimer evento de alarma (≥ 3 de 5 "
-                 "snapshots con p < 5 %) · 0 = no avisa · más alto = antes (un aviso muy temprano puede ser falso)",
-                 fontsize=10)
-    ax.legend(frameon=False, fontsize=7.5, loc="upper left", ncol=2)
-    _save(fig, out)
+                 "snapshots con p < 5 %) · sin barra = no avisa\nMás alto = avisa antes (un aviso muy temprano puede "
+                 "ser falso: ver todos los eventos en report.md)", fontsize=10)
+    ax.legend(frameon=False, fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=2)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, bbox_inches="tight")
+    plt.close(fig)

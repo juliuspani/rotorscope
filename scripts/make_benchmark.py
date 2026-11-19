@@ -245,8 +245,17 @@ def ims(s5: dict[str, Any], h5: str) -> list[str]:
                  f"{_c(fa['hi_100h'], 2)}] | {_c(100 * fs['mean'])} % [{_c(100 * fs['lo'])}; {_c(100 * fs['hi'])}] |")
     L += ["", "Los snapshots no son continuos, hay dependencia temporal (el IC de Poisson es optimista si los eventos se "
           "agrupan) y \"final del ensayo\" no es el instante exacto del fallo. Detalle por rodamiento y todos los "
-          "eventos en `results/s5/report.md`.", ""]
-    return L
+          "eventos en `results/s5/report.md`."]
+    sens = s5.get("sensitivity_3rd_full")
+    if sens:
+        b3 = next(b for b in sens["per_bearing"] if b["failed"])["methods"]["combo3"]
+        fa = sens["aggregate"]["combo3"]["false_alarms"]
+        L += ["", f"**Sensibilidad (ensayo 3 con los {sens['per_bearing'][0]['n_snapshots']} ficheros del archivo, no "
+              "solo los documentados):** con otra línea base (primer 10 % de todos) el combinado avisa "
+              f"{_c(b3['lead_time_h'])} h antes del último fichero, pero da {fa['k']} eventos en la fase sana de los 3 "
+              f"rodamientos que no fallan ({_c(fa['T_h'])} h). Las falsas alarmas dependen mucho del tramo elegido "
+              "como línea base."]
+    return L + [""]
 
 
 def main() -> None:

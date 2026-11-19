@@ -5,6 +5,61 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 
 ---
 
+## 2026-11-19 · Paso 5 (IMS) · **COMPLETADO** (descriptivo, sin regla GO/NO-GO; ver decisiones pendientes)
+
+**Hecho**: IMS descargado de la página oficial de NASA PCoE (zip, `IMS.7z`, 3 `.rar` y Readme con SHA-256 en
+`scripts/data_hashes.json`; `scripts/get_ims.py`) y auditado solo en estructura (`scripts/audit_ims.py`). DATA.md §5:
+fuente, condiciones de uso tal como figuran (sin licencia explícita; cita pedida; uso bajo propia responsabilidad),
+canales y rodamientos que fallan. **Hallazgo**: el ensayo 3 trae 6324 ficheros (hasta el 18-abr-2004) y el Readme
+documenta 4448 (hasta el 4-abr-2004 19:01:57), que son exactamente los primeros → principal = rango documentado;
+sensibilidad = los 6324. PROTOCOL.md §S5 (configuración v5; IMS sin inversor documentado → no se excluye ninguna banda)
+guardado en `0f738a5` antes de evaluar (hash en DECISIONS.md). Código nuevo: `io/ims.py`, `bench/s5.py`,
+`features.allowed_bands` (exclusión de bandas de v5 b), figuras S5, sección IMS de `make_benchmark.py`; 8 tests nuevos
+(60 en total). Prueba de punta a punta con snapshots sintéticos antes de congelar. `bench.final --step s5` una vez →
+`results/s5/`; figura de antelación rehecha con `--replot` (sin cambios en metrics.json ni report.md). BENCHMARK.md v3.
+
+**Resultados** (`results/s5/report.md`; 4 rodamientos que fallan, 8 que no, n = 3 ensayos):
+- Antelación del combinado de 3 detectores (horas de reloj hasta el final del ensayo): ensayo 1 rod. 3 (pista
+  interior) 79 h; ensayo 1 rod. 4 (rodillo) 608 h (al 27 % del ensayo, en un tramo que luego vuelve a la normalidad:
+  ver todos los eventos); ensayo 2 rod. 1 (pista exterior) 75 h; ensayo 3 rod. 3 (pista exterior) **sin aviso**.
+  Avisa en 3/4. RMS avisa en 4/4 (ensayo 3: 234 h, con solo 2 eventos); curtosis 3/4; envolvente-SK sola 2/4 y tarde.
+- Falsas alarmas (fase [10 %, 50 %] de los 8 que no fallan): combinado 3 eventos / 1370 h de funcionamiento =
+  **0,22 por 100 h [0,05; 0,64]** (Garwood); RMS 0,29 [0,08; 0,75]; curtosis y envolvente-SK 0 [0; 0,27].
+- Validez descriptiva: FPR por ventana del combinado con α = 5 %: 3,3 % [2,8; 3,9]; por snapshot 0,3 % (la mezcla
+  2·p₍₅₎ es conservadora). Ninguna marca de violación.
+- Sensibilidad del ensayo 3 con 6324 ficheros (otra línea base): el combinado avisa 150 h antes del último fichero,
+  pero da 22 eventos en la fase sana de los otros 3 rodamientos (1263 h): las falsas alarmas dependen mucho del tramo
+  de línea base.
+- En el ensayo 2 los 3 rodamientos que no fallan también están en alarma en el último 10 % (eje común).
+
+**CI**: ver el final de esta entrada.
+
+**Anexo "Paderborn con PROTOCOL_v5 (no independiente)"**: **no ejecutado** en esta sesión por falta de margen
+(requiere implementar en `s4.py` la variante leave-one-healthy-out, el canal de velocidad, la exclusión de 16 kHz y
+recalibrar umbrales en CWRU, más una ejecución larga). Queda pendiente con su sección separada en BENCHMARK.md.
+
+**Para el Paso 6 (decisión de Julián, 2026-11-19): definición de validez que comprobará la API** antes de dar un
+p-valor con la línea base guardada:
+- **Misma máquina** = mismo `asset_id` en la línea base y en la medición. Distinto → aviso "línea base de otra máquina:
+  modo entre máquinas, experimental y no validado".
+- **Misma condición** = velocidad (y carga, si se conoce) de la medición dentro del rango de la línea base ± 5 %
+  (rango = [mín, máx] de las mediciones de la línea base, ampliado un 5 % por cada lado). Fuera → aviso "condición
+  fuera de la línea base".
+- **fs distinta** a la de la línea base = **error** (no se calcula nada).
+- **Faltan datos** (sin `asset_id`, sin velocidad en la línea base o en la medición) → el informe dice
+  **"validez no verificable"** y lo explica; nunca lo da por bueno en silencio.
+
+**Decisiones pendientes para Julián**: (1) aceptar las definiciones que añadí a las suyas antes de evaluar: p-valor
+del snapshot = 2·p₍₅₎ de sus 10 ventanas; exposición en horas de funcionamiento (paradas > 30 min fuera); canal 1 de
+cada par en el ensayo 1. (2) Ensayo 3: ¿preguntar a NASA/IMS cuál es su final real? (3) ¿El aviso a 608 h del rod. 4
+del ensayo 1 se trata como acierto temprano o como falsa alarma? (No hay inspección intermedia que lo diga.)
+(4) ¿Cuándo ejecutar el anexo de Paderborn con v5?
+
+**Siguiente paso**: Paso 6 (API, CLI e informe HTML) con la definición de validez de arriba; antes, si Julián quiere,
+el anexo de Paderborn con v5.
+
+---
+
 ## 2026-11-19 · Cierre del Paso 4 + PROTOCOL_v5 · **REVISAR** (sin reevaluar)
 
 **Hecho**: cierre pendiente del Paso 4 sin tocar `results/s4`: CI de `c99353e` en verde; figuras candidatas
