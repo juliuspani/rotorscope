@@ -320,6 +320,53 @@ def paderborn_v5(r: dict[str, Any], h: str) -> list[str]:
     return L
 
 
+def v6_verdict(mean: float, violation: bool, n: int, alpha: float) -> str:
+    """Regla de validez de falsas alarmas de PROTOCOL_v6 b (no retroactiva)."""
+    if violation:
+        return "violación"
+    if mean <= 2 * alpha and n >= 10:
+        return "cumple"
+    return "potencia insuficiente"
+
+
+def v6_note(s3: dict[str, Any], s4: dict[str, Any], s5: dict[str, Any], s45: dict[str, Any]) -> list[str]:
+    """Cómo quedarían los resultados anteriores con la regla de PROTOCOL_v6 b (sin cambiar sus veredictos)."""
+    rows: list[tuple[str, str, int, dict[str, Any], bool, float]] = []
+    det = s3["detection_main"]
+    for scen, lab in (("I", "Ottawa-I (mismo rodamiento)"), ("II", "Ottawa-II (rodamiento nuevo)")):
+        for m in ("rotorscope", "combo"):
+            v = det[scen]["methods"][m]["by_alpha"]["0.05"]["validity"]
+            if v["attainable"]:
+                rows.append((lab, f"{NAMES[m]}, por ventana", v["n_units"], v, v["violation"], 0.05))
+    c3 = det["II"]["methods"]["combo"]["recording_alarm_c3"]
+    u = c3["unit_fpr"]
+    rows.append(("Ottawa-II (rodamiento nuevo)", "Bonferroni S3, por unidad (C3, α_rec = 0,10)", u["n"],
+                 {"mean": u["rate"], "lo": u["lo"], "hi": u["hi"]}, c3["violation"], c3["alpha_rec"]))
+    for c, blk in s4.get("A", {}).items():
+        v = blk["methods"]["combo"]["measurement_fpr"]
+        rows.append((f"Paderborn-A {c}", "Bonferroni S3, por medición", v["n_units"], v, v["violation"], 0.05))
+    for c, blk in s4.get("C", {}).items():
+        v = blk["combo"]["healthy"]["validity"]["0.05"]
+        rows.append((f"Paderborn-C {c}", "Bonferroni S3, por ventana", v["n_units"], v, v["violation"], 0.05))
+    if s5:
+        v = s5["aggregate"]["combo3"]["fpr_window_healthy"]["0.05"]
+        rows.append(("IMS (fase sana de los que no fallan)", "Rotorscope v5, por ventana", v["n"], v,
+                     v["violation_flag"], 0.05))
+    for c, blk in s45.get("loho", {}).items():
+        v = blk["methods"]["combo3"]["measurement_fpr"]
+        rows.append((f"Paderborn LOHO {c} (anexo v5)", "Rotorscope v5, por medición", v["n_units"], v,
+                     v["violation"], 0.05))
+    L = ["## Regla de validez de falsas alarmas de PROTOCOL_v6 aplicada a los resultados anteriores (solo nota)", "",
+         "Desde el 2026-11-19 una condición de validez de las falsas alarmas solo **cumple** si se dan tres cosas: no "
+         "hay violación significativa, el valor puntual es ≤ 2α y hay ≥ 10 unidades sanas. Si no, el resultado es "
+         "\"potencia insuficiente\" (o \"violación\"). **No es retroactiva:** los veredictos originales no cambian. "
+         "Esta tabla solo muestra cómo quedarían.", "",
+         "| estudio | qué se mide | unidades sanas | FPR puntual [IC] | α | con la regla v6 |", "|---|---|---|---|---|---|"]
+    for est, what, n, v, viol, a in rows:
+        L.append(f"| {est} | {what} | {n} | {ci(v)} | {_c(a, 2)} | {v6_verdict(v['mean'], viol, n, a)} |")
+    return L + [""]
+
+
 def main() -> None:
     s1, h1 = load("s1")
     s2, h2 = load("s2")
@@ -370,6 +417,7 @@ def main() -> None:
          *(paderborn(s4, h4) if has4 else []),
          *(ims(s5, h5) if has5 else []),
          *(paderborn_v5(s45, h45) if has45 else []),
+         *(v6_note(s3, s4, s5, s45) if has4 and has5 else []),
          "## Qué NO demuestra", "",
          "- Nada a nivel industrial: es validación de nivel 1–2 (bancos de laboratorio, fallos acelerados o sembrados).",
          "- n = 15 rodamientos en el análisis principal (5 por tipo de fallo): los IC son anchos y las diferencias "

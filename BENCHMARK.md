@@ -275,6 +275,30 @@ Generado desde `results/s4_v5` (commit `e757e6f`, `PROTOCOL.md` §S4_v5). **No e
 
 **Lectura honesta (añadida tras ver el resultado; no cambia la regla):** el criterio era débil. Con solo 6 sanos, el IC del FPR por medición va de 0 a más del 50 %, así que "sin violación" (límite inferior ≤ 5 %) se cumple casi siempre. Las estimaciones puntuales del FPR por medición del combinado son 32 %, 25 %, 22 %, 18 % en las 4 condiciones, frente al 5 % prometido. Hay sanos en alarma en ≥ 90 % de sus mediciones en alguna condición: K001 (90 %; 0 %; 0 %; 0 %), K002 (100 %; 100 %; 100 %; 100 %). Mejora mucho frente a S4-A (98 %), pero **el modo entre máquinas sigue sin ser recomendable**: un sano nuevo puede quedar en alarma permanente.
 
+## Regla de validez de falsas alarmas de PROTOCOL_v6 aplicada a los resultados anteriores (solo nota)
+
+Desde el 2026-11-19 una condición de validez de las falsas alarmas solo **cumple** si se dan tres cosas: no hay violación significativa, el valor puntual es ≤ 2α y hay ≥ 10 unidades sanas. Si no, el resultado es "potencia insuficiente" (o "violación"). **No es retroactiva:** los veredictos originales no cambian. Esta tabla solo muestra cómo quedarían.
+
+| estudio | qué se mide | unidades sanas | FPR puntual [IC] | α | con la regla v6 |
+|---|---|---|---|---|---|
+| Ottawa-I (mismo rodamiento) | Mahalanobis S1, por ventana | 15 | 0,03 [0,01; 0,05] | 0,05 | cumple |
+| Ottawa-II (rodamiento nuevo) | Mahalanobis S1, por ventana | 15 | 0,04 [0,00; 0,11] | 0,05 | cumple |
+| Ottawa-II (rodamiento nuevo) | **Bonferroni RMS + Mahalanobis (S3)**, por ventana | 15 | 0,05 [0,00; 0,10] | 0,05 | cumple |
+| Ottawa-II (rodamiento nuevo) | Bonferroni S3, por unidad (C3, α_rec = 0,10) | 15 | 0,07 [0,00; 0,32] | 0,10 | cumple |
+| Paderborn-A N15_M07_F10 | Bonferroni S3, por medición | 3 | 0,98 [0,93; 1,00] | 0,05 | violación |
+| Paderborn-A N09_M07_F10 | Bonferroni S3, por medición | 3 | 0,97 [0,90; 1,00] | 0,05 | violación |
+| Paderborn-A N15_M01_F10 | Bonferroni S3, por medición | 3 | 0,98 [0,93; 1,00] | 0,05 | violación |
+| Paderborn-A N15_M07_F04 | Bonferroni S3, por medición | 3 | 0,80 [0,55; 1,00] | 0,05 | violación |
+| Paderborn-C N15_M07_F10 | Bonferroni S3, por ventana | 6 | 0,05 [0,03; 0,07] | 0,05 | potencia insuficiente |
+| Paderborn-C N09_M07_F10 | Bonferroni S3, por ventana | 6 | 0,06 [0,04; 0,08] | 0,05 | potencia insuficiente |
+| Paderborn-C N15_M01_F10 | Bonferroni S3, por ventana | 6 | 0,06 [0,02; 0,14] | 0,05 | potencia insuficiente |
+| Paderborn-C N15_M07_F04 | Bonferroni S3, por ventana | 6 | 0,09 [0,04; 0,15] | 0,05 | potencia insuficiente |
+| IMS (fase sana de los que no fallan) | Rotorscope v5, por ventana | 8 | 0,03 [0,03; 0,04] | 0,05 | potencia insuficiente |
+| Paderborn LOHO N15_M07_F10 (anexo v5) | Rotorscope v5, por medición | 6 | 0,32 [0,00; 0,67] | 0,05 | potencia insuficiente |
+| Paderborn LOHO N09_M07_F10 (anexo v5) | Rotorscope v5, por medición | 6 | 0,25 [0,00; 0,60] | 0,05 | potencia insuficiente |
+| Paderborn LOHO N15_M01_F10 (anexo v5) | Rotorscope v5, por medición | 6 | 0,22 [0,00; 0,56] | 0,05 | potencia insuficiente |
+| Paderborn LOHO N15_M07_F04 (anexo v5) | Rotorscope v5, por medición | 6 | 0,18 [0,00; 0,51] | 0,05 | potencia insuficiente |
+
 ## Qué NO demuestra
 
 - Nada a nivel industrial: es validación de nivel 1–2 (bancos de laboratorio, fallos acelerados o sembrados).
