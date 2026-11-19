@@ -48,6 +48,7 @@ select = ["E", "F", "W", "I", "B", "UP", "NPY"]
 "src/rotorscope/bench/s4.py" = ["E501"]  # informe Markdown (tablas largas)
 "src/rotorscope/bench/s5.py" = ["E501"]  # informe Markdown (tablas largas)
 "src/rotorscope/bench/s4_v5.py" = ["E501"]  # informe Markdown (tablas largas)
+"src/rotorscope/bench/s7.py" = ["E501"]  # informe Markdown (tablas largas)
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -39,8 +39,8 @@ from rotorscope.features import (
     subset,
 )
 from rotorscope.identify import ABSTAIN, Policy, identify, is_clipped
-from rotorscope.physics import BearingGeometry, defect_frequencies, evidence
-from rotorscope.speed import estimate_shaft_frequency
+from rotorscope.physics import BearingGeometry, defect_frequencies, evidence, rpm_uncertain
+from rotorscope.speed import estimate_shaft_frequency, estimate_speed
 
 FORMAT_VERSION = 1
 DETECTORS: dict[str, tuple[str, ...]] = {
@@ -60,6 +60,7 @@ ID_SPEED_WINDOW = 0.05
 ID_SPEED_SEG_S = 1.0
 ID_SPEED_BOOT = 200
 CLIP_FRACTION = 1e-4
+SPEED_RANGE = (5.0, 100.0)  # Hz: búsqueda de la velocidad sin tacómetro (Paso 7, PROTOCOL.md §S7)
 
 
 class RotorscopeError(ValueError):
@@ -410,9 +411,14 @@ def diagnose(signal: Array, fs: float, baseline: Baseline, *, rpm: float | None 
     ev_by_geom: dict[str, Any] = {}
     f_hat = sigma = None
     env = None
-    if alarm and rpm is not None:
-        est = estimate_shaft_frequency(x, fs, rpm / 60.0, ID_SPEED_WINDOW, ID_SPEED_SEG_S, ID_SPEED_BOOT,
-                                       baseline.seed)
+    unc = False
+    blind = None
+    if rpm is None:  # sin tacómetro: velocidad estimada de la vibración con su incertidumbre (Paso 7)
+        blind = estimate_speed(x, fs, SPEED_RANGE, seed=baseline.seed)
+        warnings.append("rpm_estimated")
+    if alarm:
+        est = blind or estimate_shaft_frequency(x, fs, rpm / 60.0, ID_SPEED_WINDOW, ID_SPEED_SEG_S,  # type: ignore[operator]
+                                                ID_SPEED_BOOT, baseline.seed)
         f_hat, sigma = est.f_hat, est.sigma_f
         if est.at_edge:
             warnings.append("speed_estimate_at_edge")
@@ -422,9 +428,11 @@ def diagnose(signal: Array, fs: float, baseline: Baseline, *, rpm: float | None 
         f, a = f[sel], a[sel]
         env = {"band": list(band), "freqs": f, "amplitude": a}
         ev_by_geom = {name: evidence(a, f, f_hat, g, ID_TOL, ID_SHAFT_K_MAX, sigma) for name, g in geoms.items()}
+        df_bin = float(f[1] - f[0])
+        unc = est.at_edge or any(rpm_uncertain(g, f_hat, sigma, df_bin, ID_SHAFT_K_MAX) for g in geoms.values())
     policy = Policy(z_min, m_min, CLIP_FRACTION, overlap_rule="any")
     rpm_id = f_hat * 60.0 if f_hat is not None else rpm
-    ident = identify(ev_by_geom, geoms, policy, alarm=alarm, rpm=rpm_id, fs=fs, clipped=clipped)
+    ident = identify(ev_by_geom, geoms, policy, alarm=alarm, rpm=rpm_id, fs=fs, clipped=clipped, rpm_uncertain=unc)
     if not alarm:  # sin alarma no se identifica (no se calcula la evidencia): solo consta "no_alarm"
         ident.reasons = ["no_alarm"]
     evid = {g: {d: {"score": e.score, "n_usable": e.n_usable,
@@ -443,7 +451,8 @@ def diagnose(signal: Array, fs: float, baseline: Baseline, *, rpm: float | None 
                         "d_pitch": g.d_pitch, "contact_angle_deg": g.contact_angle_deg} for n, g in geoms.items()},
         f_shaft=f_hat, sigma_f=sigma, envelope=env,
         measurement={"fs": float(fs), "rpm": rpm, "load": load, "asset_id": asset_id, "seconds": len(x) / fs,
-                     "clipped": clipped},
+                     "clipped": clipped, "rpm_estimated": None if blind is None else 60.0 * blind.f_hat,
+                     "rpm_estimated_sigma": None if blind is None else 60.0 * blind.sigma_f},
         baseline={"asset_id": baseline.asset_id, "rpm": list(baseline.rpms), "load": list(baseline.loads),
                   "n_fit": baseline.n_fit, "n_cal": baseline.n_cal, "band": list(baseline.band),
                   "data_sha256": baseline.data_sha256, "version": baseline.version},

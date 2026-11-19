@@ -78,7 +78,10 @@ def test_abstains_without_geometry_or_rpm(base: Baseline) -> None:
     d = diagnose(faulty(2, 9), FS, base, rpm=RPM, asset_id="m1")
     assert d.alarm and d.state == "unknown" and "geometry_unverified" in d.abstain_reasons
     d2 = diagnose(faulty(2, 9), FS, base, asset_id="m1", bearing=GEOM, detector="rms")
-    assert d2.alarm and "rpm_missing" in d2.abstain_reasons and d2.validity == "unverifiable"
+    # Paso 7: sin rpm se estima la velocidad (2 s → 2 segmentos: σ grande) y se abstiene por rpm_uncertain
+    assert d2.alarm and d2.abstain_reasons == ["rpm_uncertain"] and d2.validity == "unverifiable"
+    assert "rpm_estimated" in d2.warnings and abs(d2.measurement["rpm_estimated"] - RPM) < 30
+    assert "Sin tacómetro: velocidad estimada" in render_html(d2, "es")
 
 
 def test_validity(base: Baseline) -> None:

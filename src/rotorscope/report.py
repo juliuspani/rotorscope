@@ -61,12 +61,15 @@ T: dict[str, dict[str, Any]] = {
             "geometry_ambiguous": "the possible bearing models do not agree",
             "shaft_harmonic_overlap": "the parts' repetition rates coincide with the shaft rotation, so they cannot "
                                       "be told apart",
+            "rpm_uncertain": "the speed is too uncertain to separate the parts' repetition rates",
         },
         "warnings": {
             "rpm_from_baseline": "The measurement has no speed: the baseline speed was used for the shaft-harmonic "
                                  "feature of the Mahalanobis detector.",
             "speed_estimate_at_edge": "The speed estimated from the signal fell at the edge of its ±5 % search "
                                       "window: the identification may be unreliable.",
+            "rpm_estimated": "No tachometer: estimated speed {r} ± {sd} rpm (from the shaft harmonics 1×–5× in the "
+                             "vibration). Used only to identify the part.",
             "low_calibration": "Few calibration windows ({n} for a minimum of {need}): to raise an alarm, half of "
                                "the windows must look less healthy than almost the whole baseline. A longer healthy "
                                "baseline makes the alarm more sensitive.",
@@ -99,7 +102,7 @@ T: dict[str, dict[str, Any]] = {
               "base": "Baseline (asset_id · speed · load · fit windows)", "band": "Envelope band of the detector",
               "fshaft": "Shaft frequency estimated from the signal", "hash": "Baseline data (SHA-256)",
               "version": "Rotorscope version"},
-        "unknown_v": "unknown",
+        "unknown_v": "unknown", "estimated": "estimated",
         "limits": "Assumptions and limits",
         "limit_items": [
             "The alarm compares this measurement with the healthy baseline of the same machine. Its false-alarm rate "
@@ -154,12 +157,15 @@ T: dict[str, dict[str, Any]] = {
             "geometry_ambiguous": "los modelos posibles de rodamiento no coinciden",
             "shaft_harmonic_overlap": "las frecuencias de las piezas coinciden con el giro del eje y no se pueden "
                                       "distinguir",
+            "rpm_uncertain": "la velocidad es demasiado incierta para separar las frecuencias de las piezas",
         },
         "warnings": {
             "rpm_from_baseline": "La medición no trae velocidad: se usó la de la línea base para la feature de "
                                  "armónicos del eje del detector Mahalanobis.",
             "speed_estimate_at_edge": "La velocidad estimada de la señal cayó en el borde de su ventana de búsqueda "
                                       "(± 5 %): la identificación puede no ser fiable.",
+            "rpm_estimated": "Sin tacómetro: velocidad estimada {r} ± {sd} rpm (de los armónicos 1×–5× del eje en la "
+                             "vibración). Solo se usa para identificar la pieza.",
             "low_calibration": "Pocas ventanas de calibración ({n} para un mínimo de {need}): para dar alarma, la "
                                "mitad de las ventanas tiene que parecer menos sana que casi toda la línea base. Una "
                                "línea base sana más larga hace la alarma más sensible.",
@@ -193,7 +199,7 @@ T: dict[str, dict[str, Any]] = {
               "base": "Línea base (asset_id · velocidad · carga · ventanas de ajuste)",
               "band": "Banda de envolvente del detector", "fshaft": "Frecuencia del eje estimada de la señal",
               "hash": "Datos de la línea base (SHA-256)", "version": "Versión de Rotorscope"},
-        "unknown_v": "desconocido",
+        "unknown_v": "desconocido", "estimated": "estimada",
         "limits": "Hipótesis y límites",
         "limit_items": [
             "La alarma compara esta medición con la línea base sana de la misma máquina. Su tasa de falsas alarmas "
@@ -373,7 +379,9 @@ def render_html(d: Diagnosis, lang: str = "en") -> str:
             validity += " " + _issues(d, lang, {"load_not_compared"}) + "."
     else:
         validity = t[d.validity].format(why=_issues(d, lang))
-    wv = {"n": d.baseline["n_cal"], "need": d.config["n_cal_required"]}
+    re_, rs_ = d.measurement.get("rpm_estimated"), d.measurement.get("rpm_estimated_sigma")
+    wv = {"n": d.baseline["n_cal"], "need": d.config["n_cal_required"],
+          "r": fmt(re_, lang, 0) if re_ is not None else "—", "sd": fmt(rs_, lang, 0) if rs_ is not None else "—"}
     warn = "".join(f'<p class="warn">⚠ {escape(t["warnings"][w].format(**wv))}</p>' for w in d.warnings
                    if w in t["warnings"])
     parts = [
@@ -410,7 +418,9 @@ def render_html(d: Diagnosis, lang: str = "en") -> str:
             parts.append(f'<p class="note">{escape(t["no_ev"].format(why=_reasons(d, lang)))}</p>')
     m, b, td = d.measurement, d.baseline, t["d"]
     unk = t["unknown_v"]
-    meas = " · ".join([str(m["asset_id"] or unk), f"{fmt(m['rpm'], lang, 0)} rpm" if m["rpm"] else unk,
+    rpm_txt = (f"{fmt(m['rpm'], lang, 0)} rpm" if m["rpm"] else
+               f"≈ {wv['r']} ± {wv['sd']} rpm ({t['estimated']})" if m.get("rpm_estimated") is not None else unk)
+    meas = " · ".join([str(m["asset_id"] or unk), rpm_txt,
                        fmt(m["load"], lang, 0) if m["load"] is not None else unk, f"{fmt(m['seconds'], lang)} s"])
     base = " · ".join([str(b["asset_id"] or unk), f"{_range(b['rpm'], lang)} rpm" if b["rpm"] else unk,
                        _range(b["load"], lang), str(b["n_fit"])])
