@@ -27,6 +27,10 @@ rotorscope report diag.json -o informe.html --lang es    # inglés por defecto
 - **Ventanas de calibración**: si la línea base no tiene suficientes para que el detector elegido pueda dar alarma con
   el α pedido, `diagnose` da error y dice el mínimo. El combinado necesita al menos 120 con α = 5 % (24 s de señal sana);
   cada detector solo, 40.
+- **Velocidad de giro**: la identificación necesita `--rpm`, aunque sea aproximada. Con ella, la velocidad real se
+  estima de la señal en ±5 % (f̂ ± σ_f). Si esa incertidumbre solapa las bandas de dos piezas, o de una pieza y el
+  giro del eje, contesta "no lo sé" (`rpm_uncertain`). Sin `--rpm` no identifica: la estimación sin ninguna
+  referencia falló en desarrollo (Paso 7, BLOQUEADO; ver DECISIONS.md).
 - El informe nunca da una "probabilidad de fallo": el p-valor conformal mide cuánto se parece la medición a la línea
   base sana, bajo hipótesis que el propio informe enumera.
 
