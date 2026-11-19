@@ -37,7 +37,7 @@ def _segment_power(x: Array, fs: float, seg_s: float) -> tuple[Array, Array]:
     segs = segs - segs.mean(axis=1, keepdims=True)
     w = np.hanning(n)
     spec = np.abs(np.fft.rfft(segs * w, n=PAD * n, axis=1)) ** 2
-    return np.fft.rfftfreq(PAD * n, 1.0 / fs), spec
+    return np.asarray(np.fft.rfftfreq(PAD * n, 1.0 / fs), dtype=np.float64), np.asarray(spec, dtype=np.float64)
 
 
 def _peak(freqs: Array, power: Array, lo: float, hi: float) -> tuple[float, bool]:

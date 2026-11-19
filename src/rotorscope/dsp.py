@@ -22,7 +22,7 @@ def amplitude_spectrum(x: Array, fs: float, nfft: int | None = None) -> tuple[Ar
     w = np.hanning(len(x))
     nfft = nfft or len(x)
     spec = np.abs(np.fft.rfft(x * w, n=nfft)) * 2.0 / np.sum(w)
-    return np.fft.rfftfreq(nfft, 1.0 / fs), spec
+    return np.asarray(np.fft.rfftfreq(nfft, 1.0 / fs), dtype=np.float64), np.asarray(spec, dtype=np.float64)
 
 
 def bandpass(x: Array, fs: float, band: tuple[float, float], order: int = 4) -> Array:
