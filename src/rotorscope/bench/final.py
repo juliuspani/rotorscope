@@ -353,6 +353,12 @@ def main() -> None:
         replot()
         return
     if "--step" in sys.argv and sys.argv[sys.argv.index("--step") + 1] == "s4_v5":
+        if "--report-only" in sys.argv:  # solo presentación: report.md desde metrics.json, sin evaluar
+            from rotorscope.bench import s4_v5
+
+            s4_v5.write_report(ROOT / "results" / "s4_v5")
+            print("→ results/s4_v5/report.md")
+            return
         run_s4_v5(commit)
         return
     if "--step" in sys.argv and sys.argv[sys.argv.index("--step") + 1] == "s5":

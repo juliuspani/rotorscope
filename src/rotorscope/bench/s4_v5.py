@@ -183,7 +183,7 @@ def report(res: dict[str, Any], commit: str) -> str:
     for c, groups in res["identification"]["physical"]["by_condition"].items():
         for g, sm in groups.items():
             reasons = {k: v for k, v in sm["abstentions_by_reason"].items() if v}
-            L.append(f"| {c} | {g} | {sm['n_units']} | {s4._ci(sm['coverage'])} | {s4._ci(sm['precision'])} | "
+            L.append(f"| {c} | {g} | {sm['n_units']} | {s4._ci(sm['coverage'], 'point')} | {s4._ci(sm['precision'], 'point')} | "
                      f"{json.dumps(reasons, ensure_ascii=False)} |")
     L += ["", "## ¿Cambia la conclusión de que el modo entre máquinas no es recomendable?", "",
           res["interpretation"], "",
@@ -208,6 +208,20 @@ def interpretation(res: dict[str, Any]) -> str:
                 "de la variante LOHO.")
     return (f"No se cumplen las condiciones fijadas en §S4_v5 ({sum(ok)} de 4 condiciones las cumplen): **la "
             "conclusión no cambia**; el modo entre máquinas sigue siendo experimental y no recomendado.")
+
+
+def write_report(out: Path) -> None:
+    """Solo presentación: rehace report.md desde metrics.json y git_hash.txt, sin evaluar nada; comprueba que
+    metrics.json no cambia (la primera ejecución guardó las métricas y falló al escribir el informe)."""
+    import hashlib
+
+    mpath = out / "metrics.json"
+    before = hashlib.sha256(mpath.read_bytes()).hexdigest()
+    res = json.loads(mpath.read_text(encoding="utf-8"))
+    commit = (out / "git_hash.txt").read_text().strip()
+    (out / "report.md").write_text(report(res, commit), encoding="utf-8")
+    if hashlib.sha256(mpath.read_bytes()).hexdigest() != before:
+        raise SystemExit("metrics.json cambió: no debería")
 
 
 def run_final(meas: dict[tuple[str, str, int], s4.Meas], out: Path, commit: str, audit: dict[str, Any]) -> str:
