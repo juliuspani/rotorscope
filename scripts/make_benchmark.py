@@ -26,7 +26,10 @@ def ci(d: dict[str, Any], key: str = "mean") -> str:
     v = d[key]
     if v is None or (isinstance(v, float) and math.isnan(v)):
         return "—"
-    return f"{v:.2f} [{d['lo']:.2f}; {d['hi']:.2f}]".replace(".", ",")
+    lo, hi = d.get("lo"), d.get("hi")
+    if lo is None or hi is None or math.isnan(lo) or math.isnan(hi):
+        return f"{v:.2f}".replace(".", ",")
+    return f"{v:.2f} [{lo:.2f}; {hi:.2f}]".replace(".", ",")
 
 
 def cp(d: dict[str, Any]) -> str:
@@ -269,6 +272,43 @@ def ims(s5: dict[str, Any], h5: str) -> list[str]:
     return L + [""]
 
 
+V5_NAMES = {"combo3": "**Rotorscope v5 (RMS + Mahalanobis + envolvente SK)**", "combo": "Bonferroni RMS + Mahalanobis",
+            "rms": "RMS relativo", "rotorscope": "Mahalanobis S1", "env_sk": "envolvente, banda por SK"}
+
+
+def paderborn_v5(r: dict[str, Any], h: str) -> list[str]:
+    """Anexo S4_v5: apartado separado, marcado como NO independiente."""
+    def fm(mm: dict[str, Any]) -> str:
+        mf = mm["measurement_fpr"]
+        if not mf["attainable"]:
+            return "no alcanzable"
+        return ci(mf) + (" **violación**" if mf["violation"] else "")
+
+    L = ["## Paderborn con PROTOCOL_v5 (anexo, **no independiente**)", "",
+         f"Generado desde `results/s4_v5` (commit `{h}`, `PROTOCOL.md` §S4_v5). **No es una prueba independiente**: "
+         "las reglas de v5 se motivaron al ver S4 en estos mismos datos. Configuración v5: combinado de 3 detectores, "
+         "exclusión de 16 kHz ± 1 kHz en la banda de envolvente, velocidad medida en la identificación y variante "
+         "leave-one-healthy-out (LOHO) de Paderborn-A (en cada pliegue: 1 sano de test, 2 de línea base y 3 de calibración). "
+         "Sigue siendo **modo entre máquinas**.", "",
+         "### LOHO: falsas alarmas por medición en sanos dejados fuera y detección por medición (α = 0,05)", "",
+         "| condición | método | FPR por medición [IC] | FPR por ventana [IC] | detección daño artificial | detección daño real | AUROC p, daño real |",
+         "|---|---|---|---|---|---|---|"]
+    for c, blk in r["loho"].items():
+        for m, mm in blk["methods"].items():
+            v = mm["validity"]["0.05"]
+            fv = (ci(v) + (" **violación**" if v["violation"] else "")) if v["attainable"] else "no alcanzable"
+            L.append(f"| {c} | {V5_NAMES[m]} | {fm(mm)} | {fv} | {ci(mm['detection']['artificial'])} | "
+                     f"{ci(mm['detection']['real'])} | {ci(mm['auroc_p']['real'])} |")
+    L += ["", "### Identificación (velocidad medida, banda sin 16 kHz; regla C1 física)", "",
+          "| condición | grupo | rodamientos | cobertura | precisión condicionada |", "|---|---|---|---|---|"]
+    for c, groups in r["identification"]["physical"]["by_condition"].items():
+        for g, sm in groups.items():
+            L.append(f"| {c} | {g} | {sm['n_units']} | {ci(sm['coverage'], 'point')} | "
+                     f"{ci(sm['precision'], 'point')} |")
+    L += ["", f"**¿Cambia la conclusión sobre el modo entre máquinas?** {r['interpretation']}", ""]
+    return L
+
+
 def main() -> None:
     s1, h1 = load("s1")
     s2, h2 = load("s2")
@@ -278,6 +318,8 @@ def main() -> None:
     s4, h4 = load("s4") if has4 else ({}, "")
     has5 = (ROOT / "results" / "s5" / "metrics.json").exists()
     s5, h5 = load("s5") if has5 else ({}, "")
+    has45 = (ROOT / "results" / "s4_v5" / "metrics.json").exists()
+    s45, h45 = load("s4_v5") if has45 else ({}, "")
     L = [f"# BENCHMARK {'v3' if has5 else 'v2' if has4 else 'v1'} — Rotorscope", "",
          "Generado por `scripts/make_benchmark.py` a partir de `results/` (ningún número escrito a mano). Commits de "
          f"evaluación: S1 `{h1}`, S2 `{h2}`, S3 `{h3}`" + (f", S4 `{h4}`" if has4 else "")
@@ -316,6 +358,7 @@ def main() -> None:
          *modes(det, s4),
          *(paderborn(s4, h4) if has4 else []),
          *(ims(s5, h5) if has5 else []),
+         *(paderborn_v5(s45, h45) if has45 else []),
          "## Qué NO demuestra", "",
          "- Nada a nivel industrial: es validación de nivel 1–2 (bancos de laboratorio, fallos acelerados o sembrados).",
          "- n = 15 rodamientos en el análisis principal (5 por tipo de fallo): los IC son anchos y las diferencias "
