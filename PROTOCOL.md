@@ -711,3 +711,68 @@ solo si se dan las tres cosas:
 Si falla (b) o (c) sin que haya violación, el resultado es **"potencia insuficiente"**, no "cumple". Con violación
 significativa es "violación". BENCHMARK.md incluye una nota sobre cómo quedarían los resultados anteriores con esta
 regla, sin cambiar sus veredictos originales.
+
+## S7 — Velocidad de giro estimada a partir de la nominal (PROTOCOL_v6 a)
+
+Guardado en git ANTES de ejecutar; su hash va en DECISIONS.md. Una sola ejecución → `results/s7/`.
+**Descriptivo, sin regla GO/NO-GO.** El paso se da por terminado si `results/s7/report.md` incluye el error de la
+estimación por fuente y el impacto en la identificación.
+
+### Estimador
+- Estimador de un pico de PROTOCOL_v4 (a) (`rotorscope.speed.estimate_shaft_frequency`):
+  - f̂ = máximo del espectro de potencia medio en **±5 % de la velocidad nominal** (señal bajada a ≈ 2 kHz, segmentos
+    de 1 s, Hann, relleno ×16), con interpolación parabólica;
+  - σ_f = desviación típica de f̂ en 200 réplicas bootstrap de los segmentos, con semilla 20261118;
+  - se marca si el máximo cae en el borde de la ventana.
+- **Velocidades nominales**:
+  - CWRU: las de su documentación por carga (0–3 HP: 1797, 1772, 1750 y 1730 rpm);
+  - Ottawa: 1750 rpm;
+  - Paderborn: la de cada condición (N15 = 1500, N09 = 900 rpm).
+
+### Velocidad de referencia ("real"; el error se mide SOLO donde se conoce)
+- CWRU: la RPM del fichero. Se excluye `98.mat`, que no la trae. Es el conjunto de desarrollo: se usó al desarrollar
+  el Paso 7.
+- Ottawa: la registrada en el fichero, solo si es válida (`rpm_source = speed_channel`). Límite declarado: en S4 la
+  registrada difería hasta 0,68 Hz de la del espectro en algunos rodamientos.
+- Paderborn: la mediana del canal `speed` medido, solo si es válida.
+- Unidades para los IC (bootstrap de unidades, 2000 réplicas, semilla 20261118):
+  - CWRU: la grabación (cada fichero es un defecto y una carga distintos; mismo banco);
+  - Ottawa y Paderborn: el rodamiento.
+
+### Métricas de la velocidad, por fuente
+- |f̂ − f|: mediana (IC), p90 y máximo, y error relativo mediano.
+- Errores grandes (|f̂ − f| > 1 % de f): número y proporción media por unidad (IC).
+- Proporción con |f̂ − f| ≤ 3σ_f (IC), σ_f mediana y número de máximos en el borde.
+- Rango del desvío de la nominal frente a la real.
+
+### Impacto en la identificación
+- Grabaciones con defecto y velocidad conocida, **con la alarma supuesta** para aislar el efecto de la velocidad:
+  - CWRU: todas las grabaciones con defecto (geometría 6205);
+  - Ottawa: rodamientos 1–10 y 16–20, en desarrollo y fallo, con las dos geometrías candidatas;
+  - Paderborn: daño artificial y daño real de un solo componente (sin KB), en las 4 condiciones, con la geometría de
+    cada hoja de datos y la banda de envolvente sin 16 kHz ± 1 kHz (v5 b).
+- Política del Paso 4: regla C1 física "any", z_min 25, m_min 5, tol 0,02, armónicos del eje hasta 10 y envolvente
+  hasta 1000 Hz. Se añade **`rpm_uncertain`** (DECISIONS, Paso 7): hay solape si |h_a − h_b|·f̂ ≤ tol_a + tol_b, con
+  tol = max(2·Δf_bin, 3·h·σ_f), y solo cuenta si no se solapan con σ_f = 0.
+- **Brazos:**
+  - "conocida": f = la de referencia; σ_f = 0 en CWRU y Ottawa y la desviación típica del canal / 60 en Paderborn; con
+    `rpm_uncertain`;
+  - "estimada": f̂ y σ_f del estimador; con `rpm_uncertain`, y también si el máximo cae en el borde;
+  - "estimada sin la regla": secundario, para separar el efecto de la regla del de la estimación.
+- **Métricas por fuente y brazo:**
+  - cobertura y precisión condicionada, con IC por bootstrap de unidades;
+  - **diferencia pareada estimada − conocida** de la cobertura y de la precisión, con IC por bootstrap de unidades;
+  - abstenciones por motivo.
+
+### Figura
+`fig_speed_error.png`: "¿Acierta la velocidad estimada a partir de la nominal?". Muestra el error relativo por
+grabación y por fuente, en escala logarítmica, con la línea del error grande (1 %).
+
+### Ejecución y salidas
+`uv run python -m rotorscope.bench.final --step s7`, una sola vez. Genera `results/s7/`:
+- `report.md`, `metrics.json` y la figura;
+- `speed_rows.parquet` e `identification_rows.parquet` (por grabación);
+- `per_unit.parquet` (por unidad);
+- `config.yaml`, `data_versions.json` y `git_hash.txt`.
+
+BENCHMARK.md tendrá una sección S7.

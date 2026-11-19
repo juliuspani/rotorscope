@@ -327,6 +327,27 @@ def run_s4_v5(commit: str) -> None:
     print(f"→ {out}")
 
 
+def run_s7(commit: str) -> None:
+    """S7 (PROTOCOL.md §S7, PROTOCOL_v6 a): velocidad estimada a partir de la nominal en CWRU, Ottawa y Paderborn, e
+    impacto en la identificación. Una sola ejecución."""
+    from rotorscope.bench import s7
+
+    out = ROOT / "results" / "s7"
+    if (out / "git_hash.txt").exists():
+        raise SystemExit("results/s7/ ya existe: bench.final se ejecuta una vez (declara PROTOCOL_vN para repetir)")
+    items = s7.jobs(ROOT / "data")
+    print(f"[S7] {len(items)} grabaciones (CWRU, Ottawa, Paderborn) en paralelo...", flush=True)
+    speed, ids = s7.run_all(items)
+    manifest = json.loads((ROOT / "data" / "MANIFEST.json").read_text())
+    audit = {"files": {k: v for k, v in manifest.items() if k.split("/")[0] in ("cwru", "ottawa", "paderborn")},
+             "n_speed_rows": len(speed), "n_identification_rows": len(ids)}
+    res = s7.run_final(speed, ids, out, commit, audit)
+    for src, v in res["speed"].items():
+        med = v["median_abs_err_hz"]["point"]
+        print(f"{src}: error mediano {med:.3f} Hz, grandes {v['n_large']}/{v['n_recordings']}")
+    print(f"→ {out}")
+
+
 def run_s5(commit: str) -> None:
     """S5 (PROTOCOL.md §S5, configuración v5): IMS, antelación y falsas alarmas en el tiempo."""
     from rotorscope.bench import s5
@@ -360,6 +381,9 @@ def main() -> None:
             print("→ results/s4_v5/report.md")
             return
         run_s4_v5(commit)
+        return
+    if "--step" in sys.argv and sys.argv[sys.argv.index("--step") + 1] == "s7":
+        run_s7(commit)
         return
     if "--step" in sys.argv and sys.argv[sys.argv.index("--step") + 1] == "s5":
         run_s5(commit)
