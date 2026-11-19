@@ -5,7 +5,7 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 
 ---
 
-## 2026-11-19 · Paso 6 (API, CLI e informe HTML) · **COMPLETADO** (CI pendiente de confirmar abajo)
+## 2026-11-19 · Paso 6 (API, CLI e informe HTML) · **COMPLETADO**
 
 **Hecho**
 - **API pública** (`src/rotorscope/api.py`, exportada en `rotorscope`):
@@ -45,6 +45,11 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 - Mahalanobis da p = 7,8 % (**sin alarma**) aunque todas sus ventanas están por debajo del 5 %: con solo 50 ventanas
   de calibración, la regla de la medición completa (2 × p de rango central) es muy exigente. Documentado en el
   quickstart y con el aviso `low_calibration` en el informe.
+
+**CI**: `gh run list --limit 3` → el último run en verde (`mypy --strict: tipos de numpy…`, run 44576213412;
+Python 3.11 y 3.12: ruff, mypy --strict, 72 tests y cobertura del núcleo 95 %). Los 2 runs anteriores (`1ea2e3a`,
+`dddc2ca`) fallaron en mypy solo en Linux, porque allí numpy infiere otros tipos para `rfftfreq`; se corrigió
+en `dsp.py` y `speed.py` sin cambiar ningún valor.
 
 **Decisiones pendientes para Julián**
 1. ¿Aceptas la regla de la medición completa, p = 2·p₍⌈K/2⌉₎? Es la de S5, generalizada. Es válida con dependencia,
