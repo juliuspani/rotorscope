@@ -12,6 +12,7 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
 | 2026-11-19 | PROTOCOL_v4 (S4) | `7a93167d53d3234f5e0881a7c87f86a9875f9747` | antes de evaluar S4 en Paderborn (blob de PROTOCOL.md `bc9e7aa`) |
 | 2026-11-19 | PROTOCOL_v5 | `226f746b47c0d60d352faa89ce4d72cde2519055` | redactado tras S4; sin evaluar |
 | 2026-11-19 | PROTOCOL.md §S5 (IMS, configuración v5) | `0f738a5dab91b9821919de2e6cc7ef720753cc25` | antes de evaluar S5 en IMS (blob de PROTOCOL.md `93ec5de`) |
+| 2026-11-19 | PROTOCOL_v5, adenda (antelación con aviso mantenido; cita de Rüger) | `6c71c14f00b3b566ea5644f0e572cb9a344f74ce` | para los pasos siguientes; no se aplica a S5 (blob de PROTOCOL.md `828d78d`) |
 
 ## Decisiones
 
