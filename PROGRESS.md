@@ -50,7 +50,7 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 
 **Calidad**: ruff, mypy --strict, 77 tests y cobertura del núcleo 95 %.
 
-**CI**: ver la línea de abajo (se añade tras el push).
+**CI**: `gh run list --limit 3` → los 3 últimos runs en verde (último: `a685378`, run 44624939699; Python 3.11 y 3.12). Figuras candidatas: ninguna nueva (el anexo no genera figuras y S7 no se ejecutó).
 
 **Decisiones pendientes para Julián**
 1. Paso 7, una de dos:
