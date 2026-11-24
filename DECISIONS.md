@@ -295,3 +295,12 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
   - **El modo entre máquinas sigue sin ser recomendable.**
   - Para futuros protocolos con pocos sanos, mejor fijar también un límite para la estimación puntual (o el límite
     superior). Decide Julián.
+
+### 2026-11-24 · S7: primera ejecución interrumpida (sin resultados), relanzada
+
+- La primera ejecución de `bench.final --step s7` (lanzada el 2026-11-20 sobre el commit `b305c33`, con §S7 ya guardado
+  en `47dd807`) se interrumpió desde fuera de Python, con código 4 y sin traceback, mientras procesaba las
+  grabaciones. Coincidió con el cierre de la sesión de trabajo.
+  - No se creó `results/s7/` ni se escribió ningún número: no se vio ningún resultado.
+- Se relanza una vez, con el mismo código y protocolo, el 2026-11-24. **No cuenta como segunda evaluación**: la
+  primera no produjo ninguna salida.
