@@ -459,72 +459,90 @@ def figures(res: dict[str, Any], out: Path) -> None:
 
     from rotorscope.viz import ACCENT, ALARM_RED, GREY, _save
 
-    pct = FuncFormatter(lambda v, _p=None: f"{v:g}".replace(".", ",") + " %")
+    def num(v: float, _p: object = None) -> str:
+        return f"{v:g}".replace(".", ",")
+
+    pct = FuncFormatter(lambda v, _p=None: num(v) + " %" if v >= 0 else "")
     a = 100 * CONFIG["alpha"]
-    fig, axes = plt.subplots(1, 3, figsize=(12, 4.4))
     styles = {"combo": (ACCENT, "o", "Combinado (por defecto)"), "rms": (GREY, "s", "RMS")}
+    fig, axes = plt.subplots(1, 3, figsize=(13, 6.0))
     for ax, bank in zip(axes, ("Ottawa-I", "Paderborn-C", "IMS"), strict=True):
         dets = res["false_alarms"].get(bank, {})
+        grid = sorted({float(g) for d in dets.values() for g in d})
         for det, (col, mk, lab) in styles.items():
             pts = sorted(dets.get(det, {}).items(), key=lambda kv: float(kv[0]))
-            xs = [float(g) for g, v in pts if v["verdict"] != "no alcanzable"]
-            ys = [100 * v["fpr"]["point"] for g, v in pts if v["verdict"] != "no alcanzable"]
-            lo = [100 * v["fpr"]["lo"] for g, v in pts if v["verdict"] != "no alcanzable"]
-            hi = [100 * v["fpr"]["hi"] for g, v in pts if v["verdict"] != "no alcanzable"]
-            if xs:
-                ax.errorbar(xs, ys, yerr=[np.subtract(ys, lo), np.subtract(hi, ys)], color=col, marker=mk, capsize=3,
-                            label=lab)
+            ok = [(float(g), v) for g, v in pts if v["verdict"] != "no alcanzable"]
+            if ok:
+                xs = [g for g, _ in ok]
+                ys = [100 * v["fpr"]["point"] for _, v in ok]
+                ax.errorbar(xs, ys, yerr=[[y - 100 * v["fpr"]["lo"] for y, (_, v) in zip(ys, ok, strict=True)],
+                                          [100 * v["fpr"]["hi"] - y for y, (_, v) in zip(ys, ok, strict=True)]],
+                            color=col, marker=mk, capsize=3, label=lab)
             nx = [float(g) for g, v in pts if v["verdict"] == "no alcanzable"]
             if nx:
-                ax.scatter(nx, [0] * len(nx), marker="x", color=col, s=40,
-                           label=f"{lab}: no alcanzable (faltan datos para el mínimo)")
+                ax.scatter(nx, [0] * len(nx), marker="x", color=col, s=45, zorder=3,
+                           label=f"{lab}: no alcanzable (faltan datos sanos para el mínimo de la API)")
         ax.axhline(a, color=ALARM_RED, lw=1.2, label="Lo prometido (α = 5 %)")
         ax.set_xscale("log", base=2)
-        ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _p=None: f"{v:g}".replace(".", ",")))
+        ax.set_xticks(grid)
+        ax.set_xticklabels([num(g) for g in grid])
+        ax.minorticks_off()
         ax.yaxis.set_major_formatter(pct)
-        unit = "horas de funcionamiento" if bank == "IMS" else "segundos"
-        ax.set_xlabel(f"Datos sanos usados para aprender ({unit})")
-        ax.set_title(bank, fontsize=10)
+        ax.set_ylim(bottom=-2 if bank != "Ottawa-I" else -0.5)
+        ax.set_xlabel("Datos sanos usados para aprender\n(" + ("horas de funcionamiento" if bank == "IMS"
+                                                                 else "segundos de señal") + ")")
+        n = max((v.get("n_units", 0) for d in dets.values() for v in d.values()), default=0)
+        ax.set_title(f"{bank} ({n} máquinas sanas)", fontsize=10)
     axes[0].set_ylabel("Falsas alarmas reales en máquinas sanas (FPR, %)")
-    handles, labels = axes[2].get_legend_handles_labels()
-    for ax in axes[:2]:
+    seen: dict[str, Any] = {}
+    for ax in axes:
         for h, lab in zip(*ax.get_legend_handles_labels(), strict=True):
-            if lab not in labels:
-                handles.append(h)
-                labels.append(lab)
-    fig.legend(handles, labels, loc="lower center", ncol=3, frameon=False, fontsize=8)
+            seen.setdefault(lab, h)
+    fig.legend(list(seen.values()), list(seen), loc="lower center", ncol=2, frameon=False, fontsize=8.5,
+               bbox_to_anchor=(0.5, 0.0))
     fig.suptitle("¿Cuántos datos sanos necesita una máquina nueva?\nPrimeros datos sanos de cada máquina · por encima "
-                 "de la línea roja = más falsas alarmas de las prometidas · barras = IC 95 % por unidad", fontsize=10)
-    fig.tight_layout(rect=(0, 0.12, 1, 0.9))
-    _save(fig, out / "fig_false_alarms.png")
+                 "de la línea roja = más falsas alarmas de las prometidas · barras = IC 95 % por máquina",
+                 fontsize=10)
+    fig.tight_layout(rect=(0, 0.16, 1, 0.9))
+    fig.subplots_adjust(bottom=0.27)
+    fig.savefig(out / "fig_false_alarms.png")  # sin _save: su tight_layout quitaría el sitio de la leyenda
+    plt.close(fig)
 
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(10, 4.2))
-    for det, (col, mk, lab) in styles.items():
-        od = res["ottawa_detection"].get(det)
-        if od:
-            pts = sorted(od["by_grid"].items(), key=lambda kv: float(kv[0]))
-            a1.plot([float(g) for g, _ in pts], [100 * r["faulty"]["rate"] for _, r in pts], color=col, marker=mk,
-                    label=f"{lab} · 'fallo'")
-        im = res["ims"].get(det)
-        if im:
-            pts = sorted(im.items(), key=lambda kv: float(kv[0]))
-            for j, u in enumerate(next(iter(im.values()))["lead_maintained_h"]):
-                a2.plot([float(g) for g, _ in pts], [r["lead_maintained_h"][u] for _, r in pts], color=col, marker=mk,
-                        alpha=0.8, label=lab if j == 0 else "_nolegend_")
-    a1.set_xlabel("Datos sanos usados para aprender (segundos)")
-    a1.set_ylabel("Rodamientos con alarma\n(detección, %)")
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(12, 4.8), gridspec_kw={"width_ratios": [1, 1.4]})
+    od = res["ottawa_detection"]
+    dets_o = [d for d in ("rms", "mahalanobis", "env_sk") if d in od]
+    names = {"rms": "RMS", "mahalanobis": "Mahalanobis", "env_sk": "Envolvente (SK)"}
+    for j, (item, lab, col) in enumerate((("developing", "En desarrollo", "#9A9A9A"), ("faulty", "Fallo", GREY))):
+        vals = [100 * od[d]["by_grid"][str(od[d]["top_grid"])][item]["rate"] for d in dets_o]
+        a1.bar(np.arange(len(dets_o)) + (j - 0.5) * 0.38, vals, width=0.36, color=col, label=lab)
+    a1.set_xticks(range(len(dets_o)), [names[d] for d in dets_o])
     a1.yaxis.set_major_formatter(pct)
-    a1.set_title("Ottawa-I (combinado: no alcanzable)", fontsize=10)
+    a1.set_ylim(0, 125)
+    a1.set_yticks(range(0, 101, 20))
+    a1.set_ylabel("Rodamientos con alarma (detección, %)")
+    a1.set_title("Ottawa-I con 8 s de señal sana (único punto alcanzable;\nel combinado no llega al mínimo)",
+                 fontsize=10)
+    a1.legend(frameon=False, fontsize=8.5, loc="upper center", ncol=2)
+    im = res["ims"].get("combo", {})
+    grid_h = sorted(float(g) for g in im)
+    units = sorted({u for r in im.values() for u in r["lead_maintained_h"]})
+    tes = {"1st_test": "Ensayo 1", "2nd_test": "Ensayo 2", "3rd_test": "Ensayo 3"}
+    for k, u in enumerate(units):
+        ys = [im[str(g)]["lead_maintained_h"].get(u, float("nan")) for g in grid_h]
+        t, b = u.split("/")
+        a2.plot(grid_h, ys, marker="os^D"[k % 4], label=f"{tes.get(t, t)}, rodamiento {b[1:]}")
     a2.set_xscale("log", base=2)
+    a2.set_xticks(grid_h)
+    a2.set_xticklabels([num(g) for g in grid_h])
+    a2.minorticks_off()
     a2.set_xlabel("Datos sanos usados para aprender (horas de funcionamiento)")
     a2.set_ylabel("Aviso antes del final del ensayo\n(antelación mantenida, horas)")
-    a2.set_title("IMS: una línea por rodamiento que falla", fontsize=10)
-    for ax in (a1, a2):
-        if ax.get_legend_handles_labels()[0]:
-            ax.legend(frameon=False, fontsize=8)
+    a2.set_title("IMS, combinado: una línea por rodamiento que falla\n(sin punto = aún no alcanzable; 0 = sin aviso "
+                 "mantenido)\nEnsayo 1: los rodamientos 3 y 4 coinciden", fontsize=10)
+    a2.legend(frameon=False, fontsize=8.5)
     fig.suptitle("¿Se pierde detección con menos datos sanos?\nPrimeros datos sanos de cada máquina · más alto = "
                  "mejor", fontsize=10)
-    fig.tight_layout(rect=(0, 0, 1, 0.9))
+    fig.tight_layout(rect=(0, 0, 1, 0.88))
     _save(fig, out / "fig_detection.png")
 
 

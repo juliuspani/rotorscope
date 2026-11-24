@@ -1,0 +1,70 @@
+alpha: 0.05
+detectors:
+- combo
+- rms
+- env_sk
+- mahalanobis
+ims:
+  event_k: 3
+  event_m: 5
+  grid_h:
+  - 1
+  - 2
+  - 4
+  - 8
+  - 16
+  healthy_phase:
+  - 0.1
+  - 0.5
+  maintained_gap_h: 24.0
+  refractory_h: 6.0
+  stop_gap_h: 0.5
+n_boot: 2000
+ottawa:
+  bearings:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  - 9
+  - 10
+  - 16
+  - 17
+  - 18
+  - 19
+  - 20
+  grid_s:
+  - 1
+  - 2
+  - 4
+  - 6
+  - 8
+  test_s:
+  - 9.0
+  - 10.0
+paderborn:
+  grid_m:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 6
+  - 8
+  - 10
+  - 12
+  - 14
+  interference:
+  - - 16000.0
+    - 1000.0
+  seconds_per_meas: 4.0
+  test_meas:
+  - 16
+  - 20
+primary: combo
+protocol: PROTOCOL.md §S9 (PROTOCOL_v7)
+seed: 20261124
+win_s: 0.1

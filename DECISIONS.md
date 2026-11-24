@@ -357,3 +357,13 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
 - PROTOCOL_v7 (abajo, en PROTOCOL.md): los 18 ficheros de Ottawa "referencia dudosa" se excluyen de toda métrica que use
   la velocidad registrada (identificación); siguen en detección. No retroactivo.
 - El nuevo **Paso 9** es "¿cuántos datos sanos necesita una máquina nueva?" (§S9 de PROTOCOL_v7).
+
+### 2026-11-24 · S9 ejecutado una vez
+- `bench.final --step s9` se ejecutó **una vez** (commit `6042956`, PROTOCOL_v7 en `bfab509`) → `results/s9/`. Sin
+  incidencias. Después, solo presentación: `--step s9 --replot` (no reevalúa; comprueba que metrics.json y report.md
+  no cambian) para que la leyenda no tape los ejes.
+- Lectura honesta, añadida tras ver el resultado (no cambia el veredicto fijado): el "cumple a 8 s" de Ottawa son
+  0 alarmas en 15 decisiones de 1 s. El IC por bootstrap de unidades sale [0; 0] porque todas las unidades valen 0;
+  el límite superior exacto de Clopper-Pearson para 0/15 es 21,8 %. La regla 10 se cumple tal como está escrita, pero
+  la evidencia es débil. Para protocolos futuros con FPR binarios por unidad, conviene usar Clopper-Pearson además del
+  bootstrap (decide Julián).

@@ -5,6 +5,66 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 
 ---
 
+## 2026-11-24 · Decisiones del Paso 8 · Paso 9 (datos sanos para una máquina nueva) · **COMPLETADO**
+
+**Parte 1 — decisiones de Julián (hecho)**
+- Drones: "solo auditoría" confirmado. Sección "Drones: datos buscados" en README y DATA_DRONES.md (≥ 10 vuelos sanos
+  por vehículo, velocidad de cada motor, fs ≥ 1 kHz; los cargadores ya existen). El pack de hélices pasa al ROADMAP v0.2.
+- PADRE: no se redistribuye nada; `scripts/get_drone_data.py` descarga del repositorio original (explicado en
+  DATA_DRONES.md). No se ha contactado con nadie.
+- **PROTOCOL_v7** (commit `bfab509`, hash en DECISIONS antes de evaluar): los 18 ficheros de Ottawa "referencia
+  dudosa" se excluyen de toda métrica que use la velocidad registrada (`ottawa.speed_reference_ok`); siguen en
+  detección. Con test.
+
+**Parte 2 — Paso 9** (`results/s9/report.md`; §S9 guardado antes; una sola ejecución, commit `6042956`)
+- Se evalúa la API tal cual. Se extrajeron `Baseline.from_stats` y `api.detection_p`, que usan a la vez `diagnose` y
+  S9 (un test comprueba que dan el mismo p).
+- Línea base con los PRIMEROS datos sanos de cada máquina; rejilla fijada de antemano (Ottawa 1–8 s, Paderborn 4–56 s,
+  IMS 1–16 h).
+- **Resultado principal** (cantidad mínima con la que se cumple la regla 10):
+
+  | banco | combinado (por defecto) | RMS / envolvente / Mahalanobis |
+  |---|---|---|
+  | Ottawa-I (15 máquinas) | **no alcanzable**: necesita 24 s y solo hay 10 s sanos | **cumple desde 8 s** (0/15 decisiones con alarma) |
+  | Paderborn-C (6) | potencia insuficiente | potencia insuficiente |
+  | IMS (8) | potencia insuficiente | potencia insuficiente |
+
+  - El "cumple" de Ottawa es débil: 0/15 da un IC por bootstrap de [0; 0], pero el límite exacto (Clopper-Pearson) es
+    21,8 %.
+  - Por debajo de 8 s ningún detector puede dar alarma (mínimo de la API).
+- **Falsas alarmas (descriptivo)**:
+  - IMS, combinado: 33 % con 2 h (solo 2 máquinas alcanzables), 7,0 % [0,0; 21,1] con 4 h, 4,7 % con 8 h y 0,6 %
+    [0,0; 1,8] con 16 h.
+  - IMS, RMS con 1 h: 50 % [7,5; 92,6] (**violación**, 2 máquinas).
+  - Paderborn, combinado: 4,2 % [0,0; 12,5] con 24–40 s y 0–0,8 % con 48–56 s.
+- **Detección**:
+  - Ottawa con 8 s: RMS detecta 15/15 "en desarrollo" y 15/15 "fallo"; Mahalanobis 14/15 en ambos; envolvente 9/15 y
+    6/15.
+  - IMS (combinado): aviso mantenido en 3 de 4 rodamientos desde 4 h. La antelación casi no cambia entre 4 y 16 h
+    (ensayo 2: 72–75 h). El ensayo 3 no tiene aviso mantenido con ninguna cantidad.
+  - IMS, falsas alarmas por 100 h: 1,3 con 4 h → 0,22 con 16 h, como en S5.
+- Figuras candidatas: `docs/assets/candidates/s9_false_alarms.png` y `s9_detection.png` (ASSETS.md).
+- BENCHMARK §S9 y frase en el README con la cifra.
+
+**Lectura**: con el detector por defecto, una máquina nueva necesita como mínimo 24 s de señal sana solo para poder
+alarmar. En IMS, las falsas alarmas solo bajan de lo prometido con ≥ 8–16 h de aprendizaje (sin potencia para
+afirmarlo). Un detector solo puede arrancar con 8 s, pero eso solo se ha visto en un banco y con evidencia débil.
+
+**Calidad**: ruff, mypy --strict y pytest (ver CI).
+
+**CI**: se completa tras el push.
+
+**Decisiones pendientes para Julián**
+1. ¿Usamos también Clopper-Pearson (y no solo el bootstrap) cuando el FPR por unidad es 0/1? Cambiaría el "cumple" de
+   Ottawa a "potencia insuficiente" en protocolos futuros.
+2. Para máquinas nuevas, ¿la API debería sugerir un detector solo (RMS) mientras no haya 24 s sanos, en vez de dar
+   error con el combinado?
+3. ¿Buscamos un banco con ≥ 10 máquinas sanas y grabaciones largas para medir de verdad el arranque en frío?
+
+**Siguiente paso**: según el plan maestro y lo que decida Julián (propuesta: punto 2, con su propio protocolo).
+
+---
+
 ## 2026-11-24 · Cierre del Paso 7 · **COMPLETADO** (con limitación documentada) · Paso 8 (drones) · **COMPLETADO — SOLO AUDITORÍA**
 
 **Parte 1 — cierre del Paso 7 (decisiones de Julián)**

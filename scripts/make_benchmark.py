@@ -374,6 +374,35 @@ def s7_posthoc(r: dict[str, Any], h: str, diag: list[dict[str, str]]) -> list[st
     return L
 
 
+S9_DET = {"combo": "combinado (por defecto)", "rms": "RMS", "env_sk": "envolvente (SK)", "mahalanobis": "Mahalanobis"}
+
+
+def s9_section(r: dict[str, Any], h: str) -> list[str]:
+    def pc(d: dict[str, float]) -> str:
+        return f"{_c(100 * d['point'])} % [{_c(100 * d['lo'])}; {_c(100 * d['hi'])}]"
+
+    L = ["## ¿Cuántos datos sanos necesita una máquina nueva? (Paso 9)", "",
+         f"Generado desde `results/s9` (commit `{h}`, `PROTOCOL.md` §S9, PROTOCOL_v7). La API tal cual, con los PRIMEROS "
+         "datos sanos de cada máquina; falsas alarmas = decisiones sanas con alarma, media por unidad (IC por bootstrap "
+         "de unidades) y veredicto por la regla 10. Paderborn-C (6 sanos) e IMS (8) no pueden llegar a 'cumple' por "
+         "construcción (< 10 unidades). **Descriptivo.**", "",
+         "| banco | " + " | ".join(S9_DET.values()) + " |", "|---|" + "---|" * len(S9_DET)]
+    for bank, dets in r["main"].items():
+        L.append(f"| {bank} | " + " | ".join(
+            (f"**cumple desde {_c(dets[d]['min_grid'], 0)} {dets[d]['unit']}**" if dets[d]["status"] == "cumple"
+             else dets[d]["status"]) for d in S9_DET) + " |")
+    L += ["", "Falsas alarmas del combinado y de RMS en cada punto alcanzable:", "",
+          "| banco | detector | aprendizaje | unidades | FPR por decisión [IC] | veredicto |", "|---|---|---|---|---|---|"]
+    for bank, dets in r["false_alarms"].items():
+        unit = "h" if bank == "IMS" else "s"
+        for d in ("combo", "rms"):
+            for g, v in sorted(dets[d].items(), key=lambda kv: float(kv[0])):
+                if v["verdict"] != "no alcanzable":
+                    L.append(f"| {bank} | {S9_DET[d]} | {_c(float(g), 0)} {unit} | {v['n_units']} | {pc(v['fpr'])} | "
+                             f"{v['verdict']} |")
+    return L + ["", "Detalle (detección en Ottawa, antelación en IMS, puntos no alcanzables): `results/s9/report.md`.", ""]
+
+
 def v6_verdict(mean: float, violation: bool, n: int, alpha: float) -> str:
     """Regla de validez de falsas alarmas de PROTOCOL_v6 b (no retroactiva)."""
     if violation:
@@ -436,6 +465,8 @@ def main() -> None:
     s7, h7 = load("s7") if has7 else ({}, "")
     has7p = (ROOT / "results" / "s7_posthoc" / "metrics.json").exists()
     s7p, h7p = load("s7_posthoc") if has7p else ({}, "")
+    has9 = (ROOT / "results" / "s9" / "metrics.json").exists()
+    s9r, h9 = load("s9") if has9 else ({}, "")
     diag_csv = ROOT / "results" / "s7_diag" / "ottawa_speed_diag.csv"
     diag = list(csv.DictReader(diag_csv.open(encoding="utf-8"))) if diag_csv.exists() else []
     L = [f"# BENCHMARK {'v3' if has5 else 'v2' if has4 else 'v1'} — Rotorscope", "",
@@ -479,6 +510,7 @@ def main() -> None:
          *(paderborn_v5(s45, h45) if has45 else []),
          *(speed_s7(s7, h7) if has7 else []),
          *(s7_posthoc(s7p, h7p, diag) if has7p else []),
+         *(s9_section(s9r, h9) if has9 else []),
          *(v6_note(s3, s4, s5, s45) if has4 and has5 else []),
          "## Qué NO demuestra", "",
          "- Nada a nivel industrial: es validación de nivel 1–2 (bancos de laboratorio, fallos acelerados o sembrados).",

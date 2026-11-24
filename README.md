@@ -27,6 +27,12 @@ rotorscope report diag.json -o informe.html --lang es    # inglés por defecto
 - **Ventanas de calibración**: si la línea base no tiene suficientes para que el detector elegido pueda dar alarma con
   el α pedido, `diagnose` da error y dice el mínimo. El combinado necesita al menos 120 con α = 5 % (24 s de señal sana);
   cada detector solo, 40.
+- **Máquina nueva: cuántos datos sanos hacen falta** (Paso 9, `results/s9/report.md`): con el detector por defecto
+  (combinado) hacen falta al menos 24 s de señal sana solo para poder dar alarma, y en el único banco con ≥ 10
+  máquinas (Ottawa, 10 s sanos por máquina) no se alcanza. Con un detector solo (RMS, envolvente o Mahalanobis), **8 s
+  de señal sana bastaron en Ottawa** para cumplir la regla de falsas alarmas (0 de 15 máquinas con alarma falsa; con
+  tan pocas, el límite superior exacto es ~22 %). En Paderborn (6 máquinas) e IMS (8) no hay potencia para afirmarlo;
+  en IMS, con 1–2 h de aprendizaje las falsas alarmas fueron del 11–50 %.
 - **Velocidad de giro** (para identificar la pieza):
   - `--rpm`: velocidad medida (tacómetro); se afina con la vibración en ±5 %.
   - `--rpm-nominal` (**EXPERIMENTAL**): velocidad de placa o consigna del variador. Sin `--rpm`, la real se estima

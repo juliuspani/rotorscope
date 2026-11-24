@@ -318,6 +318,46 @@ La regla no cambia ninguna identificación de S7: las grabaciones que marca ya s
 
 Diagnóstico de la velocidad registrada en Ottawa (`results/s7_diag/`, descriptivo): referencia dudosa 18, registrada con soporte 17, coinciden 16, indeterminado 9 (de 60 ficheros). Los ficheros "referencia dudosa" están en DATA.md.
 
+## ¿Cuántos datos sanos necesita una máquina nueva? (Paso 9)
+
+Generado desde `results/s9` (commit `6042956`, `PROTOCOL.md` §S9, PROTOCOL_v7). La API tal cual, con los PRIMEROS datos sanos de cada máquina; falsas alarmas = decisiones sanas con alarma, media por unidad (IC por bootstrap de unidades) y veredicto por la regla 10. Paderborn-C (6 sanos) e IMS (8) no pueden llegar a 'cumple' por construcción (< 10 unidades). **Descriptivo.**
+
+| banco | combinado (por defecto) | RMS | envolvente (SK) | Mahalanobis |
+|---|---|---|---|---|
+| IMS | potencia insuficiente | potencia insuficiente | potencia insuficiente | potencia insuficiente |
+| Ottawa-I | no alcanzable | **cumple desde 8 s** | **cumple desde 8 s** | **cumple desde 8 s** |
+| Paderborn-C | potencia insuficiente | potencia insuficiente | potencia insuficiente | potencia insuficiente |
+
+Falsas alarmas del combinado y de RMS en cada punto alcanzable:
+
+| banco | detector | aprendizaje | unidades | FPR por decisión [IC] | veredicto |
+|---|---|---|---|---|---|
+| IMS | combinado (por defecto) | 2 h | 2 | 33,4 % [0,1; 66,7] | potencia insuficiente |
+| IMS | combinado (por defecto) | 4 h | 8 | 7,0 % [0,0; 21,1] | potencia insuficiente |
+| IMS | combinado (por defecto) | 8 h | 8 | 4,7 % [0,0; 14,2] | potencia insuficiente |
+| IMS | combinado (por defecto) | 16 h | 8 | 0,6 % [0,0; 1,8] | potencia insuficiente |
+| IMS | RMS | 1 h | 2 | 50,1 % [7,5; 92,6] | violación |
+| IMS | RMS | 2 h | 8 | 11,4 % [0,0; 34,1] | potencia insuficiente |
+| IMS | RMS | 4 h | 8 | 9,5 % [0,0; 28,4] | potencia insuficiente |
+| IMS | RMS | 8 h | 8 | 8,7 % [0,0; 25,9] | potencia insuficiente |
+| IMS | RMS | 16 h | 8 | 2,6 % [0,0; 7,9] | potencia insuficiente |
+| Ottawa-I | RMS | 8 s | 15 | 0,0 % [0,0; 0,0] | cumple |
+| Paderborn-C | combinado (por defecto) | 24 s | 6 | 4,2 % [0,0; 12,5] | potencia insuficiente |
+| Paderborn-C | combinado (por defecto) | 32 s | 6 | 4,2 % [0,0; 12,5] | potencia insuficiente |
+| Paderborn-C | combinado (por defecto) | 40 s | 6 | 4,2 % [0,0; 12,5] | potencia insuficiente |
+| Paderborn-C | combinado (por defecto) | 48 s | 6 | 0,8 % [0,0; 2,5] | potencia insuficiente |
+| Paderborn-C | combinado (por defecto) | 56 s | 6 | 0,0 % [0,0; 0,0] | potencia insuficiente |
+| Paderborn-C | RMS | 8 s | 6 | 3,3 % [0,0; 10,0] | potencia insuficiente |
+| Paderborn-C | RMS | 12 s | 6 | 5,0 % [0,0; 15,0] | potencia insuficiente |
+| Paderborn-C | RMS | 16 s | 6 | 4,2 % [0,0; 12,5] | potencia insuficiente |
+| Paderborn-C | RMS | 24 s | 6 | 4,2 % [0,0; 12,5] | potencia insuficiente |
+| Paderborn-C | RMS | 32 s | 6 | 5,0 % [0,0; 15,0] | potencia insuficiente |
+| Paderborn-C | RMS | 40 s | 6 | 5,0 % [0,0; 15,0] | potencia insuficiente |
+| Paderborn-C | RMS | 48 s | 6 | 2,5 % [0,0; 7,5] | potencia insuficiente |
+| Paderborn-C | RMS | 56 s | 6 | 2,5 % [0,0; 7,5] | potencia insuficiente |
+
+Detalle (detección en Ottawa, antelación en IMS, puntos no alcanzables): `results/s9/report.md`.
+
 ## Regla de validez de falsas alarmas de PROTOCOL_v6 aplicada a los resultados anteriores (solo nota)
 
 Desde el 2026-11-19 una condición de validez de las falsas alarmas solo **cumple** si se dan tres cosas: no hay violación significativa, el valor puntual es ≤ 2α y hay ≥ 10 unidades sanas. Si no, el resultado es "potencia insuficiente" (o "violación"). **No es retroactiva:** los veredictos originales no cambian. Esta tabla solo muestra cómo quedarían.
