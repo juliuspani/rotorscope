@@ -1,6 +1,6 @@
 """Evaluación FINAL (test). Uso: uv run python -m rotorscope.bench.final [--step PASO] [--replot]
 
-PASO: s2, s3, s4, s5, s4_v5, s7, s7_posthoc o s7_diag (sin --step: S1).
+PASO: s2, s3, s4, s5, s4_v5, s7, s7_posthoc, s7_diag o s9 (sin --step: S1).
 
 Se niega a ejecutarse si PROTOCOL.md no está guardado en git sin cambios, o si results/<paso>/ ya existe (una vez).
 """
@@ -378,7 +378,7 @@ def main() -> None:
         s7.replot(ROOT / "results" / "s7")
         print("→ results/s7/fig_speed_error.png")
         return
-    if "--replot" in sys.argv:  # solo presentación: rehace las figuras sin evaluar (ver replot)
+    if "--replot" in sys.argv and "--step" not in sys.argv:  # solo presentación (S1): figuras sin evaluar
         replot()
         return
     if "--step" in sys.argv and sys.argv[sys.argv.index("--step") + 1] == "s4_v5":
@@ -392,6 +392,22 @@ def main() -> None:
         return
     if "--step" in sys.argv and sys.argv[sys.argv.index("--step") + 1] == "s7":
         run_s7(commit)
+        return
+    if "--step" in sys.argv and sys.argv[sys.argv.index("--step") + 1] == "s9":
+        from rotorscope.bench import s9
+
+        out9 = ROOT / "results" / "s9"
+        if "--replot" in sys.argv:  # solo presentación: figuras desde metrics.json, sin evaluar
+            s9.replot(out9)
+            print(f"→ {out9}")
+            return
+        if (out9 / "git_hash.txt").exists():
+            raise SystemExit("results/s9/ ya existe: bench.final se ejecuta una vez (declara PROTOCOL_vN para repetir)")
+        res9 = s9.run_final(ROOT / "data", out9, commit)
+        for bank, dets in res9["main"].items():
+            print(bank, {d: v["status"] + (f" ({v['min_grid']:g} {v['unit']})" if "min_grid" in v else "")
+                         for d, v in dets.items()})
+        print(f"→ {out9}")
         return
     if "--step" in sys.argv and sys.argv[sys.argv.index("--step") + 1] in ("s7_posthoc", "s7_diag"):
         from rotorscope.bench import s7_diag  # adenda POST-HOC de PROTOCOL_v6: descriptivo, sin veredicto

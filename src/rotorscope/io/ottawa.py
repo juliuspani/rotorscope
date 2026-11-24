@@ -29,6 +29,16 @@ BEARING_FAULT = {**{i: "inner" for i in range(1, 6)}, **{i: "outer" for i in ran
                  **{i: "ball" for i in range(11, 16)}, **{i: "cage" for i in range(16, 21)}}
 # Modelo por rodamiento: SOLO si la documentación lo asigna explícitamente. Vacío = verified=false (ver DATA.md).
 MODEL_BY_BEARING: dict[int, str] = {}
+# PROTOCOL_v7 a): velocidad registrada sin soporte espectral (results/s7_diag/, "referencia dudosa"). Se excluyen de
+# toda métrica que use la velocidad registrada (identificación); siguen en detección.
+DOUBTFUL_SPEED_REFERENCE = frozenset({
+    "O_6_1", "H_7_0", "O_7_1", "O_7_2", "H_8_0", "O_8_1", "O_8_2", "H_11_0", "B_11_2", "H_12_0", "B_12_1", "B_12_2",
+    "B_13_1", "B_13_2", "B_14_1", "B_14_2", "B_15_1", "B_15_2"})
+
+
+def speed_reference_ok(file: str) -> bool:
+    """False si la velocidad registrada del fichero es "referencia dudosa" (PROTOCOL_v7 a); acepta guiones o _."""
+    return Path(file).stem.replace("-", "_") not in DOUBTFUL_SPEED_REFERENCE
 
 
 def _read_matrix(path: Path) -> np.ndarray:
@@ -58,7 +68,7 @@ def load(path: Path) -> Recording:
         "bearing_fault_type": BEARING_FAULT[bearing],
         "rpm": rpm_file if rpm_ok else NOMINAL_RPM, "rpm_source": "speed_channel" if rpm_ok else "nominal",
         "load_N": float(data[0, 3]) if data.shape[1] >= 4 else float("nan"),
-        "n_columns": int(data.shape[1]), "file": path.name,
+        "n_columns": int(data.shape[1]), "file": path.name, "speed_reference_ok": speed_reference_ok(path.name),
     }
     return Recording(np.asarray(data[:, 0], dtype=np.float64), FS, meta)
 

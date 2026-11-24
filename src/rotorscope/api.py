@@ -169,7 +169,17 @@ class Baseline:
                 raise RotorscopeError(f"Una señal de la línea base dura {len(x) / fs:.3f} s: menos que una ventana "
                                       f"({win_s} s).")
             parts.append(_stats(x, fs, fsh, win_s))
-        stats = concat(parts)
+        return cls.from_stats(parts, fs, rpms=rpms, loads=loads, asset_id=asset_id, meta=meta, win_s=win_s, seed=seed,
+                              interference=interference, data_sha256=_hash_signals(xs, fs))
+
+    @classmethod
+    def from_stats(cls, parts: Sequence[WindowStats], fs: float, *, rpms: tuple[float, ...] = (),
+                   loads: tuple[float, ...] = (), asset_id: str | None = None, meta: dict[str, str] | None = None,
+                   win_s: float = 0.1, seed: int = 0, interference: Sequence[tuple[float, float]] = (),
+                   data_sha256: str = "") -> Baseline:
+        """Igual que `fit`, a partir de los estadísticos por ventana ya calculados de cada señal (en orden temporal).
+        Lo usa `fit` y la evaluación S9 (que calcula las ventanas una vez y prueba varias longitudes de línea base)."""
+        stats = concat(list(parts))
         n = len(stats.rms)
         n_fit = n // 2
         min_fit = 2 * 6 + 1 if rpms else 1  # MinCovDet necesita más ventanas que 2 × nº de features (6)
@@ -190,7 +200,7 @@ class Baseline:
                    band_index=band_index, rms_ref=rms_ref, location=location, precision=precision,
                    cal_scores=cal_scores, n_fit=n_fit, asset_id=asset_id, rpms=rpms, loads=loads,
                    interference=tuple((float(f), float(m)) for f, m in interference),
-                   data_sha256=_hash_signals(xs, fs), meta=dict(meta or {}))
+                   data_sha256=data_sha256, meta=dict(meta or {}))
 
     def scores(self, stats: WindowStats) -> dict[str, Array]:
         """Score por ventana de cada detector base disponible (score alto = anómalo)."""
@@ -353,6 +363,16 @@ def _jsonable(o: Any) -> Any:
     return o
 
 
+def detection_p(baseline: Baseline, stats: WindowStats, detector: str) -> tuple[Array, dict[str, Array]]:
+    """p-valor conformal por ventana del detector (Bonferroni si combina varios) y de cada detector base. La decisión
+    de la medición es recording_p(p) < α. No comprueba n_cal: eso lo hace `diagnose` (y S9) antes."""
+    scores = baseline.scores(stats)
+    comp = {d: p_values(baseline.cal_scores[d], scores[d]) for d in DETECTORS[detector]}
+    k = len(comp)
+    wp = np.minimum(1.0, k * np.min(np.vstack(list(comp.values())), axis=0)) if k > 1 else next(iter(comp.values()))
+    return np.asarray(wp, dtype=np.float64), comp
+
+
 def _geometries(bearing: BearingGeometry | Sequence[BearingGeometry] | None) -> dict[str, BearingGeometry]:
     if bearing is None:
         return {}
@@ -414,10 +434,7 @@ def diagnose(signal: Array, fs: float, baseline: Baseline, *, rpm: float | None 
     else:
         f_feat = float("nan")
     stats = _stats(x, fs, f_feat, baseline.win_s)
-    scores = baseline.scores(stats)
-    comp = {d: p_values(baseline.cal_scores[d], scores[d]) for d in DETECTORS[detector]}
-    k = len(comp)
-    wp = np.minimum(1.0, k * np.min(np.vstack(list(comp.values())), axis=0)) if k > 1 else next(iter(comp.values()))
+    wp, comp = detection_p(baseline, stats, detector)
     p_rec = recording_p(wp)
     alarm = bool(p_rec < alpha)
 
