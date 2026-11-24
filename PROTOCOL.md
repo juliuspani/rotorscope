@@ -927,3 +927,39 @@ Consecuencias que se deducen antes de ejecutar:
 `per_unit.parquet` (unidad × detector × punto de la rejilla), `per_decision.parquet` (cada grabación, medición o
 snapshot de test con su p y su alarma), `per_window.parquet` (p por ventana de test de Ottawa y Paderborn),
 `config.yaml`, `git_hash.txt` y las figuras. BENCHMARK.md tendrá una sección S9 y el README una frase con la cifra.
+
+## PROTOCOL_v8 (2026-11-24) — decisiones de Julián tras el Paso 9
+
+Guardado en git ANTES de usar estas reglas; su hash va en DECISIONS.md. **No retroactivo**: no cambia ningún veredicto
+de `results/s1`–`results/s9` (incluidos los anexos). BENCHMARK.md solo añade una nota de cómo quedarían.
+
+### a) Veredicto de las falsas alarmas en cuatro niveles (sustituye a PROTOCOL_v6 b en los protocolos futuros)
+Para una condición de validez de las falsas alarmas (FPR por ventana, por decisión o por unidad, frente a α), con su
+valor puntual, su IC 95 % por unidad [lo; hi] y n unidades sanas independientes, en este orden:
+1. **"violación"**: lo > α (violación significativa).
+2. **"potencia insuficiente"**: n < 10, o valor puntual > 2α (no hay violación, pero tampoco datos para afirmar nada;
+   igual que en PROTOCOL_v6 b).
+3. **"cumple"**: valor puntual ≤ 2α, n ≥ 10 y **hi ≤ 2α**.
+4. **"compatible con lo prometido"**: valor puntual ≤ 2α y n ≥ 10, pero hi > 2α (lo observado encaja con lo
+   prometido, pero el IC no descarta un FPR por encima de 2α).
+
+**IC por unidad.**
+- Por defecto, bootstrap de unidades (media de la tasa por unidad; percentil, 2000 réplicas, semilla del protocolo).
+- **Clopper-Pearson sobre unidades** si (i) cada unidad aporta ≤ 1 decisión, o (ii) el bootstrap sale degenerado
+  (lo = hi, p. ej. [0; 0] cuando todas las unidades valen 0). Entonces k = nº de unidades con al menos una falsa
+  alarma y n = nº de unidades; IC exacto de k/n. Con ≤ 1 decisión por unidad k/n es la tasa misma; con varias, k/n ≥
+  la media de las tasas por unidad, así que el límite superior es conservador.
+- Implementación única: `rotorscope.stats.false_alarm_verdict` (con tests). Ejemplo: 0 de 15 unidades → [0; 21,8 %]
+  → con α = 5 %, "compatible con lo prometido" (21,8 % > 10 %), no "cumple".
+
+### b) Detector reducido en la API (no es una evaluación; no produce números nuevos)
+- `diagnose(..., detector="rms")` y `rotorscope diagnose --detector rms` ya existían. Desde v8: si la línea base no
+  llega al mínimo del combinado pero sí al de RMS, el error lo sugiere: "con estos datos puedes usar --detector rms
+  (evidencia limitada: ver BENCHMARK §S9)". **Nunca se cambia de detector automáticamente.**
+- Con un detector solo (rms, env_sk o mahalanobis) el diagnóstico lleva el aviso `single_detector`, que el informe y
+  la CLI muestran junto al detector usado.
+
+### c) Ejemplos y documentación
+Los ejemplos de `examples/` no son evaluaciones: no se calcula ninguna métrica ni veredicto con ellos. El ejemplo 01
+usa un recorte de dos ficheros de Ottawa (CC BY 4.0, con atribución), igual que `examples/quickstart.md` desde el
+Paso 6; no entra en ningún resultado.
