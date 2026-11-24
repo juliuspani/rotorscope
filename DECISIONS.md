@@ -345,5 +345,14 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
   desarrollarlo y evaluarlo con su propio protocolo.
 - **Cuántos minutos de datos sanos necesita una máquina nueva** para que las alarmas sean fiables (curva de FPR y
   detección frente a la duración de la línea base, con la regla 10 de validez de falsas alarmas).
-- Drones (si aparecen datos con ≥ 10 vuelos sanos por vehículo, o los autores aclaran licencia y códigos): reabrir el
-  Paso 9 con PROTOCOL_DRONES.md.
+- **Pack de hélices de drones** (antiguo Paso 9 del plan maestro; decisión de Julián, 2026-11-24): se retoma solo si
+  aparecen datos con ≥ 10 vuelos sanos por vehículo, velocidad medida de cada motor y fs ≥ 1 kHz, con
+  PROTOCOL_DRONES.md. Los cargadores ya existen.
+
+### 2026-11-24 · Decisiones de Julián sobre el Paso 8
+- Drones: **"solo auditoría" confirmado**. README y DATA_DRONES.md tienen una sección "Drones: datos buscados". El
+  antiguo Paso 9 (pack de hélices) pasa al ROADMAP v0.2.
+- PADRE: no se redistribuye nada; `scripts/get_drone_data.py` descarga del repositorio original. No se contacta con nadie.
+- PROTOCOL_v7 (abajo, en PROTOCOL.md): los 18 ficheros de Ottawa "referencia dudosa" se excluyen de toda métrica que use
+  la velocidad registrada (identificación); siguen en detección. No retroactivo.
+- El nuevo **Paso 9** es "¿cuántos datos sanos necesita una máquina nueva?" (§S9 de PROTOCOL_v7).

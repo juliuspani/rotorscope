@@ -821,3 +821,109 @@ lectura. Guardada en git ANTES de ejecutar nada; su hash va en DECISIONS.md.
 - Artefacto eléctrico: se informa |f_est − 30,000| Hz, la prominencia en 60 y 120 Hz y si 2·f_est se separa de 60 Hz
   (|2·f_est − 60| ≥ 0,25 Hz). Si f_est fuera un artefacto de la red estaría en 30,00 Hz exactos en todos los ficheros.
 - DATA.md marca como "referencia dudosa" los ficheros así clasificados. Ningún veredicto anterior cambia.
+
+## PROTOCOL_v7 (2026-11-24) — decisiones de Julián tras el Paso 8, y sección S9
+
+Guardado en git ANTES de cualquier evaluación nueva; su hash va en DECISIONS.md. **No retroactivo**: no cambia
+`results/s1`–`results/s7`, `results/s4_v5` ni `results/s7_posthoc` / `results/s7_diag`.
+
+### a) Ottawa: exclusión de los ficheros con "referencia dudosa" de la velocidad registrada
+- Los 18 ficheros clasificados como "referencia dudosa" en `results/s7_diag/` (lista en DATA.md y en
+  `rotorscope.io.ottawa.DOUBTFUL_SPEED_REFERENCE`): O_6_1, H_7_0, O_7_1, O_7_2, H_8_0, O_8_1, O_8_2, H_11_0, B_11_2,
+  H_12_0, B_12_1, B_12_2, B_13_1, B_13_2, B_14_1, B_14_2, B_15_1 y B_15_2.
+- **Se excluyen de toda métrica que use la velocidad registrada** (la identificación del defecto y cualquier error de
+  velocidad medido frente a ella), con `rotorscope.io.ottawa.speed_reference_ok`.
+- **Siguen incluidos en la detección** (la velocidad solo entra en una feature de Mahalanobis, no en la validez del
+  p-valor). Lo comprueba un test.
+
+## S9 — ¿Cuántos datos sanos necesita una máquina nueva? (arranque en frío, PROTOCOL_v7)
+
+Guardado en git ANTES de ejecutar; su hash va en DECISIONS.md. Una sola ejecución → `results/s9/`. **Descriptivo,
+sin regla GO/NO-GO**: el resultado es, por banco y detector, la cantidad mínima de la rejilla en la que se cumple la
+regla 10, o por qué no se alcanza.
+
+### Pregunta y modo
+- Con cuántos datos sanos de aprendizaje (ajuste + calibración) de la **propia máquina** las falsas alarmas cumplen
+  lo prometido (regla 10: sin violación significativa, valor puntual ≤ 2α y ≥ 10 unidades sanas), y cuánta detección
+  se pierde con menos datos.
+- **Solo el modo principal** (línea base de la propia máquina): Ottawa-I, Paderborn-C e IMS.
+- **Se evalúa la API tal cual**: `Baseline` y la misma cadena de detección que `diagnose`, extraída a
+  `api.detection_p` para que S9 y `diagnose` usen el mismo código. Ventanas de 0,1 s; los datos de aprendizaje, en
+  orden temporal, se parten en dos bloques contiguos (primera mitad ajusta, segunda mitad calibra); p-valor conformal
+  por ventana; p de cada elemento de test (grabación, medición o snapshot) = min(1, 2·p₍⌈K/2⌉₎) de sus K ventanas
+  (Rüger); **alarma si p < α, α = 0,05**.
+- **Detectores**: `combo` (por defecto en la API; principal), `rms`, `env_sk` y `mahalanobis`.
+- **Mínimo de la API**: si n_cal < `n_cal_required(detector, α)` (combo: 120 ventanas de calibración; cada detector
+  solo: 40), la API se niega a diagnosticar → el punto de la rejilla es **"no alcanzable"** (ni cumple ni viola). Si
+  la línea base no se puede ajustar (con velocidad, Mahalanobis necesita ≥ 13 ventanas de ajuste), también.
+- La velocidad de cada elemento es la que la API recibiría de un tacómetro: Ottawa, la registrada en su fichero;
+  Paderborn, la mediana del canal medido; IMS, la nominal de 2000 rpm. Solo entra en la feature de Mahalanobis.
+
+### Rejilla (fijada con DATA.md y la aritmética de la API, sin mirar resultados)
+| banco | unidad natural | rejilla de aprendizaje | ventanas de aprendizaje (calibración) |
+|---|---|---|---|
+| Ottawa-I | segundos de señal | 1, 2, 4, 6, 8 s | 10, 20, 40, 60, 80 (5, 10, 20, 30, 40) |
+| Paderborn-C | segundos (mediciones de 4 s) | 1, 2, 3, 4, 6, 8, 10, 12, 14 mediciones = 4–56 s | 40·m (20·m) |
+| IMS | horas de funcionamiento | 1, 2, 4, 8, 16 h | ≈ 60·T (≈ 30·T); las exactas, en el informe |
+
+Consecuencias que se deducen antes de ejecutar:
+- **Ottawa**: cada rodamiento tiene una sola grabación sana de 10 s. El combinado necesitaría 24 s de aprendizaje
+  (120 ventanas de calibración): **no alcanzable en ningún punto de la rejilla**; no se fuerza. Un detector solo
+  necesita 8 s (40 de calibración): solo es alcanzable en el último punto.
+- **Paderborn-C**: 6 rodamientos sanos → **< 10 unidades: "potencia insuficiente" por construcción** en cualquier
+  punto. Se reporta igualmente (descriptivo). Combinado alcanzable desde 6 mediciones (24 s); un detector solo,
+  desde 2.
+- **IMS**: 8 rodamientos que no fallan → **"potencia insuficiente" por construcción**. Combinado alcanzable desde 4 h
+  (si n_cal ≥ 120); un detector solo, desde 2 h.
+- Por tanto **solo Ottawa-I puede llegar a "cumple"**, y solo con un detector solo a 8 s.
+
+### Datos, aprendizaje y test por banco
+- **Ottawa-I** (análisis principal de S1: rodamientos 1–10 y 16–20, n = 15; los de bola 11–15 no entran, por la carga
+  confundida con el fallo). Aprendizaje = segundos [0, T) de H-i-0. **Hueco de seguridad** = [T, 9) s (≥ 1 s). Test
+  sano = [9, 10) s de H-i-0 (10 ventanas, una decisión). Test con fallo = [9, 10) s de i-1 ("en desarrollo") e i-2
+  ("fallo").
+- **Paderborn-C** (K001–K006, 4 condiciones; la numeración de las 20 mediciones se toma como orden temporal, como en
+  S4). Aprendizaje = mediciones 1..m del rodamiento y condición. **Hueco** = mediciones m+1..15. Test sano =
+  mediciones 16–20 (5 decisiones de 40 ventanas). Banda de 16 kHz ± 1 kHz excluida (PROTOCOL_v5 b), con el parámetro
+  `interference` de la API. **Sin detección**: los rodamientos dañados no tienen historia sana propia. Unidad =
+  rodamiento (las 4 condiciones se agregan dentro del rodamiento). Las mediciones ilegibles (`paderborn.UNREADABLE`)
+  se omiten y se cuentan.
+- **IMS** (12 rodamientos-ensayo, rango documentado; ensayo 1, primer canal de cada par). Aprendizaje = snapshots
+  desde el primero mientras las horas de funcionamiento acumuladas (intervalos ≤ 30 min, como en S5) sean < T. Se
+  exige que el aprendizaje termine antes de ⌊0,10·n⌋ (en el ensayo 2, 16 h ≈ 96 de 98 snapshots); si no, ese punto
+  queda "sin datos". Monitorización = todos los snapshots siguientes (cada uno, una decisión de 10 ventanas, igual
+  que el p_snap de S5). **Hueco de seguridad** para las falsas alarmas = del final del aprendizaje a ⌊0,10·n⌋.
+  - **Falsas alarmas**: fase fija [⌊0,10·n⌋, ⌊0,50·n⌋) de los 8 que no fallan, la misma en todos los puntos.
+  - **Eventos** (S5: ≥ 3 de 5 snapshots consecutivos en alarma, refractario de 6 h) sobre toda la monitorización.
+  - **Detección** (4 que fallan): antelación con aviso mantenido (adenda de PROTOCOL_v5: racha final sin huecos > 24 h
+    y último evento a ≤ 24 h del final); secundaria, antelación del primer evento.
+  - **Tiempo hasta la primera alarma** = horas de funcionamiento desde el final del aprendizaje hasta el primer evento,
+    en los 12 (en los que no fallan, es el tiempo hasta la primera falsa alarma).
+
+### Métricas (por unidad, con IC)
+- **Falsas alarmas (principal)**: FPR por decisión en el test sano = proporción de decisiones sanas con alarma, por
+  unidad; media entre unidades con IC 95 % por bootstrap de unidades (2000 réplicas, semilla 20261124).
+  **Veredicto por la regla 10**: "no alcanzable" (mínimo de la API) / "violación" (límite inferior > α) / "cumple"
+  (sin violación, punto ≤ 2α = 10 % y ≥ 10 unidades) / "potencia insuficiente" (el resto).
+- Secundaria (descriptiva): FPR por ventana (p de ventana < α) en el mismo test sano, agregada igual.
+- **Detección**: Ottawa, proporción de rodamientos con alarma en "en desarrollo" y en "fallo" (Clopper-Pearson); IMS,
+  antelación por rodamiento (4) y su mediana. Pérdida de detección = diferencia frente al punto más alto alcanzable
+  de la rejilla (Ottawa: pareada por rodamiento, bootstrap de unidades).
+- IMS, descriptivo: falsas alarmas por hora de funcionamiento en la fase sana (Garwood, como S5) y tiempo hasta la
+  primera alarma.
+- **Resultado principal**, por banco y detector: la cantidad mínima de la rejilla con "cumple"; si no hay ninguna,
+  "no se alcanza en la rejilla" (había puntos alcanzables con ≥ 10 unidades), "potencia insuficiente" (< 10 unidades)
+  o "no alcanzable" (los datos no llegan al mínimo de la API).
+
+### Figuras (norma "Figuras" de CLAUDE.md)
+1. `fig_false_alarms.png`: "¿Cuántos datos sanos necesita una máquina nueva?". Un panel por banco; eje X "Datos sanos
+   usados para aprender (segundos / horas)", eje Y "Falsas alarmas reales en máquinas sanas (FPR, %)"; línea "Lo
+   prometido (α = 5 %)"; IC por unidad; los puntos no alcanzables, marcados aparte.
+2. `fig_detection.png`: "¿Se pierde detección con menos datos sanos?": Ottawa, rodamientos con alarma (%) frente a
+   segundos; IMS, antelación del aviso mantenido (horas) frente a horas de aprendizaje.
+
+### Ejecución y salidas
+`uv run python -m rotorscope.bench.final --step s9`, una sola vez → `results/s9/`: `report.md`, `metrics.json`,
+`per_unit.parquet` (unidad × detector × punto de la rejilla), `per_decision.parquet` (cada grabación, medición o
+snapshot de test con su p y su alarma), `per_window.parquet` (p por ventana de test de Ottawa y Paderborn),
+`config.yaml`, `git_hash.txt` y las figuras. BENCHMARK.md tendrá una sección S9 y el README una frase con la cifra.

@@ -6,6 +6,17 @@ Auditoría de estructura y metadatos, **sin métricas** (2026-11-24). Descarga y
 `src/rotorscope/io/drones/` (estructura común `DroneRecording`). Protocolo: `PROTOCOL_DRONES.md`.
 No hizo falta `pymavlink`: los logs de UAV-FD vienen ya exportados a .mat, no en .bin.
 
+## Drones: datos buscados (qué falta)
+
+Los drones quedaron en **solo auditoría** (Paso 8): ninguno de los conjuntos públicos revisados
+(UAV-FD, PADRE, DronePropB) basta para evaluar alarmas calibradas. Para retomarlo hacen falta datos con:
+- **≥ 10 vuelos sanos por vehículo** (y por condición), para que la regla de validez de falsas alarmas pueda cumplirse;
+- **velocidad medida de cada motor**, para trabajar en órdenes de giro;
+- **muestreo ≥ 1 kHz** en la vibración (IMU o acelerómetro), para ver más que el 1× del rotor.
+
+Los cargadores ya existen (`src/rotorscope/io/drones/`, estructura común `DroneRecording`) y `PROTOCOL_DRONES.md` fija
+cómo se evaluaría (unidad = vuelo, sin mezclar segmentos de un vuelo entre particiones).
+
 ## Resumen: unidades por clase
 
 | fuente / vehículo | unidad | sanas | con fallo | fs real | velocidad del motor | etiqueta de rotor |
@@ -43,7 +54,7 @@ encima, y 3× o más aparece **plegado** (aliasing). Solo se pueden usar el 1× 
 |---|---|---|
 | Repositorio | github.com/AeroLabPUT/UAV_measurement_data, commit `0613a4f`; hash de blob verificado (56/56 ficheros descargados) | GitHub |
 | Artículo | Puchalski et al., "PADRE – A Repository for Research on Fault Detection and Isolation of UAV Propellers", J Intell Robot Syst 110:74 (2024), doi:10.1007/s10846-024-02101-7 | artículo (copia en acceso abierto de UTS) |
-| Licencia | **El repositorio no declara licencia** (sin fichero LICENSE; la API de GitHub no detecta ninguna). El **artículo** es CC BY 4.0. Hasta aclararlo: uso de investigación con cita; nada de redistribuir los datos. | GitHub; artículo |
+| Licencia | **El repositorio no declara licencia** (sin fichero LICENSE; la API de GitHub no detecta ninguna). El **artículo** es CC BY 4.0. **No se redistribuye nada de PADRE** (decisión de Julián, 2026-11-24): `scripts/get_drone_data.py` descarga cada fichero del repositorio original (commit fijado) y comprueba su hash; en este repositorio solo hay código y metadatos de la auditoría. No se ha contactado con los autores. | GitHub; artículo |
 | Vehículos | Parrot Bebop 2 (vuelos en laboratorio) y 3DR Solo (vuelos en exterior), cuadricópteros en X. 4 IMU, una en cada brazo (rotores A–D) | artículo §3 |
 | Sensores | Bebop 2: GY-6500, ±16 g y ±1000 dps. Solo: GY-91, ±16 g y ±2000 dps, más 4 barómetros y 4 micrófonos (48 kHz, no descargados) | artículo §3 |
 | fs | **500 Hz** (IMU, por interrupción de reloj); 172,032 s por vuelo (86 016 muestras) | artículo §4; ficheros |

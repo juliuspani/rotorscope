@@ -53,6 +53,17 @@ rotorscope report diag.json -o informe.html --lang es    # inglés por defecto
 Ninguno ganó en todos los bancos. Lo que aporta Rotorscope es calibrar cualquiera de ellos frente a la historia sana
 de la máquina, avisar cuando se usa fuera de su validez y abstenerse en la identificación.
 
+## Drones: datos buscados
+
+Los drones quedaron en **solo auditoría** (Paso 8, `DATA_DRONES.md`): ninguno de los conjuntos públicos revisados
+(UAV-FD, PADRE, DronePropB) basta para evaluar alarmas calibradas. Para retomarlo hacen falta datos con:
+- **≥ 10 vuelos sanos por vehículo** (y por condición), para que la regla de validez de falsas alarmas pueda cumplirse;
+- **velocidad medida de cada motor**, para trabajar en órdenes de giro;
+- **muestreo ≥ 1 kHz** en la vibración (IMU o acelerómetro), para ver más que el 1× del rotor.
+
+Los cargadores ya existen (`src/rotorscope/io/drones/`, estructura común `DroneRecording`) y `PROTOCOL_DRONES.md` fija
+cómo se evaluaría (unidad = vuelo, sin mezclar segmentos de un vuelo entre particiones).
+
 ## Licencias de los datos
 
 El código es MIT. Los datos NO se redistribuyen: cada uno se descarga de su fuente oficial (`DATA.md` §4).
