@@ -1,0 +1,411 @@
+{
+ "speed": {
+  "CWRU": {
+   "n_recordings": 38,
+   "n_units": 38,
+   "abs_err_hz": {
+    "median": 0.008455817448938419,
+    "p90": 0.03674919128846562,
+    "max": 0.1588822170829225
+   },
+   "median_abs_err_hz": {
+    "point": 0.008455817448938419,
+    "lo": 0.006217286453814808,
+    "hi": 0.013308301648033094,
+    "n_units": 38
+   },
+   "rel_err_median": 0.0002863933991366463,
+   "large_rate": {
+    "point": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n_units": 38
+   },
+   "n_large": 0,
+   "nominal_off_rel": {
+    "min": -0.0022805017103763037,
+    "max": 0.005229517722254551
+   },
+   "within_3sigma": {
+    "point": 0.9473684210526315,
+    "lo": 0.9047619047619048,
+    "hi": 1.0,
+    "n_units": 38
+   },
+   "sigma_f_median": 0.008820561078839276,
+   "n_at_edge": 0
+  },
+  "Ottawa": {
+   "n_recordings": 60,
+   "n_units": 20,
+   "abs_err_hz": {
+    "median": 0.6826281918028005,
+    "p90": 1.6713649636870578,
+    "max": 6.789052058277306
+   },
+   "median_abs_err_hz": {
+    "point": 0.6826281918028005,
+    "lo": 0.3416087415710862,
+    "hi": 1.0289231360709614,
+    "n_units": 20
+   },
+   "rel_err_median": 0.022516597860455213,
+   "large_rate": {
+    "point": 0.7333333333333333,
+    "lo": 0.6111111111111112,
+    "hi": 0.861111111111111,
+    "n_units": 20
+   },
+   "n_large": 44,
+   "nominal_off_rel": {
+    "min": -0.2009132420091324,
+    "max": 0.02941176470588247
+   },
+   "within_3sigma": {
+    "point": 0.16666666666666666,
+    "lo": 0.05128205128205128,
+    "hi": 0.27777777777777773,
+    "n_units": 20
+   },
+   "sigma_f_median": 0.007378644234095559,
+   "n_at_edge": 4
+  },
+  "Paderborn": {
+   "n_recordings": 2559,
+   "n_units": 32,
+   "abs_err_hz": {
+    "median": 0.1674115772567042,
+    "p90": 0.7570726552685578,
+    "max": 1.271467230692135
+   },
+   "median_abs_err_hz": {
+    "point": 0.1674115772567042,
+    "lo": 0.12520401270327852,
+    "hi": 0.22448988994778496,
+    "n_units": 32
+   },
+   "rel_err_median": 0.0075090099923002815,
+   "large_rate": {
+    "point": 0.4251878955696202,
+    "lo": 0.36332698285135345,
+    "hi": 0.4858448430213191,
+    "n_units": 32
+   },
+   "n_large": 1088,
+   "nominal_off_rel": {
+    "min": -0.0010307729134447774,
+    "max": 0.0012816608860894974
+   },
+   "within_3sigma": {
+    "point": 0.9062104430379746,
+    "lo": 0.8973684210526316,
+    "hi": 0.9149382911392406,
+    "n_units": 32
+   },
+   "sigma_f_median": 0.2041067426289988,
+   "n_at_edge": 375
+  }
+ },
+ "identification": {
+  "CWRU": {
+   "real": {
+    "n_recordings": 36,
+    "n_units": 36,
+    "coverage": {
+     "point": 0.6111111111111112,
+     "lo": 0.4444444444444444,
+     "hi": 0.7777777777777778,
+     "n_units": 36
+    },
+    "precision": {
+     "point": 0.9090909090909091,
+     "lo": 0.7727272727272727,
+     "hi": 1.0,
+     "n_units": 36
+    },
+    "abstentions_by_reason": {
+     "no_alarm": 0,
+     "rpm_missing": 0,
+     "geometry_unverified": 0,
+     "fs_insufficient": 0,
+     "clipping": 0,
+     "weak_evidence": 14,
+     "ambiguous": 0,
+     "geometry_ambiguous": 0,
+     "shaft_harmonic_overlap": 0,
+     "rpm_uncertain": 0
+    }
+   },
+   "estimated": {
+    "n_recordings": 36,
+    "n_units": 36,
+    "coverage": {
+     "point": 0.6111111111111112,
+     "lo": 0.4444444444444444,
+     "hi": 0.7777777777777778,
+     "n_units": 36
+    },
+    "precision": {
+     "point": 0.9090909090909091,
+     "lo": 0.7727272727272727,
+     "hi": 1.0,
+     "n_units": 36
+    },
+    "abstentions_by_reason": {
+     "no_alarm": 0,
+     "rpm_missing": 0,
+     "geometry_unverified": 0,
+     "fs_insufficient": 0,
+     "clipping": 0,
+     "weak_evidence": 14,
+     "ambiguous": 0,
+     "geometry_ambiguous": 0,
+     "shaft_harmonic_overlap": 0,
+     "rpm_uncertain": 2
+    }
+   },
+   "estimated_no_rule": {
+    "n_recordings": 36,
+    "n_units": 36,
+    "coverage": {
+     "point": 0.6111111111111112,
+     "lo": 0.4444444444444444,
+     "hi": 0.7777777777777778,
+     "n_units": 36
+    },
+    "precision": {
+     "point": 0.9090909090909091,
+     "lo": 0.7727272727272727,
+     "hi": 1.0,
+     "n_units": 36
+    },
+    "abstentions_by_reason": {
+     "no_alarm": 0,
+     "rpm_missing": 0,
+     "geometry_unverified": 0,
+     "fs_insufficient": 0,
+     "clipping": 0,
+     "weak_evidence": 14,
+     "ambiguous": 0,
+     "geometry_ambiguous": 0,
+     "shaft_harmonic_overlap": 0,
+     "rpm_uncertain": 0
+    }
+   },
+   "estimated_minus_real": {
+    "coverage": {
+     "point": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n_units": 36
+    },
+    "precision": {
+     "point": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n_units": 36
+    }
+   }
+  },
+  "Ottawa": {
+   "real": {
+    "n_recordings": 30,
+    "n_units": 15,
+    "coverage": {
+     "point": 0.3,
+     "lo": 0.13333333333333333,
+     "hi": 0.5,
+     "n_units": 15
+    },
+    "precision": {
+     "point": 0.6666666666666666,
+     "lo": 0.0,
+     "hi": 1.0,
+     "n_units": 15
+    },
+    "abstentions_by_reason": {
+     "no_alarm": 0,
+     "rpm_missing": 0,
+     "geometry_unverified": 0,
+     "fs_insufficient": 0,
+     "clipping": 0,
+     "weak_evidence": 15,
+     "ambiguous": 0,
+     "geometry_ambiguous": 6,
+     "shaft_harmonic_overlap": 0,
+     "rpm_uncertain": 0
+    }
+   },
+   "estimated": {
+    "n_recordings": 30,
+    "n_units": 15,
+    "coverage": {
+     "point": 0.2,
+     "lo": 0.0,
+     "hi": 0.4,
+     "n_units": 15
+    },
+    "precision": {
+     "point": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n_units": 15
+    },
+    "abstentions_by_reason": {
+     "no_alarm": 0,
+     "rpm_missing": 0,
+     "geometry_unverified": 0,
+     "fs_insufficient": 0,
+     "clipping": 0,
+     "weak_evidence": 23,
+     "ambiguous": 0,
+     "geometry_ambiguous": 0,
+     "shaft_harmonic_overlap": 10,
+     "rpm_uncertain": 11
+    }
+   },
+   "estimated_no_rule": {
+    "n_recordings": 30,
+    "n_units": 15,
+    "coverage": {
+     "point": 0.2,
+     "lo": 0.0,
+     "hi": 0.4,
+     "n_units": 15
+    },
+    "precision": {
+     "point": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n_units": 15
+    },
+    "abstentions_by_reason": {
+     "no_alarm": 0,
+     "rpm_missing": 0,
+     "geometry_unverified": 0,
+     "fs_insufficient": 0,
+     "clipping": 0,
+     "weak_evidence": 23,
+     "ambiguous": 0,
+     "geometry_ambiguous": 0,
+     "shaft_harmonic_overlap": 10,
+     "rpm_uncertain": 0
+    }
+   },
+   "estimated_minus_real": {
+    "coverage": {
+     "point": -0.09999999999999998,
+     "lo": -0.2,
+     "hi": 0.0,
+     "n_units": 15
+    },
+    "precision": {
+     "point": 0.33333333333333337,
+     "lo": 0.0,
+     "hi": 0.7142857142857143,
+     "n_units": 15
+    }
+   }
+  },
+  "Paderborn": {
+   "real": {
+    "n_recordings": 1839,
+    "n_units": 23,
+    "coverage": {
+     "point": 0.0929853181076672,
+     "lo": 0.000544069640914037,
+     "hi": 0.20729053318824808,
+     "n_units": 23
+    },
+    "precision": {
+     "point": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n_units": 23
+    },
+    "abstentions_by_reason": {
+     "no_alarm": 0,
+     "rpm_missing": 0,
+     "geometry_unverified": 0,
+     "fs_insufficient": 0,
+     "clipping": 0,
+     "weak_evidence": 1668,
+     "ambiguous": 0,
+     "geometry_ambiguous": 0,
+     "shaft_harmonic_overlap": 320,
+     "rpm_uncertain": 20
+    }
+   },
+   "estimated": {
+    "n_recordings": 1839,
+    "n_units": 23,
+    "coverage": {
+     "point": 0.013050570962479609,
+     "lo": 0.001087547580206634,
+     "hi": 0.028820402877800005,
+     "n_units": 23
+    },
+    "precision": {
+     "point": 0.9166666666666666,
+     "lo": 0.0,
+     "hi": 1.0,
+     "n_units": 23
+    },
+    "abstentions_by_reason": {
+     "no_alarm": 0,
+     "rpm_missing": 0,
+     "geometry_unverified": 0,
+     "fs_insufficient": 0,
+     "clipping": 0,
+     "weak_evidence": 1654,
+     "ambiguous": 1,
+     "geometry_ambiguous": 0,
+     "shaft_harmonic_overlap": 1245,
+     "rpm_uncertain": 1582
+    }
+   },
+   "estimated_no_rule": {
+    "n_recordings": 1839,
+    "n_units": 23,
+    "coverage": {
+     "point": 0.05057096247960848,
+     "lo": 0.00923913043478261,
+     "hi": 0.09956474428726877,
+     "n_units": 23
+    },
+    "precision": {
+     "point": 0.8709677419354839,
+     "lo": 0.16666666666666666,
+     "hi": 0.9578376379770579,
+     "n_units": 23
+    },
+    "abstentions_by_reason": {
+     "no_alarm": 0,
+     "rpm_missing": 0,
+     "geometry_unverified": 0,
+     "fs_insufficient": 0,
+     "clipping": 0,
+     "weak_evidence": 1654,
+     "ambiguous": 1,
+     "geometry_ambiguous": 0,
+     "shaft_harmonic_overlap": 1245,
+     "rpm_uncertain": 0
+    }
+   },
+   "estimated_minus_real": {
+    "coverage": {
+     "point": -0.0799347471451876,
+     "lo": -0.1844642896237428,
+     "hi": 0.0,
+     "n_units": 23
+    },
+    "precision": {
+     "point": -0.08333333333333337,
+     "lo": -1.0,
+     "hi": 0.0,
+     "n_units": 23
+    }
+   }
+  }
+ }
+}

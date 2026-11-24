@@ -5,6 +5,58 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 
 ---
 
+## 2026-11-24 · Paso 7 (velocidad de giro a partir de la nominal) · **REVISAR**
+
+**Hecho** (decisiones de Julián del 2026-11-20)
+- **API y CLI**: `rpm_nominal` / `--rpm-nominal` (velocidad de placa o consigna). Sin `rpm`, la velocidad real se
+  estima con el estimador de un pico en ±5 % de la nominal, con su σ. El informe dice "velocidad estimada X ± Y rpm, a
+  partir de la nominal Z". Sin `rpm` ni `rpm_nominal` → `rpm_missing`. Sin estimación a ciegas (la rama
+  `paso7-borrador` queda como está, documentada).
+- **PROTOCOL_v6** (`1ba99d6`, hash en DECISIONS):
+  - (a) se retira el estimador de varios armónicos de v5 c; la alternativa es el de un pico en ±5 % de la nominal;
+  - (b) **regla nueva de validez de las falsas alarmas**: no hay violación, el valor puntual es ≤ 2α y hay ≥ 10 sanos;
+    si no, "potencia insuficiente". Está también en CLAUDE.md (regla 10).
+  BENCHMARK.md tiene una nota de cómo quedarían los resultados anteriores, sin cambiar sus veredictos: Ottawa cumple;
+  Paderborn-A, violación; Paderborn-C, IMS y LOHO, potencia insuficiente.
+- **§S7** guardado antes de ejecutar (`47dd807`). La primera ejecución (2026-11-20) se interrumpió desde fuera, sin
+  ningún resultado (DECISIONS). Se relanzó una vez → `results/s7/`: speed_rows, identification_rows y per_unit en
+  parquet, más la figura. BENCHMARK.md tiene una sección S7.
+- Tests sintéticos: velocidad conocida, nominal desviada un ±3 %, nominal desviada un 10 % (máximo en el borde) y API
+  con `rpm_nominal`. Quickstart y README actualizados (`--rpm`, `--rpm-nominal` o ninguna).
+
+**Resultados** (`results/s7/report.md`; error frente a la velocidad conocida)
+- **CWRU (desarrollo)**: error mediano 0,008 Hz [0,006; 0,013]; 0/38 errores > 1 %; el 95 % de los errores caen dentro
+  de ±3σ_f. La identificación no cambia (cobertura 0,61 y precisión 0,91 con las dos velocidades).
+- **Ottawa**: error mediano 0,68 Hz [0,34; 1,03]; 44/60 errores > 1 %; σ_f lo cubre solo en el 17 %.
+  - Las estimaciones se agrupan en ~1782–1788 rpm, mientras que la velocidad registrada va de 1700 a 2190 rpm (6
+    ficheros quedan fuera de ±5 % de 1750).
+  - No se puede saber si falla la referencia o el estimador.
+  - Identificación: cobertura 0,30 → 0,20 (diferencia −0,10 [−0,20; 0,00]).
+- **Paderborn** (frente al canal de velocidad medido): error mediano 0,17 Hz [0,13; 0,22]; el 43 % de las mediciones
+  tiene un error > 1 %.
+  - A 1500 rpm, el 30 %; a 900 rpm, el 81 %, y el máximo en el borde en el 36 %.
+  - Identificación: cobertura 0,09 → 0,01 con `rpm_uncertain` (0,05 sin la regla). Precisión 1,00 → 0,92.
+  - La regla hace que se abstenga en vez de equivocarse.
+- **Lectura**: estimar la velocidad a partir de la nominal solo es fiable en CWRU (el conjunto de desarrollo). En
+  Ottawa y Paderborn la identificación con velocidad estimada casi siempre contesta "no lo sé". Es seguro, pero
+  apenas útil.
+
+**Calidad**: ruff, mypy --strict, 85 tests y cobertura del núcleo 95 %.
+
+**CI**: se añade tras el push.
+
+**Decisiones pendientes para Julián**
+1. ¿Se mantiene `--rpm-nominal` en el producto tal como está? Alternativas: añadir un aviso de que la identificación
+   con velocidad estimada solo se ha validado en CWRU, o pedir tacómetro para identificar.
+2. Ottawa: ¿se trata la velocidad registrada como dudosa en los ficheros donde se aleja de lo que muestra el espectro
+   (p. ej. O_7_2 registra 2190 rpm)?
+3. Paderborn a 900 rpm: la línea 1× del eje casi no se ve. ¿Merece la pena un estimador por la corriente del motor
+   (fuera del alcance actual)?
+
+**Siguiente paso**: Paso 8 (auditoría de datos de drones), salvo que Julián quiera resolver antes lo anterior.
+
+---
+
 ## 2026-11-19 · Decisiones (Pasos 5–6) · Anexo Paderborn v5 · Paso 7 · **BLOQUEADO** (Paso 7: velocidad sin referencia)
 
 **Parte 1 — decisiones de Julián (hecho)**

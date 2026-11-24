@@ -1,0 +1,30 @@
+arms:
+- real
+- estimated
+- estimated_no_rule
+clip_fraction: 0.0001
+f_max_env: 1000.0
+large_rel: 0.01
+m_min: 5.0
+n_boot: 2000
+nominal_rpm:
+  CWRU: documentación de CWRU por carga (1797/1772/1750/1730)
+  Ottawa: 1750.0
+  Paderborn: la de cada condición (N15 = 1500, N09 = 900)
+ottawa_main_excluded:
+- 11
+- 12
+- 13
+- 14
+- 15
+paderborn_interference:
+- - 16000.0
+  - 1000.0
+protocol: PROTOCOL.md §S7
+rel_window: 0.05
+seed: 20261118
+seg_s: 1.0
+shaft_k_max: 10
+speed_boot: 200
+tol: 0.02
+z_min: 25.0

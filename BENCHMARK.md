@@ -275,6 +275,35 @@ Generado desde `results/s4_v5` (commit `e757e6f`, `PROTOCOL.md` §S4_v5). **No e
 
 **Lectura honesta (añadida tras ver el resultado; no cambia la regla):** el criterio era débil. Con solo 6 sanos, el IC del FPR por medición va de 0 a más del 50 %, así que "sin violación" (límite inferior ≤ 5 %) se cumple casi siempre. Las estimaciones puntuales del FPR por medición del combinado son 32 %, 25 %, 22 %, 18 % en las 4 condiciones, frente al 5 % prometido. Hay sanos en alarma en ≥ 90 % de sus mediciones en alguna condición: K001 (90 %; 0 %; 0 %; 0 %), K002 (100 %; 100 %; 100 %; 100 %). Mejora mucho frente a S4-A (98 %), pero **el modo entre máquinas sigue sin ser recomendable**: un sano nuevo puede quedar en alarma permanente.
 
+## Velocidad de giro estimada a partir de la nominal (Paso 7)
+
+Generado desde `results/s7` (commit `e9a1708`, `PROTOCOL.md` §S7, PROTOCOL_v6 a). Estimador de un pico en ±5 % de la velocidad nominal (CWRU: la de su documentación por carga; Ottawa: 1750 rpm; Paderborn: la de cada condición). El error se mide solo donde la velocidad es conocida. CWRU es el conjunto de desarrollo. **Descriptivo.**
+
+| fuente | grabaciones / unidades | error absoluto mediano, Hz [IC] | p90 / máx., Hz | errores > 1 % | |error| ≤ 3σ_f [IC] | máximo en el borde |
+|---|---|---|---|---|---|---|
+| CWRU | 38 / 38 | 0,008 [0,006; 0,013] | 0,037 / 0,16 | 0 | 0,95 [0,90; 1,00] | 0 |
+| Ottawa | 60 / 20 | 0,683 [0,342; 1,029] | 1,671 / 6,79 | 44 | 0,17 [0,05; 0,28] | 4 |
+| Paderborn | 2559 / 32 | 0,167 [0,125; 0,224] | 0,757 / 1,27 | 1088 | 0,91 [0,90; 0,91] | 375 |
+
+Identificación con la alarma supuesta (grabaciones con defecto): cobertura y precisión condicionada con velocidad conocida frente a estimada.
+
+| fuente | brazo | cobertura [IC] | precisión condicionada [IC] |
+|---|---|---|---|
+| CWRU | velocidad conocida | 0,61 [0,44; 0,78] | 0,91 [0,77; 1,00] |
+| CWRU | velocidad estimada (con rpm_uncertain) | 0,61 [0,44; 0,78] | 0,91 [0,77; 1,00] |
+| CWRU | velocidad estimada, sin rpm_uncertain | 0,61 [0,44; 0,78] | 0,91 [0,77; 1,00] |
+| CWRU | diferencia pareada (estimada − conocida) | 0,00 [0,00; 0,00] | 0,00 [0,00; 0,00] |
+| Ottawa | velocidad conocida | 0,30 [0,13; 0,50] | 0,67 [0,00; 1,00] |
+| Ottawa | velocidad estimada (con rpm_uncertain) | 0,20 [0,00; 0,40] | 1,00 [1,00; 1,00] |
+| Ottawa | velocidad estimada, sin rpm_uncertain | 0,20 [0,00; 0,40] | 1,00 [1,00; 1,00] |
+| Ottawa | diferencia pareada (estimada − conocida) | -0,10 [-0,20; 0,00] | 0,33 [0,00; 0,71] |
+| Paderborn | velocidad conocida | 0,09 [0,00; 0,21] | 1,00 [1,00; 1,00] |
+| Paderborn | velocidad estimada (con rpm_uncertain) | 0,01 [0,00; 0,03] | 0,92 [0,00; 1,00] |
+| Paderborn | velocidad estimada, sin rpm_uncertain | 0,05 [0,01; 0,10] | 0,87 [0,17; 0,96] |
+| Paderborn | diferencia pareada (estimada − conocida) | -0,08 [-0,18; 0,00] | -0,08 [-1,00; 0,00] |
+
+Detalle por grabación y por unidad en `results/s7/`.
+
 ## Regla de validez de falsas alarmas de PROTOCOL_v6 aplicada a los resultados anteriores (solo nota)
 
 Desde el 2026-11-19 una condición de validez de las falsas alarmas solo **cumple** si se dan tres cosas: no hay violación significativa, el valor puntual es ≤ 2α y hay ≥ 10 unidades sanas. Si no, el resultado es "potencia insuficiente" (o "violación"). **No es retroactiva:** los veredictos originales no cambian. Esta tabla solo muestra cómo quedarían.
