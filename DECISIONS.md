@@ -19,6 +19,7 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
 | 2026-11-24 | PROTOCOL_v6, adenda POST-HOC (regla del 10 % exterior; efecto descriptivo sobre S7; diagnóstico de Ottawa) | `93293f83880faaeeb91e1de2b3ec4480927ecc5e` | declarada tras ver S7; antes de ejecutar s7_posthoc y s7_diag (blob de PROTOCOL.md `64314a0`) |
 | 2026-11-24 | PROTOCOL_DRONES.md (unidad = vuelo/experimento; línea base por vehículo; regla 10; sin mezclar segmentos de una unidad) | `0642031ae7ab10883e7295f6f0d7d56435135952` | antes de evaluar nada con drones (blob `69bd32b`) |
 | 2026-11-24 | PROTOCOL_v7 (exclusión Ottawa "referencia dudosa" en identificación) y §S9 (datos sanos para una máquina nueva) | `bfab509ffab644034d9ccf103d820c15c76e0789` | antes de ejecutar S9 y de cualquier evaluación nueva (blob de PROTOCOL.md `485b76a`) |
+| 2026-11-24 | PROTOCOL_v8 (veredicto de falsas alarmas en 4 niveles con IC por unidad y Clopper-Pearson; detector reducido sugerido; ejemplos) | `3625821b1cbea319e33bd09742cd4ea04e633a6b` | antes de usar la regla nueva; no retroactivo (blob de PROTOCOL.md `50b47f7`) |
 
 ## Decisiones
 
@@ -346,6 +347,9 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
   desarrollarlo y evaluarlo con su propio protocolo.
 - **Cuántos minutos de datos sanos necesita una máquina nueva** para que las alarmas sean fiables (curva de FPR y
   detección frente a la duración de la línea base, con la regla 10 de validez de falsas alarmas).
+- **Banco con ≥ 10 máquinas sanas y grabaciones largas** (decisión de Julián tras S9): para medir de verdad el
+  arranque en frío con el detector combinado (necesita ≥ 24 s sanos) y la curva de falsas alarmas frente a la
+  duración de la línea base con potencia suficiente.
 - **Pack de hélices de drones** (antiguo Paso 9 del plan maestro; decisión de Julián, 2026-11-24): se retoma solo si
   aparecen datos con ≥ 10 vuelos sanos por vehículo, velocidad medida de cada motor y fs ≥ 1 kHz, con
   PROTOCOL_DRONES.md. Los cargadores ya existen.
@@ -367,3 +371,15 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
   el límite superior exacto de Clopper-Pearson para 0/15 es 21,8 %. La regla 10 se cumple tal como está escrita, pero
   la evidencia es débil. Para protocolos futuros con FPR binarios por unidad, conviene usar Clopper-Pearson además del
   bootstrap (decide Julián).
+
+### 2026-11-24 · Decisiones de Julián sobre el Paso 9 (PROTOCOL_v8)
+- **Regla 10 en cuatro niveles** (CLAUDE.md y PROTOCOL_v8 a, commit `3625821`): "cumple" exige además que el límite
+  superior del IC 95 % sea ≤ 2α; si no, "compatible con lo prometido". IC por unidad; Clopper-Pearson sobre unidades
+  si cada unidad aporta ≤ 1 decisión o el bootstrap sale degenerado. No retroactiva: BENCHMARK.md añade una nota de
+  cómo quedaría cada resultado anterior (S9 Ottawa, detector solo a 8 s → "compatible con lo prometido").
+- **Hueco que Julián no especificó** (decidido aquí, a revisar): sin violación, con ≥ 10 unidades y valor puntual > 2α
+  el veredicto es "potencia insuficiente", como en PROTOCOL_v6 b.
+- **Detector reducido**: la API y la CLI sugieren `--detector rms` cuando la línea base no llega al combinado pero sí a
+  RMS; nunca cambian de detector solas. Aviso `single_detector` en el diagnóstico, la CLI y el informe.
+- **ROADMAP v0.2**: buscar un banco con ≥ 10 máquinas sanas y grabaciones largas para medir de verdad el arranque en
+  frío (S9 solo pudo afirmar algo en Ottawa, con 10 s por máquina).
