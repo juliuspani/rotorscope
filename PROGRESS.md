@@ -39,7 +39,7 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 
 **Calidad**: ruff, mypy --strict y 107 tests en verde (cobertura del núcleo 95,5 %).
 
-**CI**: pendiente del push (se actualiza abajo).
+**CI**: `gh run list --limit 3` → CI en verde en 3.11 y 3.12 (run 45470606590, `f5644d6`), incluidos los ejemplos y `mkdocs build --strict`; el workflow Docs se salta (repositorio privado), como estaba previsto.
 
 **Decisiones pendientes para Julián**
 1. Hueco de la regla v8 que no especificaste: sin violación, ≥ 10 unidades y valor puntual > 2α → lo he dejado como
