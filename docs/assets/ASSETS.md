@@ -21,3 +21,19 @@ reevalúa (los datos del run_id no cambian).
 | `candidates/s7_speed_error.png` | `python -m rotorscope.bench.final --step s7` (fig_speed_error; `--step s7 --replot` la rehace desde speed_rows.parquet) | S7 · commit e9a1708 | Error de la velocidad estimada a partir de la nominal (±5 %) frente a la conocida, por banco: bien en CWRU (desarrollo), mal en Ottawa y regular en Paderborn |
 | `candidates/s9_false_alarms.png` | `python -m rotorscope.bench.final --step s9` (fig_false_alarms; `--step s9 --replot` la rehace desde metrics.json) | S9 · commit 6042956 | ¿Cuántos datos sanos necesita una máquina nueva? Falsas alarmas reales frente a datos sanos de aprendizaje, por banco, con lo prometido (α = 5 %) y los puntos no alcanzables |
 | `candidates/s9_detection.png` | igual (fig_detection) | S9 · commit 6042956 | Detección con 8 s sanos en Ottawa y antelación del aviso mantenido en IMS frente a horas de aprendizaje |
+
+## Identidad visual y figuras finales (Paso 11)
+
+Estilo oscuro, acento único `#22D3EE`. Las figuras finales solo dibujan datos de `results/` (no reevalúan); el
+espectro de envolvente se calcula con la API sobre el fichero de desarrollo de CWRU que ya usa `results/dev`.
+
+| Archivo | Script que la genera | run_id | Notas |
+|---|---|---|---|
+| `brand/logo-light.svg`, `brand/logo-dark.svg`, `brand/mark-light.svg`, `brand/mark-dark.svg` | `scripts/make_brand.py` | — | rotor de 3 palas + onda amortiguada; versiones para fondo claro y oscuro; `brand/preview.png` = vista previa (captura de Edge sin interfaz) |
+| `figures/envelope_bpfo.png` | `scripts/make_figures.py` (envelope) | dev · CWRU OR021 0 HP (como `results/dev/dev_envelope_or021.png`) | espectro de envolvente con BPFO 1–3× y el pico encontrado en ±2 % |
+| `figures/validity_fpr_vs_alpha.png` | `scripts/make_figures.py` (validity) | S3 · commit e7550a6 | Ottawa-I, n = 15: FPR por ventana frente a α (Mahalanobis y RMS) |
+| `figures/risk_coverage.png` | `scripts/make_figures.py` (risk_coverage) | S2 · commit 9b3123d | curva riesgo-cobertura, regla de Rotorscope y contestar siempre |
+| `figures/ims_run_to_failure.png` | `scripts/make_figures.py` (ims) | S5 · commit 4dbe1e1 | p-valor del combinado por snapshot, 4 rodamientos que fallan, con avisos |
+| `figures/s9_healthy_data.png` | `scripts/make_figures.py` (s9) | S9 · commit 6042956 | FPR por decisión frente a datos sanos de aprendizaje, combinado y RMS |
+| `demo/demo.gif`, `demo/demo.png`, `demo/demo.cast` | `scripts/make_demo.py` | ejemplo 01 (recorte de Ottawa) | salida real de `fit-baseline` y `diagnose` con sus tiempos (asciicast v2), dibujada con Pillow: no había asciinema/agg/VHS |
+| `demo/report_en.png` | `scripts/make_demo.py --report <navegador>` | ejemplo 01 | captura del informe HTML real (Edge sin interfaz, 1000 × 1500) |

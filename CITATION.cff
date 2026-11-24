@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use Rotorscope, please cite it as below. Please also cite the datasets you use (see DATA.md)."
+title: "Rotorscope: rotating-machinery vibration diagnostics with calibrated alarms, physical evidence and explicit abstention"
+type: software
+authors:
+  - alias: juliuspani
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/juliuspani/rotorscope"
+keywords:
+  - vibration analysis
+  - bearing fault diagnosis
+  - conformal prediction
+  - anomaly detection
+  - selective classification
+references:
+  - type: article
+    title: "University of Ottawa constant load and speed rolling-element bearing vibration and acoustic fault signature datasets"
+    authors:
+      - family-names: Sehri
+        given-names: M.
+      - family-names: Dumond
+        given-names: P.
+      - family-names: Bouchard
+        given-names: M.
+    journal: "Data in Brief"
+    volume: 49
+    start: 109327
+    year: 2023
+    doi: 10.1016/j.dib.2023.109327

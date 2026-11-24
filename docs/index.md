@@ -23,6 +23,8 @@ uv sync
 uv run python examples/01_quickstart/run.py    # Ottawa → informe HTML, con datos incluidos
 ```
 
+![Grabación de terminal: fit-baseline y diagnose con el recorte de Ottawa](assets/demo/demo.gif)
+
 Con tus datos:
 
 ```bash

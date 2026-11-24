@@ -25,4 +25,6 @@ jobs:
           uv run python examples/02_new_machine/run.py --out "$RUNNER_TEMP/ex02"
           uv run python examples/03_reproduce_benchmark/run.py
       - name: Documentación
-        run: uv run mkdocs build --strict
+        run: |
+          uv run mkdocs build --strict
+          uv run python scripts/check_readme.py

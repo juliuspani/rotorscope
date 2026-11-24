@@ -7,6 +7,7 @@ docs_dir: docs
 strict: true
 exclude_docs: |
   assets/ASSETS.md
+  README.es.md
 theme:
   name: material
   language: es

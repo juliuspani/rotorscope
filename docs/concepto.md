@@ -39,10 +39,10 @@ Consecuencia práctica: el p-valor más pequeño posible depende de cuántas ven
 combinado (3 detectores) y α = 5 % hacen falta **120 ventanas de calibración (24 s sanos)** para que la alarma sea
 siquiera posible; con un detector solo, 40 (8 s). Si no llegan, `diagnose` se niega y lo explica.
 
-![¿Las falsas alarmas reales respetan lo prometido? Ottawa, por detector](assets/candidates/s1_fpr_vs_alpha.png)
+![¿Cumple lo prometido en máquinas sanas? Ottawa, mismo rodamiento](assets/figures/validity_fpr_vs_alpha.png)
 
-*Ottawa (S1): falsas alarmas reales en máquinas sanas frente al máximo prometido. Por debajo de la línea "Real =
-prometido", la promesa se cumple.*
+*Ottawa (15 rodamientos, mismo rodamiento): falsas alarmas reales en máquinas sanas frente al máximo prometido. Por
+debajo de la línea "Real = prometido", la promesa se cumple.*
 
 ## 4. ¿Qué pieza falla?
 
@@ -56,10 +56,10 @@ Solo si hay alarma:
 4. Se nombra una pieza solo si su evidencia es fuerte **y** clara frente a la segunda. Si no, **ABSTAIN** con el
    motivo ([Cómo leer el resultado](interpretacion.md#abstain-no-lo-se)).
 
-![¿Qué pieza falla? Espectro de la envolvente, Ottawa](assets/candidates/s2_envelope_bpfo_hit_b6.png)
+![¿Qué pieza falla? Espectro de la envolvente, CWRU OR021](assets/figures/envelope_bpfo.png)
 
-*Ottawa, rodamiento 6 "en desarrollo": picos sobre las líneas de la pista exterior (BPFO 1–3×) con las dos
-geometrías candidatas.*
+*CWRU OR021 (datos de desarrollo, geometría verificada): los picos caen sobre las líneas de la pista exterior
+(BPFO 1–3×).*
 
 ## 5. Validez y avisos
 
