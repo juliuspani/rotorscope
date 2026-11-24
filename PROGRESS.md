@@ -5,6 +5,55 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 
 ---
 
+## 2026-11-24 · Decisiones del Paso 9 · Paso 10 (ejemplos, documentación y fichas) · **COMPLETADO**
+
+**Parte 1 — decisiones de Julián (hecho)**
+- **Regla 10 en cuatro niveles** (CLAUDE.md + **PROTOCOL_v8**, commit `3625821`, hash en DECISIONS antes de usarla; no
+  retroactiva): violación / potencia insuficiente / cumple (además, límite superior del IC ≤ 2α) / compatible con lo
+  prometido. IC por unidad; Clopper-Pearson sobre unidades si cada una aporta ≤ 1 decisión o el bootstrap sale
+  degenerado. Implementación única `rotorscope.stats.false_alarm_verdict` / `false_alarm_ci`, con tests.
+- **Nota en BENCHMARK** (solo nota; los veredictos originales no cambian):
+  - S9 Ottawa con un detector solo a 8 s: "cumple" → **"compatible con lo prometido"** (0/15, IC [0; 21,8 %]).
+  - Además, con los IC ya publicados, pasarían a "compatible": Ottawa-II Mahalanobis S1 por ventana (0,04 [0,00;
+    0,11]) y Ottawa-II C3 por unidad (0,07 [0,00; 0,32], α_rec = 0,10). Ottawa-I Mahalanobis y Ottawa-II combinado
+    por ventana siguen "cumple".
+- **Detector reducido**: la API y la CLI sugieren "con estos datos puedes usar --detector rms (evidencia limitada:
+  ver BENCHMARK §S9)" cuando el combinado no llega y RMS sí; nunca cambian solas. Aviso `single_detector` en el
+  diagnóstico, la CLI y el informe (es/en). Tests de los dos caminos (API y CLI).
+- **ROADMAP v0.2**: banco con ≥ 10 máquinas sanas y grabaciones largas para medir de verdad el arranque en frío.
+
+**Parte 2 — Paso 10**
+- `examples/`: 01_quickstart (recorte de Ottawa, CC BY 4.0, con `examples/data/ATTRIBUTION.md`; ~2 MB), 02_new_machine
+  (CSV sintéticos con semilla: 10 s → RMS con aviso; 30 s → combinado), 03_reproduce_benchmark
+  (`make_benchmark.py --check` + recálculo de la fila S9 Ottawa RMS 8 s). Se ejecutan en la CI.
+- `docs/` con mkdocs-material: inicio, concepto, hipótesis (intercambiabilidad, dependencia temporal, cambio de
+  condiciones), cómo leer el p-valor y ABSTAIN, ejemplos, benchmark (incluye BENCHMARK.md), FAQ honesta, fichas y API
+  (mkdocstrings). `mkdocs build --strict` en la CI.
+- `MODEL_CARD.md`, `BENCHMARK_CARD.md` (incluyen los 18 ficheros de Ottawa con referencia dudosa y las licencias por
+  fuente), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1 adaptado), plantillas de issues (error,
+  propuesta, **Aportar datos**) y de PR, `.github/workflows/docs.yml` (Pages; se salta mientras el repo sea privado).
+- **Comprobado desde un clon limpio** en un directorio temporal: los tres ejemplos y `mkdocs build --strict` pasan.
+- **Incidencia encontrada en el clon limpio (anterior a este paso)**: `results/s7_diag/ottawa_speed_diag.csv` y
+  `results/drones_audit/units.csv` nunca se habían versionado (`*.csv` en .gitignore), así que una línea de
+  BENCHMARK.md no se podía regenerar. Se versionan (excepción `!results/**/*.csv`); ningún número cambia.
+
+**Calidad**: ruff, mypy --strict y 107 tests en verde (cobertura del núcleo 95,5 %).
+
+**CI**: pendiente del push (se actualiza abajo).
+
+**Decisiones pendientes para Julián**
+1. Hueco de la regla v8 que no especificaste: sin violación, ≥ 10 unidades y valor puntual > 2α → lo he dejado como
+   "potencia insuficiente" (como en v6). ¿Te vale o prefieres otro nombre ("no cumple")?
+2. Con la nota v8, Ottawa-II (modo entre máquinas) también baja a "compatible". ¿Lo reflejamos en el README (que hoy
+   dice "Ottawa-II funcionó")?
+3. Al hacer público el repositorio: activar Pages (Settings → Pages → GitHub Actions) y revisar la URL de la
+   documentación en la plantilla de issues.
+
+**Siguiente paso**: según el plan maestro (propuesta: preparar la publicación v0.1.0 — revisión final del README,
+CHANGELOG, etiqueta y repositorio público), o el banco con ≥ 10 máquinas del ROADMAP v0.2.
+
+---
+
 ## 2026-11-24 · Decisiones del Paso 8 · Paso 9 (datos sanos para una máquina nueva) · **COMPLETADO**
 
 **Parte 1 — decisiones de Julián (hecho)**
