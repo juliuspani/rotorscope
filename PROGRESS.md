@@ -48,9 +48,9 @@ vehículo y condición, la regla 10 hace que las falsas alarmas salgan siempre "
 afirmar que la alarma cumple α en drones. Lo único afirmable sería descriptivo (qué fracción de vuelos con fallo se
 detecta en UAV-FD, con IC muy anchos, y la identificación del motor con abstención), sin garantía de falsas alarmas.
 
-**Calidad**: ruff, mypy --strict y pytest (ver CI abajo).
+**Calidad**: ruff, mypy --strict y 98 tests en verde.
 
-**CI**: pendiente de la comprobación tras el push (se completa al cerrar la sesión).
+**CI**: `gh run list --limit 3` → los 3 últimos runs en verde (último: `0446d77`, run 45444260915).
 
 **Decisiones pendientes para Julián**
 1. ¿Confirmas "solo auditoría" para drones, o quieres un Paso 9 reducido y solo descriptivo en UAV-FD (6 sanos, sin
