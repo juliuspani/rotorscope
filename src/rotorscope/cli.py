@@ -163,15 +163,15 @@ def diagnose_cmd(
              + ", ".join(r for r in d.abstain_reasons) + ")"}[d.state]
     typer.echo(f"Alarm: {'YES' if d.alarm else 'NO'} (conformal p-value {d.p_value:.3g}, α = {d.alpha:g}, "
                f"detector {d.detector}) · state: {state} · validity: {d.validity}")
+    if "single_detector" in d.warnings:
+        typer.echo(f"Reduced detector ({d.detector}): limited evidence — 8 s of healthy signal were enough only on one "
+                   "rig (Ottawa, 0 of 15 false alarms; does not rule out up to 22 %). See BENCHMARK §S9.")
     if d.measurement.get("rpm_estimated") is not None:
         m = d.measurement
         typer.echo(f"Estimated speed: {m['rpm_estimated']:.1f} ± {m['rpm_estimated_sigma']:.1f} rpm "
                    f"(from the nominal {m['rpm_nominal']:g} rpm)")
         typer.echo("EXPERIMENTAL: speed estimated from the nominal — validated only on CWRU; on other rigs it often "
                    "failed (see BENCHMARK §S7).")
-    if "single_detector" in d.warnings:
-        typer.echo(f"Reduced detector ({d.detector}): limited evidence — 8 s of healthy signal were enough only on one "
-                   "rig (Ottawa, 0 of 15 false alarms; does not rule out up to 22 %). See BENCHMARK §S9.")
     if "cross_machine" in d.warnings:
         typer.echo("WARNING: cross-machine mode: not validated (" + ", ".join(d.validity_issues) + ")")
     typer.echo(f"→ {out}" + (f" + {html}" if html is not None else ""))

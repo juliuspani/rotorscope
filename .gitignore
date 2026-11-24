@@ -18,3 +18,9 @@ data/
 *.csv
 results/**/cache/
 .coverage
+
+# Salidas de los ejemplos
+examples/*/out/
+site/
+# Recorte de Ottawa (CC BY 4.0, con atribución) para los ejemplos
+!examples/data/

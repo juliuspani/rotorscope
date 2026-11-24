@@ -1,5 +1,8 @@
 # Quickstart: from an Ottawa file to an HTML report in 3 commands
 
+Runnable version (with a small Ottawa excerpt included in the repository, run in CI):
+[`01_quickstart`](01_quickstart/README.md).
+
 Tested on 2026-11-19 in a clean environment (`uv venv` + `uv pip install .`, Python 3.12, Windows 11).
 
 ## 0. Install and get two files
@@ -32,12 +35,15 @@ Baseline: 50 fit windows + 50 calibration windows of 0.1 s · envelope band 1660
   rms          α = 0.05: OK
   mahalanobis  α = 0.05: OK
   env_sk       α = 0.05: OK
+Note: the default detector 'combo' cannot alarm with this baseline; con estos datos puedes usar --detector rms (evidencia limitada: ver BENCHMARK §S9). The detector is never switched automatically.
 ```
 
 10 s of healthy signal give 100 windows: half fit the detectors, half calibrate them. The default detector (`combo`)
 combines three detectors, so it needs at least 120 calibration windows (24 s of healthy signal) to be able to alarm at
-α = 5 %. With this baseline, `diagnose` with the default detector stops with an error that gives you the minimum.
-That is why the next command chooses `--detector rms`.
+α = 5 %. With this baseline, `diagnose` with the default detector stops with an error that gives you the minimum and
+suggests `--detector rms`. Rotorscope never switches the detector by itself: the next command chooses it explicitly,
+and the report then carries the **reduced detector** warning (8 s of healthy signal were enough only on one rig; see
+BENCHMARK §S9).
 
 ## 2. Diagnose the faulty recording
 
@@ -47,6 +53,7 @@ rotorscope diagnose I_1_2.mat -b baseline-ottawa-01 --fs 42000 --channel 0 --rpm
 
 ```
 Alarm: YES (conformal p-value 0.0392, α = 0.05, detector rms) · state: I don't know (shaft_harmonic_overlap, weak_evidence) · validity: verified
+Reduced detector (rms): limited evidence — 8 s of healthy signal were enough only on one rig (Ottawa, 0 of 15 false alarms; does not rule out up to 22 %). See BENCHMARK §S9.
 ```
 
 - **Two bearing models are given** (`--bearing` twice) because the documentation does not say which one is mounted. Both
@@ -83,6 +90,7 @@ rotorscope diagnose I_1_2.mat -b baseline-ottawa-01 --fs 42000 --channel 0 --rpm
 
 ```
 Alarm: YES (conformal p-value 0.0392, α = 0.05, detector rms) · state: I don't know (rpm_uncertain, shaft_harmonic_overlap, weak_evidence) · validity: verified
+Reduced detector (rms): limited evidence — 8 s of healthy signal were enough only on one rig (Ottawa, 0 of 15 false alarms; does not rule out up to 22 %). See BENCHMARK §S9.
 Estimated speed: 1786.6 ± 2.0 rpm (from the nominal 1750 rpm)
 EXPERIMENTAL: speed estimated from the nominal — validated only on CWRU; on other rigs it often failed (see BENCHMARK §S7).
 ```

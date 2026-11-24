@@ -3,13 +3,20 @@
 Diagnóstico de maquinaria rotativa por vibración: alarmas calibradas (conformal) bajo hipótesis explícitas, evidencia
 física y abstención cuando no hay información suficiente. **En desarrollo (v0.1.0 en curso).**
 
+- **Documentación**: `docs/` (mkdocs-material; `uv run mkdocs serve`): concepto, hipótesis estadísticas, cómo leer el
+  p-valor y ABSTAIN, referencia de la API, benchmark y preguntas frecuentes honestas.
+- **Ejemplos ejecutables** (también en la CI): [`examples/`](examples/README.md) — 01 Ottawa → informe, 02 máquina
+  nueva con tus CSV, 03 reproducir el benchmark.
+- Fichas: [`MODEL_CARD.md`](MODEL_CARD.md) y [`BENCHMARK_CARD.md`](BENCHMARK_CARD.md). Contribuir:
+  [`CONTRIBUTING.md`](CONTRIBUTING.md) (incluida la plantilla "Aportar datos").
 - Datos: `uv run python scripts/get_data.py` (ver `DATA.md`).
 - Protocolo de evaluación: `PROTOCOL.md`. Progreso: `PROGRESS.md`.
 - Desarrollo (CWRU): `uv run python -m rotorscope.bench.dev`. Evaluación final (Ottawa): `uv run python -m rotorscope.bench.final`.
 
 ## Uso (API, CLI e informe HTML)
 
-Ejemplo completo con un fichero de Ottawa en 3 comandos: [`examples/quickstart.md`](examples/quickstart.md).
+Ejemplo completo con un fichero de Ottawa en 3 comandos: [`examples/quickstart.md`](examples/quickstart.md) (versión
+ejecutable, con un recorte de Ottawa incluido: [`examples/01_quickstart`](examples/01_quickstart/README.md)).
 
 ```bash
 rotorscope fit-baseline sano_1.wav sano_2.wav --rpm 1500 --asset-id bomba-7 -o base-bomba-7
@@ -26,12 +33,15 @@ rotorscope report diag.json -o informe.html --lang es    # inglés por defecto
   - Si falta el asset_id o la velocidad: "validez no verificable".
 - **Ventanas de calibración**: si la línea base no tiene suficientes para que el detector elegido pueda dar alarma con
   el α pedido, `diagnose` da error y dice el mínimo. El combinado necesita al menos 120 con α = 5 % (24 s de señal sana);
-  cada detector solo, 40.
+  cada detector solo, 40. Si el combinado no llega pero RMS sí, el error lo sugiere ("con estos datos puedes usar
+  --detector rms (evidencia limitada: ver BENCHMARK §S9)"); **nunca se cambia de detector automáticamente**. Con un
+  detector solo, el informe lleva el aviso de detector reducido.
 - **Máquina nueva: cuántos datos sanos hacen falta** (Paso 9, `results/s9/report.md`): con el detector por defecto
   (combinado) hacen falta al menos 24 s de señal sana solo para poder dar alarma, y en el único banco con ≥ 10
   máquinas (Ottawa, 10 s sanos por máquina) no se alcanza. Con un detector solo (RMS, envolvente o Mahalanobis), **8 s
-  de señal sana bastaron en Ottawa** para cumplir la regla de falsas alarmas (0 de 15 máquinas con alarma falsa; con
-  tan pocas, el límite superior exacto es ~22 %). En Paderborn (6 máquinas) e IMS (8) no hay potencia para afirmarlo;
+  de señal sana bastaron en Ottawa** para cumplir la regla de falsas alarmas del protocolo (0 de 15 máquinas con
+  alarma falsa). Con la regla v8 (cuatro niveles, solo nota) sería **"compatible con lo prometido"**, no "cumple": con
+  tan pocas máquinas el límite superior exacto es 21,8 %. En Paderborn (6 máquinas) e IMS (8) no hay potencia para afirmarlo;
   en IMS, con 1–2 h de aprendizaje las falsas alarmas fueron del 11–50 %.
 - **Velocidad de giro** (para identificar la pieza):
   - `--rpm`: velocidad medida (tacómetro); se afina con la vibración en ±5 %.

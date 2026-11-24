@@ -1,0 +1,20 @@
+name: Propuesta
+description: Una mejora o funcionalidad nueva.
+title: "[propuesta] "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Qué problema resuelve
+    validations: {required: true}
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Propuesta
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Reglas del proyecto
+      options:
+        - label: Si cambia una evaluación, entiendo que necesita un protocolo guardado antes de ver el test (PROTOCOL_vN, no retroactivo).

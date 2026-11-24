@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentación
+    url: https://juliuspani.github.io/rotorscope/
+    about: Concepto, hipótesis, cómo leer el resultado y preguntas frecuentes.

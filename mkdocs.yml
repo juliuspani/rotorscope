@@ -1,0 +1,52 @@
+site_name: Rotorscope
+site_description: Diagnóstico de maquinaria rotativa por vibración con alarmas calibradas, evidencia física y abstención.
+repo_url: https://github.com/juliuspani/rotorscope
+repo_name: juliuspani/rotorscope
+edit_uri: ""
+docs_dir: docs
+strict: true
+exclude_docs: |
+  assets/ASSETS.md
+theme:
+  name: material
+  language: es
+  features:
+    - navigation.sections
+    - content.code.copy
+  palette:
+    - scheme: default
+      toggle: {icon: material/weather-night, name: Modo oscuro}
+    - scheme: slate
+      toggle: {icon: material/weather-sunny, name: Modo claro}
+nav:
+  - Inicio: index.md
+  - Concepto: concepto.md
+  - Hipótesis estadísticas: hipotesis.md
+  - Cómo leer el resultado: interpretacion.md
+  - Ejemplos: ejemplos.md
+  - Benchmark: benchmark.md
+  - Preguntas frecuentes: faq.md
+  - Fichas:
+      - Ficha del modelo: model_card.md
+      - Ficha del benchmark: benchmark_card.md
+  - Referencia de la API: api.md
+markdown_extensions:
+  - admonition
+  - tables
+  - toc: {permalink: true}
+  - pymdownx.superfences
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
+plugins:
+  - search: {lang: es}
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options:
+            docstring_style: google
+            show_source: false
+            show_root_heading: true
+            heading_level: 2
+            members_order: source

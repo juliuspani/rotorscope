@@ -1,0 +1,24 @@
+{
+ "ottawa_H_1_0.npy": {
+  "source_file": "H_1_0.mat",
+  "source_sha256": "fdf4bec5b066f2edf7773b58c6eb4738306f40ff9918002123db0b79bee7edb4",
+  "column": "vibration (0)",
+  "seconds": 10.0,
+  "fs": 42000.0,
+  "dtype": "float32",
+  "rpm": 1819.0,
+  "load_N": 400.0,
+  "state": "healthy"
+ },
+ "ottawa_I_1_2_2s.npy": {
+  "source_file": "I_1_2.mat",
+  "source_sha256": "a184840c4543020ed6cbc27f260bb4b58b284bfa344a13de830717bd8625a4a4",
+  "column": "vibration (0)",
+  "seconds": 2.0,
+  "fs": 42000.0,
+  "dtype": "float32",
+  "rpm": 1819.0,
+  "load_N": 400.0,
+  "state": "faulty"
+ }
+}

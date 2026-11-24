@@ -1,0 +1,29 @@
+name: Error
+description: Algo no funciona como dice la documentación.
+title: "[error] "
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Qué pasa
+      description: Qué esperabas y qué ocurrió.
+    validations: {required: true}
+  - type: textarea
+    id: repro
+    attributes:
+      label: Cómo reproducirlo
+      description: Comandos o código mínimo. Si hacen falta datos, usa los sintéticos o el recorte de examples/.
+      render: shell
+    validations: {required: true}
+  - type: textarea
+    id: output
+    attributes:
+      label: Salida o error completo
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Versión y sistema
+      placeholder: "rotorscope 0.1.0, Python 3.12, Windows 11"
+    validations: {required: true}
