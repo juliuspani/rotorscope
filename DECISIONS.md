@@ -18,6 +18,7 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
 | 2026-11-20 | PROTOCOL.md §S7 (velocidad estimada a partir de la nominal) | `47dd807536e621aa5c8010d64717e704b4ca29a3` | antes de ejecutar S7 (blob de PROTOCOL.md `e07e0ec`) |
 | 2026-11-24 | PROTOCOL_v6, adenda POST-HOC (regla del 10 % exterior; efecto descriptivo sobre S7; diagnóstico de Ottawa) | `93293f83880faaeeb91e1de2b3ec4480927ecc5e` | declarada tras ver S7; antes de ejecutar s7_posthoc y s7_diag (blob de PROTOCOL.md `64314a0`) |
 | 2026-11-24 | PROTOCOL_DRONES.md (unidad = vuelo/experimento; línea base por vehículo; regla 10; sin mezclar segmentos de una unidad) | `0642031ae7ab10883e7295f6f0d7d56435135952` | antes de evaluar nada con drones (blob `69bd32b`) |
+| 2026-11-24 | PROTOCOL_v7 (exclusión Ottawa "referencia dudosa" en identificación) y §S9 (datos sanos para una máquina nueva) | `bfab509ffab644034d9ccf103d820c15c76e0789` | antes de ejecutar S9 y de cualquier evaluación nueva (blob de PROTOCOL.md `485b76a`) |
 
 ## Decisiones
 
