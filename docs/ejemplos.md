@@ -32,5 +32,5 @@ hacen falta según el Paso 9 ([FAQ](faq.md#cuantos-datos-sanos-necesito)).
 ## 03 · Reproducir el benchmark
 
 Comprueba que BENCHMARK.md coincide con lo que se genera desde `results/` y recalcula la fila "Ottawa-I, RMS, 8 s"
-del Paso 9: 0 falsas alarmas en 15 máquinas → "cumple" con la regla del protocolo (v7), "compatible con lo
-prometido" con la v8 (solo nota).
+del Paso 9: 0 falsas alarmas en 15 máquinas → "compatible con lo prometido" con la regla vigente (el protocolo de
+entonces, v7, decía "cumple"; BENCHMARK conserva ese veredicto).

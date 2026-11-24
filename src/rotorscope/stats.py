@@ -59,6 +59,7 @@ VIOLATION = "violación"
 LOW_POWER = "potencia insuficiente"
 MEETS = "cumple"
 COMPATIBLE = "compatible con lo prometido"
+FAILS = "no cumple (sin significación)"
 MIN_UNITS = 10
 
 
@@ -97,10 +98,13 @@ def false_alarm_ci(rates: Sequence[float], decisions: Sequence[int], n_boot: int
 
 
 def false_alarm_verdict(point: float, lo: float, hi: float, n_units: int, alpha: float) -> str:
-    """Regla 10 en cuatro niveles (PROTOCOL_v8 a), en este orden: violación (lo > α); potencia insuficiente
-    (< 10 unidades o punto > 2α); cumple (hi ≤ 2α); compatible con lo prometido (hi > 2α)."""
+    """Regla 10 en cinco niveles (PROTOCOL_v8 a y su adenda), en este orden: violación (lo > α); potencia
+    insuficiente (< 10 unidades); no cumple (sin significación) (punto > 2α); cumple (hi ≤ 2α); compatible con lo
+    prometido (hi > 2α)."""
     if lo > alpha:
         return VIOLATION
-    if n_units < MIN_UNITS or point > 2 * alpha:
+    if n_units < MIN_UNITS:
         return LOW_POWER
+    if point > 2 * alpha:
+        return FAILS
     return MEETS if hi <= 2 * alpha else COMPATIBLE

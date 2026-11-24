@@ -24,7 +24,7 @@ Depende del detector (Paso 9, `results/s9/report.md`):
   alarmas fueron 7,0 % [0,0; 21,1] con 4 h de aprendizaje y 0,6 % [0,0; 1,8] con 16 h; en Paderborn (6), 0–4 % con
   24–56 s. En ambos casos, "potencia insuficiente".
 - **Un detector solo (`--detector rms`)**: **8 s** como mínimo. En Ottawa (15 máquinas) dio 0 falsas alarmas de 15:
-  con la regla v8 es **"compatible con lo prometido"**, no "cumple", porque el IC exacto llega al 21,8 %. Es un solo
+  con la regla vigente es **"compatible con lo prometido"**, no "cumple", porque el IC exacto llega al 21,8 %. Es un solo
   banco. En IMS, RMS con 1 h de aprendizaje dio un 50 % de falsas alarmas (violación, 2 máquinas).
 - Más datos sanos = alarmas más fiables. Medir de verdad el "arranque en frío" requiere un banco con ≥ 10 máquinas
   sanas y grabaciones largas (ROADMAP v0.2).
@@ -35,7 +35,7 @@ Depende del detector (Paso 9, `results/s9/report.md`):
 
 | caso | falsas alarmas en máquinas sanas nuevas | lectura |
 |---|---|---|
-| Ottawa-II (calibrado con los otros 14 rodamientos) | 1/15 grabaciones, IC 0–32 % | salió bien, pero con la regla v8 sería solo "compatible con lo prometido" |
+| Ottawa-II (calibrado con los otros 14 rodamientos) | 1/15 grabaciones, IC 0–32 % | compatible con lo prometido |
 | Paderborn-A (calibrado con otros 2 rodamientos sanos, misma condición) | **98 %** [93; 100] de las mediciones | violación |
 | Paderborn-B (otra condición de operación) | las 12 combinaciones violan, también recalibrando | violación |
 | Paderborn, variante "dejar uno fuera" (no independiente) | 18–32 % por medición | potencia insuficiente |

@@ -48,16 +48,18 @@ un fallo. Entonces la medición deja de ser intercambiable con la línea base y 
   violaran la validez, también al recalibrar en la condición nueva.
 - Solución práctica: **una línea base por condición** de operación.
 
-## Cuándo decimos "cumple" (regla de validez, PROTOCOL_v8)
+## Cuándo decimos "cumple" (regla de validez vigente, PROTOCOL_v8 y su adenda)
 
-Para afirmar que las falsas alarmas cumplen lo prometido en un banco exigimos, con un IC 95 % por unidad:
+Para afirmar que las falsas alarmas cumplen lo prometido en un banco exigimos, con un IC 95 % por unidad (se aplica
+en este orden):
 
 | veredicto | condición |
 |---|---|
 | **violación** | el límite inferior del IC supera α |
-| **potencia insuficiente** | menos de 10 unidades sanas, o valor puntual > 2α |
+| **potencia insuficiente** | menos de 10 unidades sanas |
+| **no cumple (sin significación)** | ≥ 10 unidades y valor puntual > 2α, sin violación significativa |
 | **cumple** | valor puntual ≤ 2α, ≥ 10 unidades y límite superior ≤ 2α |
-| **compatible con lo prometido** | lo anterior, pero el límite superior > 2α |
+| **compatible con lo prometido** | valor puntual ≤ 2α y ≥ 10 unidades, pero límite superior > 2α |
 
 Si cada unidad aporta una sola decisión, o si el bootstrap sale degenerado ([0; 0]), el IC es exacto
 (Clopper-Pearson) sobre unidades. Ejemplo real: 0 falsas alarmas en 15 máquinas parece perfecto, pero el IC llega

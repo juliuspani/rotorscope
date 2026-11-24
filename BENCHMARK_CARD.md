@@ -11,9 +11,10 @@ Resumen de cómo se evalúa Rotorscope. El detalle, con todas las cifras, está 
   solo se cargan con `rotorscope.bench.final`, que exige el protocolo sin cambios pendientes y registra el commit.
   Nada se cambia después de ver el test: los cambios se declaran como una versión nueva (PROTOCOL_vN), no
   retroactiva.
-- **Validez de las falsas alarmas** (desde PROTOCOL_v8): violación / potencia insuficiente (< 10 unidades o punto
-  > 2α) / cumple (punto ≤ 2α, ≥ 10 unidades y límite superior ≤ 2α) / compatible con lo prometido (límite superior
-  > 2α). Los veredictos anteriores no cambian; `BENCHMARK.md` anota cómo quedarían.
+- **Validez de las falsas alarmas** (regla vigente: PROTOCOL_v8 y su adenda), cinco niveles: violación /
+  potencia insuficiente (< 10 unidades) / no cumple (sin significación) (≥ 10 unidades y punto > 2α) / cumple
+  (punto ≤ 2α, ≥ 10 unidades y límite superior ≤ 2α) / compatible con lo prometido (límite superior > 2α). Los
+  veredictos anteriores no cambian; `BENCHMARK.md` anota cómo quedarían. Esta ficha usa la regla vigente.
 - Ningún número sin un script reejecutable con semilla.
 
 ## Datos, unidades y escenarios
@@ -30,7 +31,7 @@ Resumen de cómo se evalúa Rotorscope. El detalle, con todas las cifras, está 
 
 | paso | pregunta | resultado (resumen) |
 |---|---|---|
-| S1–S3 (Ottawa) | ¿alarma calibrada y detección? | escenario I sin violaciones; II funcionó con el combinado (S3: GO) |
+| S1–S3 (Ottawa) | ¿alarma calibrada y detección? | I: Mahalanobis por ventana "cumple" (0,03 [0,01; 0,05], 15 rodamientos); II: combinado por grabación "compatible con lo prometido" (1/15, IC 0,00–0,32) (S3: GO con su protocolo) |
 | S2 (Ottawa) | ¿identificación con abstención? | REVISAR: la geometría hace coincidir defectos con armónicos del eje |
 | S4 (Paderborn) | ¿generaliza a otro banco? | C válido; A y B violan (modo entre máquinas no recomendado); identificación REVISAR |
 | S5 (IMS) | ¿antelación y falsas alarmas en el tiempo? | aviso en 3 de 4; 0,22 falsas alarmas por 100 h [0,05; 0,64] |

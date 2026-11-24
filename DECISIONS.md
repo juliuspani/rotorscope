@@ -20,6 +20,7 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
 | 2026-11-24 | PROTOCOL_DRONES.md (unidad = vuelo/experimento; línea base por vehículo; regla 10; sin mezclar segmentos de una unidad) | `0642031ae7ab10883e7295f6f0d7d56435135952` | antes de evaluar nada con drones (blob `69bd32b`) |
 | 2026-11-24 | PROTOCOL_v7 (exclusión Ottawa "referencia dudosa" en identificación) y §S9 (datos sanos para una máquina nueva) | `bfab509ffab644034d9ccf103d820c15c76e0789` | antes de ejecutar S9 y de cualquier evaluación nueva (blob de PROTOCOL.md `485b76a`) |
 | 2026-11-24 | PROTOCOL_v8 (veredicto de falsas alarmas en 4 niveles con IC por unidad y Clopper-Pearson; detector reducido sugerido; ejemplos) | `3625821b1cbea319e33bd09742cd4ea04e633a6b` | antes de usar la regla nueva; no retroactivo (blob de PROTOCOL.md `50b47f7`) |
+| 2026-11-24 | PROTOCOL_v8, adenda (nivel "no cumple (sin significación)"; lo público usa la regla vigente) | `38fdc3ed5f3141bdcbc8b1e1be9448d90964cd71` | antes de usarla; no retroactiva (blob de PROTOCOL.md `738663b`) |
 
 ## Decisiones
 
@@ -383,3 +384,11 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
   RMS; nunca cambian de detector solas. Aviso `single_detector` en el diagnóstico, la CLI y el informe.
 - **ROADMAP v0.2**: buscar un banco con ≥ 10 máquinas sanas y grabaciones largas para medir de verdad el arranque en
   frío (S9 solo pudo afirmar algo en Ottawa, con 10 s por máquina).
+
+### 2026-11-24 · Decisiones de Julián sobre el Paso 10
+- **Adenda de PROTOCOL_v8** (commit `38fdc3e`): sin violación, ≥ 10 unidades y valor puntual > 2α → "no cumple (sin
+  significación)" (antes, "potencia insuficiente"). Cinco niveles. No retroactiva.
+- **Lo público usa la regla vigente más exigente**: README y documentación dicen "compatible con lo prometido" (con su
+  IC) donde antes decían "funcionó" o "cumple" (Ottawa-II, S9 Ottawa). BENCHMARK.md conserva los veredictos
+  originales con su protocolo.
+- Activar GitHub Pages pasa a la checklist del Paso 14.

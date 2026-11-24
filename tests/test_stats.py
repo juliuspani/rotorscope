@@ -3,6 +3,7 @@ import pytest
 
 from rotorscope.stats import (
     COMPATIBLE,
+    FAILS,
     LOW_POWER,
     MEETS,
     VIOLATION,
@@ -41,12 +42,13 @@ def test_auroc():
     assert auroc(np.array([1.0, 1.0]), np.array([1.0])) == 0.5
 
 
-def test_false_alarm_verdict_four_levels():
+def test_false_alarm_verdict_five_levels():
     a = 0.05
     assert false_alarm_verdict(0.30, 0.06, 0.50, 20, a) == VIOLATION
     assert false_alarm_verdict(0.30, 0.06, 0.50, 3, a) == VIOLATION  # la violación va primero
     assert false_alarm_verdict(0.02, 0.00, 0.05, 9, a) == LOW_POWER  # < 10 unidades
-    assert false_alarm_verdict(0.12, 0.00, 0.30, 20, a) == LOW_POWER  # punto > 2α sin violación
+    assert false_alarm_verdict(0.12, 0.00, 0.30, 20, a) == FAILS  # punto > 2α, ≥ 10 unidades, sin violación
+    assert false_alarm_verdict(0.12, 0.00, 0.30, 8, a) == LOW_POWER  # con < 10 unidades manda la potencia
     assert false_alarm_verdict(0.03, 0.01, 0.10, 15, a) == MEETS  # hi = 2α exacto: cumple
     assert false_alarm_verdict(0.04, 0.00, 0.11, 15, a) == COMPATIBLE
 

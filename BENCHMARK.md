@@ -98,7 +98,7 @@ Proporción de rodamientos con mediana sano < en desarrollo < fallo. **No es una
 - Paderborn-C (6 rodamientos sanos, 4 condiciones): FPR por ventana del combinado con α = 0,05 = 1500 rpm · 0,7 Nm · 1000 N 0,05 [0,03; 0,07]; 900 rpm · 0,7 Nm · 1000 N 0,06 [0,04; 0,08]; 1500 rpm · 0,1 Nm · 1000 N 0,06 [0,02; 0,14]; 1500 rpm · 0,7 Nm · 400 N 0,09 [0,04; 0,15]; violaciones: ninguna.
 
 **Modo entre máquinas (línea base de OTRAS máquinas o de otra condición): NO validado — experimental, no recomendado.**
-- Ottawa-II funcionó (alarma por grabación C3 del combinado: falsas alarmas 1/15 (0,07 [0,00; 0,32]), detecta 'fallo' 15/15 (1,00 [0,78; 1,00])).
+- Ottawa-II salió bien con la regla de S3 (con la regla vigente, v8: compatible con lo prometido) (alarma por grabación C3 del combinado: falsas alarmas 1/15 (0,07 [0,00; 0,32]), detecta 'fallo' 15/15 (1,00 [0,78; 1,00])).
 - Paderborn-A/B falló: con la calibración en otros 2 rodamientos sanos, el combinado dio alarma en 0,98 [0,93; 1,00] de las mediciones de rodamientos sanos nuevos (A, 1500 rpm · 0,7 Nm · 1000 N), y en B los 12 pares de condiciones violan la validez. La recalibración en la condición nueva no lo arregla.
 - La API deberá avisar cuando la línea base no sea de la misma máquina y condición.
 
@@ -364,7 +364,7 @@ Detalle (detección en Ottawa, antelación en IMS, puntos no alcanzables): `resu
 
 Desde el 2026-11-19 una condición de validez de las falsas alarmas solo **cumple** si se dan tres cosas: no hay violación significativa, el valor puntual es ≤ 2α y hay ≥ 10 unidades sanas. Si no, el resultado es "potencia insuficiente" (o "violación"). **No es retroactiva:** los veredictos originales no cambian. Esta tabla solo muestra cómo quedarían.
 
-Desde el 2026-11-24 (PROTOCOL_v8 a) la regla tiene **cuatro niveles**: además, "cumple" exige que el límite superior del IC 95 % sea ≤ 2α; si no, "compatible con lo prometido". La última columna lo aplica a los mismos IC (solo nota). Ninguna fila de esta tabla tiene un IC degenerado.
+Desde el 2026-11-24 (PROTOCOL_v8 a y su adenda) la regla tiene **cinco niveles**: "cumple" exige además que el límite superior del IC 95 % sea ≤ 2α (si no, "compatible con lo prometido"), y con ≥ 10 unidades y valor puntual > 2α sin violación el resultado es "no cumple (sin significación)". La última columna lo aplica a los mismos IC (solo nota). Ninguna fila de esta tabla tiene un IC degenerado.
 
 | estudio | qué se mide | unidades sanas | FPR puntual [IC] | α | con la regla v6 | con la regla v8 |
 |---|---|---|---|---|---|---|

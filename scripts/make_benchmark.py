@@ -199,7 +199,7 @@ def modes(det: dict[str, Any], s4: dict[str, Any]) -> list[str]:
                                           else "ninguna") + ".")
     L += ["", "**Modo entre máquinas (línea base de OTRAS máquinas o de otra condición): NO validado — experimental, no "
           "recomendado.**",
-          f"- Ottawa-II funcionó (alarma por grabación C3 del combinado: falsas alarmas {cp(oII['unit_fpr'])}, detecta "
+          f"- Ottawa-II salió bien con la regla de S3 (con la regla vigente, v8: compatible con lo prometido) (alarma por grabación C3 del combinado: falsas alarmas {cp(oII['unit_fpr'])}, detecta "
           f"'fallo' {cp(oII['detect_faulty'])})."]
     if s4:
         A = s4["A"][c0]["methods"]
@@ -481,8 +481,9 @@ def v6_note(s3: dict[str, Any], s4: dict[str, Any], s5: dict[str, Any], s45: dic
          "hay violación significativa, el valor puntual es ≤ 2α y hay ≥ 10 unidades sanas. Si no, el resultado es "
          "\"potencia insuficiente\" (o \"violación\"). **No es retroactiva:** los veredictos originales no cambian. "
          "Esta tabla solo muestra cómo quedarían.", "",
-         "Desde el 2026-11-24 (PROTOCOL_v8 a) la regla tiene **cuatro niveles**: además, \"cumple\" exige que el "
-         "límite superior del IC 95 % sea ≤ 2α; si no, \"compatible con lo prometido\". La última columna lo aplica a "
+         "Desde el 2026-11-24 (PROTOCOL_v8 a y su adenda) la regla tiene **cinco niveles**: \"cumple\" exige además que el "
+         "límite superior del IC 95 % sea ≤ 2α (si no, \"compatible con lo prometido\"), y con ≥ 10 unidades y valor "
+         "puntual > 2α sin violación el resultado es \"no cumple (sin significación)\". La última columna lo aplica a "
          "los mismos IC (solo nota). Ninguna fila de esta tabla tiene un IC degenerado.", "",
          "| estudio | qué se mide | unidades sanas | FPR puntual [IC] | α | con la regla v6 | con la regla v8 |",
          "|---|---|---|---|---|---|---|"]
