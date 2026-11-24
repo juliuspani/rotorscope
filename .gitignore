@@ -24,3 +24,5 @@ examples/*/out/
 site/
 # Recorte de Ottawa (CC BY 4.0, con atribución) para los ejemplos
 !examples/data/
+# Resultados derivados en CSV (no son datos brutos)
+!results/**/*.csv
