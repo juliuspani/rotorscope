@@ -328,33 +328,35 @@ Generado desde `results/s9` (commit `6042956`, `PROTOCOL.md` §S9, PROTOCOL_v7).
 | Ottawa-I | no alcanzable | **cumple desde 8 s** | **cumple desde 8 s** | **cumple desde 8 s** |
 | Paderborn-C | potencia insuficiente | potencia insuficiente | potencia insuficiente | potencia insuficiente |
 
-Falsas alarmas del combinado y de RMS en cada punto alcanzable:
+Con la regla v8 (PROTOCOL_v8 a; **solo nota, el veredicto original no cambia**): RMS en Ottawa-I a 8 s: IC [0,0; 21,8 (CP)] → **compatible con lo prometido**; envolvente (SK) en Ottawa-I a 8 s: IC [0,0; 21,8 (CP)] → **compatible con lo prometido**; Mahalanobis en Ottawa-I a 8 s: IC [0,0; 21,8 (CP)] → **compatible con lo prometido**. Cada máquina aporta una sola decisión sana, así que el IC es Clopper-Pearson sobre máquinas: 0 de 15 no descarta hasta un 21,8 % de falsas alarmas, más que 2α = 10 %.
 
-| banco | detector | aprendizaje | unidades | FPR por decisión [IC] | veredicto |
-|---|---|---|---|---|---|
-| IMS | combinado (por defecto) | 2 h | 2 | 33,4 % [0,1; 66,7] | potencia insuficiente |
-| IMS | combinado (por defecto) | 4 h | 8 | 7,0 % [0,0; 21,1] | potencia insuficiente |
-| IMS | combinado (por defecto) | 8 h | 8 | 4,7 % [0,0; 14,2] | potencia insuficiente |
-| IMS | combinado (por defecto) | 16 h | 8 | 0,6 % [0,0; 1,8] | potencia insuficiente |
-| IMS | RMS | 1 h | 2 | 50,1 % [7,5; 92,6] | violación |
-| IMS | RMS | 2 h | 8 | 11,4 % [0,0; 34,1] | potencia insuficiente |
-| IMS | RMS | 4 h | 8 | 9,5 % [0,0; 28,4] | potencia insuficiente |
-| IMS | RMS | 8 h | 8 | 8,7 % [0,0; 25,9] | potencia insuficiente |
-| IMS | RMS | 16 h | 8 | 2,6 % [0,0; 7,9] | potencia insuficiente |
-| Ottawa-I | RMS | 8 s | 15 | 0,0 % [0,0; 0,0] | cumple |
-| Paderborn-C | combinado (por defecto) | 24 s | 6 | 4,2 % [0,0; 12,5] | potencia insuficiente |
-| Paderborn-C | combinado (por defecto) | 32 s | 6 | 4,2 % [0,0; 12,5] | potencia insuficiente |
-| Paderborn-C | combinado (por defecto) | 40 s | 6 | 4,2 % [0,0; 12,5] | potencia insuficiente |
-| Paderborn-C | combinado (por defecto) | 48 s | 6 | 0,8 % [0,0; 2,5] | potencia insuficiente |
-| Paderborn-C | combinado (por defecto) | 56 s | 6 | 0,0 % [0,0; 0,0] | potencia insuficiente |
-| Paderborn-C | RMS | 8 s | 6 | 3,3 % [0,0; 10,0] | potencia insuficiente |
-| Paderborn-C | RMS | 12 s | 6 | 5,0 % [0,0; 15,0] | potencia insuficiente |
-| Paderborn-C | RMS | 16 s | 6 | 4,2 % [0,0; 12,5] | potencia insuficiente |
-| Paderborn-C | RMS | 24 s | 6 | 4,2 % [0,0; 12,5] | potencia insuficiente |
-| Paderborn-C | RMS | 32 s | 6 | 5,0 % [0,0; 15,0] | potencia insuficiente |
-| Paderborn-C | RMS | 40 s | 6 | 5,0 % [0,0; 15,0] | potencia insuficiente |
-| Paderborn-C | RMS | 48 s | 6 | 2,5 % [0,0; 7,5] | potencia insuficiente |
-| Paderborn-C | RMS | 56 s | 6 | 2,5 % [0,0; 7,5] | potencia insuficiente |
+Falsas alarmas del combinado y de RMS en cada punto alcanzable (última columna: regla v8, solo nota):
+
+| banco | detector | aprendizaje | unidades | FPR por decisión [IC] | veredicto (v7) | IC v8 | regla v8 (nota) |
+|---|---|---|---|---|---|---|---|
+| IMS | combinado (por defecto) | 2 h | 2 | 33,4 % [0,1; 66,7] | potencia insuficiente | [0,1; 66,7 (bootstrap)] | potencia insuficiente |
+| IMS | combinado (por defecto) | 4 h | 8 | 7,0 % [0,0; 21,1] | potencia insuficiente | [0,0; 21,1 (bootstrap)] | potencia insuficiente |
+| IMS | combinado (por defecto) | 8 h | 8 | 4,7 % [0,0; 14,2] | potencia insuficiente | [0,0; 14,2 (bootstrap)] | potencia insuficiente |
+| IMS | combinado (por defecto) | 16 h | 8 | 0,6 % [0,0; 1,8] | potencia insuficiente | [0,0; 1,8 (bootstrap)] | potencia insuficiente |
+| IMS | RMS | 1 h | 2 | 50,1 % [7,5; 92,6] | violación | [7,5; 92,6 (bootstrap)] | violación |
+| IMS | RMS | 2 h | 8 | 11,4 % [0,0; 34,1] | potencia insuficiente | [0,0; 34,1 (bootstrap)] | potencia insuficiente |
+| IMS | RMS | 4 h | 8 | 9,5 % [0,0; 28,4] | potencia insuficiente | [0,0; 28,4 (bootstrap)] | potencia insuficiente |
+| IMS | RMS | 8 h | 8 | 8,7 % [0,0; 25,9] | potencia insuficiente | [0,0; 25,9 (bootstrap)] | potencia insuficiente |
+| IMS | RMS | 16 h | 8 | 2,6 % [0,0; 7,9] | potencia insuficiente | [0,0; 7,9 (bootstrap)] | potencia insuficiente |
+| Ottawa-I | RMS | 8 s | 15 | 0,0 % [0,0; 0,0] | cumple | [0,0; 21,8 (CP)] | compatible con lo prometido |
+| Paderborn-C | combinado (por defecto) | 24 s | 6 | 4,2 % [0,0; 12,5] | potencia insuficiente | [0,0; 12,5 (bootstrap)] | potencia insuficiente |
+| Paderborn-C | combinado (por defecto) | 32 s | 6 | 4,2 % [0,0; 12,5] | potencia insuficiente | [0,0; 12,5 (bootstrap)] | potencia insuficiente |
+| Paderborn-C | combinado (por defecto) | 40 s | 6 | 4,2 % [0,0; 12,5] | potencia insuficiente | [0,0; 12,5 (bootstrap)] | potencia insuficiente |
+| Paderborn-C | combinado (por defecto) | 48 s | 6 | 0,8 % [0,0; 2,5] | potencia insuficiente | [0,0; 2,5 (bootstrap)] | potencia insuficiente |
+| Paderborn-C | combinado (por defecto) | 56 s | 6 | 0,0 % [0,0; 0,0] | potencia insuficiente | [0,0; 45,9 (CP)] | potencia insuficiente |
+| Paderborn-C | RMS | 8 s | 6 | 3,3 % [0,0; 10,0] | potencia insuficiente | [0,0; 10,0 (bootstrap)] | potencia insuficiente |
+| Paderborn-C | RMS | 12 s | 6 | 5,0 % [0,0; 15,0] | potencia insuficiente | [0,0; 15,0 (bootstrap)] | potencia insuficiente |
+| Paderborn-C | RMS | 16 s | 6 | 4,2 % [0,0; 12,5] | potencia insuficiente | [0,0; 12,5 (bootstrap)] | potencia insuficiente |
+| Paderborn-C | RMS | 24 s | 6 | 4,2 % [0,0; 12,5] | potencia insuficiente | [0,0; 12,5 (bootstrap)] | potencia insuficiente |
+| Paderborn-C | RMS | 32 s | 6 | 5,0 % [0,0; 15,0] | potencia insuficiente | [0,0; 15,0 (bootstrap)] | potencia insuficiente |
+| Paderborn-C | RMS | 40 s | 6 | 5,0 % [0,0; 15,0] | potencia insuficiente | [0,0; 15,0 (bootstrap)] | potencia insuficiente |
+| Paderborn-C | RMS | 48 s | 6 | 2,5 % [0,0; 7,5] | potencia insuficiente | [0,0; 7,5 (bootstrap)] | potencia insuficiente |
+| Paderborn-C | RMS | 56 s | 6 | 2,5 % [0,0; 7,5] | potencia insuficiente | [0,0; 7,5 (bootstrap)] | potencia insuficiente |
 
 Detalle (detección en Ottawa, antelación en IMS, puntos no alcanzables): `results/s9/report.md`.
 
@@ -362,25 +364,27 @@ Detalle (detección en Ottawa, antelación en IMS, puntos no alcanzables): `resu
 
 Desde el 2026-11-19 una condición de validez de las falsas alarmas solo **cumple** si se dan tres cosas: no hay violación significativa, el valor puntual es ≤ 2α y hay ≥ 10 unidades sanas. Si no, el resultado es "potencia insuficiente" (o "violación"). **No es retroactiva:** los veredictos originales no cambian. Esta tabla solo muestra cómo quedarían.
 
-| estudio | qué se mide | unidades sanas | FPR puntual [IC] | α | con la regla v6 |
-|---|---|---|---|---|---|
-| Ottawa-I (mismo rodamiento) | Mahalanobis S1, por ventana | 15 | 0,03 [0,01; 0,05] | 0,05 | cumple |
-| Ottawa-II (rodamiento nuevo) | Mahalanobis S1, por ventana | 15 | 0,04 [0,00; 0,11] | 0,05 | cumple |
-| Ottawa-II (rodamiento nuevo) | **Bonferroni RMS + Mahalanobis (S3)**, por ventana | 15 | 0,05 [0,00; 0,10] | 0,05 | cumple |
-| Ottawa-II (rodamiento nuevo) | Bonferroni S3, por unidad (C3, α_rec = 0,10) | 15 | 0,07 [0,00; 0,32] | 0,10 | cumple |
-| Paderborn-A N15_M07_F10 | Bonferroni S3, por medición | 3 | 0,98 [0,93; 1,00] | 0,05 | violación |
-| Paderborn-A N09_M07_F10 | Bonferroni S3, por medición | 3 | 0,97 [0,90; 1,00] | 0,05 | violación |
-| Paderborn-A N15_M01_F10 | Bonferroni S3, por medición | 3 | 0,98 [0,93; 1,00] | 0,05 | violación |
-| Paderborn-A N15_M07_F04 | Bonferroni S3, por medición | 3 | 0,80 [0,55; 1,00] | 0,05 | violación |
-| Paderborn-C N15_M07_F10 | Bonferroni S3, por ventana | 6 | 0,05 [0,03; 0,07] | 0,05 | potencia insuficiente |
-| Paderborn-C N09_M07_F10 | Bonferroni S3, por ventana | 6 | 0,06 [0,04; 0,08] | 0,05 | potencia insuficiente |
-| Paderborn-C N15_M01_F10 | Bonferroni S3, por ventana | 6 | 0,06 [0,02; 0,14] | 0,05 | potencia insuficiente |
-| Paderborn-C N15_M07_F04 | Bonferroni S3, por ventana | 6 | 0,09 [0,04; 0,15] | 0,05 | potencia insuficiente |
-| IMS (fase sana de los que no fallan) | Rotorscope v5, por ventana | 8 | 0,03 [0,03; 0,04] | 0,05 | potencia insuficiente |
-| Paderborn LOHO N15_M07_F10 (anexo v5) | Rotorscope v5, por medición | 6 | 0,32 [0,00; 0,67] | 0,05 | potencia insuficiente |
-| Paderborn LOHO N09_M07_F10 (anexo v5) | Rotorscope v5, por medición | 6 | 0,25 [0,00; 0,60] | 0,05 | potencia insuficiente |
-| Paderborn LOHO N15_M01_F10 (anexo v5) | Rotorscope v5, por medición | 6 | 0,22 [0,00; 0,56] | 0,05 | potencia insuficiente |
-| Paderborn LOHO N15_M07_F04 (anexo v5) | Rotorscope v5, por medición | 6 | 0,18 [0,00; 0,51] | 0,05 | potencia insuficiente |
+Desde el 2026-11-24 (PROTOCOL_v8 a) la regla tiene **cuatro niveles**: además, "cumple" exige que el límite superior del IC 95 % sea ≤ 2α; si no, "compatible con lo prometido". La última columna lo aplica a los mismos IC (solo nota). Ninguna fila de esta tabla tiene un IC degenerado.
+
+| estudio | qué se mide | unidades sanas | FPR puntual [IC] | α | con la regla v6 | con la regla v8 |
+|---|---|---|---|---|---|---|
+| Ottawa-I (mismo rodamiento) | Mahalanobis S1, por ventana | 15 | 0,03 [0,01; 0,05] | 0,05 | cumple | cumple |
+| Ottawa-II (rodamiento nuevo) | Mahalanobis S1, por ventana | 15 | 0,04 [0,00; 0,11] | 0,05 | cumple | compatible con lo prometido |
+| Ottawa-II (rodamiento nuevo) | **Bonferroni RMS + Mahalanobis (S3)**, por ventana | 15 | 0,05 [0,00; 0,10] | 0,05 | cumple | cumple |
+| Ottawa-II (rodamiento nuevo) | Bonferroni S3, por unidad (C3, α_rec = 0,10) | 15 | 0,07 [0,00; 0,32] | 0,10 | cumple | compatible con lo prometido |
+| Paderborn-A N15_M07_F10 | Bonferroni S3, por medición | 3 | 0,98 [0,93; 1,00] | 0,05 | violación | violación |
+| Paderborn-A N09_M07_F10 | Bonferroni S3, por medición | 3 | 0,97 [0,90; 1,00] | 0,05 | violación | violación |
+| Paderborn-A N15_M01_F10 | Bonferroni S3, por medición | 3 | 0,98 [0,93; 1,00] | 0,05 | violación | violación |
+| Paderborn-A N15_M07_F04 | Bonferroni S3, por medición | 3 | 0,80 [0,55; 1,00] | 0,05 | violación | violación |
+| Paderborn-C N15_M07_F10 | Bonferroni S3, por ventana | 6 | 0,05 [0,03; 0,07] | 0,05 | potencia insuficiente | potencia insuficiente |
+| Paderborn-C N09_M07_F10 | Bonferroni S3, por ventana | 6 | 0,06 [0,04; 0,08] | 0,05 | potencia insuficiente | potencia insuficiente |
+| Paderborn-C N15_M01_F10 | Bonferroni S3, por ventana | 6 | 0,06 [0,02; 0,14] | 0,05 | potencia insuficiente | potencia insuficiente |
+| Paderborn-C N15_M07_F04 | Bonferroni S3, por ventana | 6 | 0,09 [0,04; 0,15] | 0,05 | potencia insuficiente | potencia insuficiente |
+| IMS (fase sana de los que no fallan) | Rotorscope v5, por ventana | 8 | 0,03 [0,03; 0,04] | 0,05 | potencia insuficiente | potencia insuficiente |
+| Paderborn LOHO N15_M07_F10 (anexo v5) | Rotorscope v5, por medición | 6 | 0,32 [0,00; 0,67] | 0,05 | potencia insuficiente | potencia insuficiente |
+| Paderborn LOHO N09_M07_F10 (anexo v5) | Rotorscope v5, por medición | 6 | 0,25 [0,00; 0,60] | 0,05 | potencia insuficiente | potencia insuficiente |
+| Paderborn LOHO N15_M01_F10 (anexo v5) | Rotorscope v5, por medición | 6 | 0,22 [0,00; 0,56] | 0,05 | potencia insuficiente | potencia insuficiente |
+| Paderborn LOHO N15_M07_F04 (anexo v5) | Rotorscope v5, por medición | 6 | 0,18 [0,00; 0,51] | 0,05 | potencia insuficiente | potencia insuficiente |
 
 ## Qué NO demuestra
 
@@ -411,7 +415,11 @@ uv run python -m rotorscope.bench.dev --step s4   # f̂ y umbrales en CWRU
 uv run python -m rotorscope.bench.final --step s4 # S4
 uv run python scripts/get_ims.py                  # IMS (NASA PCoE, ≈ 1,1 GB comprimido)
 uv run python -m rotorscope.bench.final --step s5 # S5
-uv run python scripts/make_benchmark.py
+uv run python -m rotorscope.bench.final --step s7 # S7 (y s7_posthoc, s7_diag)
+uv run python -m rotorscope.bench.final --step s9 # S9
+uv run python scripts/make_benchmark.py          # --check: comprueba que BENCHMARK.md no cambia
 ```
+
+Sin descargar nada, `examples/03_reproduce_benchmark/` regenera esta página desde `results/` y recalcula una cifra desde las decisiones guardadas.
 
 `bench.final` se niega a ejecutarse si PROTOCOL.md tiene cambios sin guardar o si `results/<paso>/` ya existe.

@@ -74,6 +74,10 @@ T: dict[str, dict[str, Any]] = {
                                         "search window: the part is not identified (rpm_uncertain).",
             "rpm_from_nominal": "No measured speed: estimated speed {r} ± {sd} rpm, from the nominal {nom} rpm "
                                 "(single-peak estimator within ±5 % of the nominal).",
+            "single_detector": "Reduced detector ({det}): a single detector instead of the default combination. It "
+                               "needs less healthy data (8 s were enough on Ottawa), but the evidence is limited: one "
+                               "rig only, 0 false alarms out of 15 machines, which does not rule out up to 22 % "
+                               "(see BENCHMARK §S9).",
             "low_calibration": "Few calibration windows ({n} for a minimum of {need}): to raise an alarm, half of "
                                "the windows must look less healthy than almost the whole baseline. A longer healthy "
                                "baseline makes the alarm more sensitive.",
@@ -174,6 +178,10 @@ T: dict[str, dict[str, Any]] = {
                                         "su ventana de ±5 %: no se identifica la pieza (rpm_uncertain).",
             "rpm_from_nominal": "Sin velocidad medida: velocidad estimada {r} ± {sd} rpm, a partir de la nominal "
                                 "{nom} rpm (estimador de un pico en ±5 % de la nominal).",
+            "single_detector": "Detector reducido ({det}): un solo detector en lugar del combinado por defecto. "
+                               "Necesita menos datos sanos (en Ottawa bastaron 8 s), pero la evidencia es limitada: un "
+                               "solo banco, 0 falsas alarmas en 15 máquinas, que no descarta hasta un 22 % (ver "
+                               "BENCHMARK §S9).",
             "low_calibration": "Pocas ventanas de calibración ({n} para un mínimo de {need}): para dar alarma, la "
                                "mitad de las ventanas tiene que parecer menos sana que casi toda la línea base. Una "
                                "línea base sana más larga hace la alarma más sensible.",
@@ -388,7 +396,7 @@ def render_html(d: Diagnosis, lang: str = "en") -> str:
     else:
         validity = t[d.validity].format(why=_issues(d, lang))
     m0 = d.measurement
-    wv = {"n": d.baseline["n_cal"], "need": d.config["n_cal_required"],
+    wv = {"n": d.baseline["n_cal"], "need": d.config["n_cal_required"], "det": t["detectors"][d.detector],
           **{k: (fmt(m0[f], lang, 0) if m0.get(f) is not None else "—")
              for k, f in (("r", "rpm_estimated"), ("sd", "rpm_estimated_sigma"), ("nom", "rpm_nominal"))}}
     warn = "".join(f'<p class="warn">⚠ {escape(t["warnings"][w].format(**wv))}</p>' for w in d.warnings

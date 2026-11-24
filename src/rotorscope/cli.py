@@ -9,7 +9,7 @@ from typing import Annotated
 
 import typer
 
-from rotorscope.api import DETECTORS, Baseline, Diagnosis, RotorscopeError, diagnose, n_cal_required
+from rotorscope.api import DETECTORS, Baseline, Diagnosis, RotorscopeError, diagnose, n_cal_required, reduced_hint
 from rotorscope.config import Config
 from rotorscope.io.files import read_signal
 from rotorscope.physics import BearingGeometry
@@ -122,6 +122,10 @@ def fit_baseline(
         status = ("not available (needs --rpm)" if d not in bl.detectors else
                   "OK" if bl.n_cal >= need else f"cannot alarm: needs ≥ {need} calibration windows")
         typer.echo(f"  {d:<12} α = {cfg.alpha:g}: {status}")
+    hint = reduced_hint(bl, cfg.detector, cfg.alpha)
+    if hint:
+        typer.echo(f"Note: the default detector '{cfg.detector}' cannot alarm with this baseline; {hint}. "
+                   "The detector is never switched automatically.")
     typer.echo(f"→ {npz} + {js.name}")
 
 
@@ -165,6 +169,9 @@ def diagnose_cmd(
                    f"(from the nominal {m['rpm_nominal']:g} rpm)")
         typer.echo("EXPERIMENTAL: speed estimated from the nominal — validated only on CWRU; on other rigs it often "
                    "failed (see BENCHMARK §S7).")
+    if "single_detector" in d.warnings:
+        typer.echo(f"Reduced detector ({d.detector}): limited evidence — 8 s of healthy signal were enough only on one "
+                   "rig (Ottawa, 0 of 15 false alarms; does not rule out up to 22 %). See BENCHMARK §S9.")
     if "cross_machine" in d.warnings:
         typer.echo("WARNING: cross-machine mode: not validated (" + ", ".join(d.validity_issues) + ")")
     typer.echo(f"→ {out}" + (f" + {html}" if html is not None else ""))

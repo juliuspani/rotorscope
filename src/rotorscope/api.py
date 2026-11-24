@@ -74,6 +74,32 @@ def n_cal_required(detector: str, alpha: float) -> int:
     return math.floor(RECORDING_FACTOR * k / alpha + 1e-9)
 
 
+REDUCED_HINT = "con estos datos puedes usar --detector rms (evidencia limitada: ver BENCHMARK §S9)"
+
+
+def reduced_hint(baseline: Baseline, detector: str, alpha: float) -> str | None:
+    """Sugerencia de PROTOCOL_v8 b: si `detector` no llega a su mínimo de calibración pero RMS sí. Solo se sugiere;
+    nunca se cambia de detector automáticamente."""
+    if (detector != "rms" and baseline.n_cal < n_cal_required(detector, alpha)
+            and "rms" in baseline.detectors and baseline.n_cal >= n_cal_required("rms", alpha)):
+        return REDUCED_HINT
+    return None
+
+
+def n_cal_message(baseline: Baseline, detector: str, alpha: float) -> str:
+    """Error accionable cuando la línea base no tiene ventanas de calibración suficientes para `detector`."""
+    need = n_cal_required(detector, alpha)
+    hint = reduced_hint(baseline, detector, alpha)
+    alt = [d for d in baseline.detectors if n_cal_required(d, alpha) <= baseline.n_cal]
+    msg = (f"La línea base tiene {baseline.n_cal} ventanas de calibración y el detector '{detector}' con "
+           f"α = {alpha:g} necesita al menos {need} para poder dar alarma (p-valor mínimo = {RECORDING_FACTOR:g}·"
+           f"{len(DETECTORS[detector])}/(n_cal + 1)). Soluciones: crea la línea base con al menos "
+           f"{2 * need * baseline.win_s:g} s de señal sana (la mitad de las ventanas calibra) o usa un α mayor.")
+    if hint:
+        return msg + f" O bien: {hint}; en Python, detector=\"rms\"."
+    return msg + (f" Detectores que sí pueden con esta línea base: {', '.join(alt)}." if alt else "")
+
+
 def recording_p(window_p: Array) -> float:
     """min(1, 2·p₍⌈K/2⌉₎): combinación de Rüger (Metrika 25: 171–178, 1978) con r = ⌈K/2⌉; válida aunque las
     ventanas dependan entre sí de cualquier forma."""
@@ -400,13 +426,7 @@ def diagnose(signal: Array, fs: float, baseline: Baseline, *, rpm: float | None 
                               "de giro. Vuelve a crearla con --rpm, o usa --detector rms o env_sk.")
     need = n_cal_required(detector, alpha)
     if baseline.n_cal < need:
-        alt = [d for d in baseline.detectors if n_cal_required(d, alpha) <= baseline.n_cal]
-        raise RotorscopeError(
-            f"La línea base tiene {baseline.n_cal} ventanas de calibración y el detector '{detector}' con "
-            f"α = {alpha:g} necesita al menos {need} para poder dar alarma (p-valor mínimo = {RECORDING_FACTOR:g}·"
-            f"{len(DETECTORS[detector])}/(n_cal + 1)). Soluciones: crea la línea base con al menos "
-            f"{2 * need * baseline.win_s:g} s de señal sana (la mitad de las ventanas calibra), usa un α mayor"
-            + (f", o un detector que sí puede con esta línea base: {', '.join(alt)}." if alt else "."))
+        raise RotorscopeError(n_cal_message(baseline, detector, alpha))
     if rpm_nominal is not None and not (np.isfinite(rpm_nominal) and rpm_nominal > 0):
         raise RotorscopeError(f"rpm_nominal = {rpm_nominal}: debe ser una velocidad positiva en rpm.")
     x = np.asarray(signal, dtype=np.float64).ravel()
@@ -421,6 +441,8 @@ def diagnose(signal: Array, fs: float, baseline: Baseline, *, rpm: float | None 
         warnings += ["rpm_from_nominal", "rpm_nominal_experimental"]
     rpm_eff = rpm if rpm is not None else (60.0 * est.f_hat if est is not None else None)
     validity = check_validity(baseline, fs, asset_id, rpm_eff, load)
+    if len(DETECTORS[detector]) == 1:  # detector reducido (PROTOCOL_v8 b): evidencia limitada, BENCHMARK §S9
+        warnings.append("single_detector")
     if baseline.n_cal < 2 * need:  # puede alarmar, pero solo si la mitad de las ventanas supera a casi toda la cal.
         warnings.append("low_calibration")
     if validity.status == "not_validated":

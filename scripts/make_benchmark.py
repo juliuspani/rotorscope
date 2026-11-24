@@ -1,6 +1,7 @@
-"""Genera BENCHMARK.md SOLO a partir de results/s1–s5 (ningún número escrito a mano).
+"""Genera BENCHMARK.md SOLO a partir de results/ (ningún número escrito a mano).
 
-Uso: uv run python scripts/make_benchmark.py
+Uso: uv run python scripts/make_benchmark.py            # escribe BENCHMARK.md
+     uv run python scripts/make_benchmark.py --check    # comprueba que BENCHMARK.md coincide con lo que se genera
 """
 
 from __future__ import annotations
@@ -8,8 +9,13 @@ from __future__ import annotations
 import csv
 import json
 import math
+import sys
 from pathlib import Path
 from typing import Any
+
+import pandas as pd
+
+from rotorscope.stats import false_alarm_ci, false_alarm_verdict
 
 ROOT = Path(__file__).resolve().parents[1]
 NAMES = {"rotorscope": "Mahalanobis S1", "rms": "RMS relativo", "combo": "**Bonferroni RMS + Mahalanobis (S3)**",
@@ -377,9 +383,26 @@ def s7_posthoc(r: dict[str, Any], h: str, diag: list[dict[str, str]]) -> list[st
 S9_DET = {"combo": "combinado (por defecto)", "rms": "RMS", "env_sk": "envolvente (SK)", "mahalanobis": "Mahalanobis"}
 
 
+S9_SEED, S9_BOOT, S9_ALPHA = 20261124, 2000, 0.05  # results/s9/config.yaml
+
+
+def s9_v8(dec: pd.DataFrame, bank: str, det: str, grid: str, v: dict[str, Any]) -> tuple[str, str]:
+    """Veredicto con la regla v8 (PROTOCOL_v8 a; solo nota) a partir de las decisiones sanas por unidad."""
+    d = dec[(dec.bank == bank) & (dec.detector == det) & (dec.grid == float(grid)) & (dec.item == "healthy")]
+    per_u = d.groupby("unit").alarm.agg(["mean", "count"])
+    if len(per_u) != v["n_units"] or not math.isclose(float(per_u["mean"].mean()), v["fpr"]["point"]):
+        raise SystemExit(f"S9 {bank} {det} {grid}: las decisiones por unidad no cuadran con metrics.json")
+    ci8 = false_alarm_ci(per_u["mean"].tolist(), per_u["count"].tolist(), S9_BOOT, S9_SEED)
+    m = "CP" if ci8.method == "clopper-pearson" else "bootstrap"
+    return (f"{_c(100 * ci8.lo)}; {_c(100 * ci8.hi)} ({m})",
+            false_alarm_verdict(ci8.point, ci8.lo, ci8.hi, ci8.n_units, S9_ALPHA))
+
+
 def s9_section(r: dict[str, Any], h: str) -> list[str]:
     def pc(d: dict[str, float]) -> str:
         return f"{_c(100 * d['point'])} % [{_c(100 * d['lo'])}; {_c(100 * d['hi'])}]"
+
+    dec = pd.read_parquet(ROOT / "results" / "s9" / "per_decision.parquet")
 
     L = ["## ¿Cuántos datos sanos necesita una máquina nueva? (Paso 9)", "",
          f"Generado desde `results/s9` (commit `{h}`, `PROTOCOL.md` §S9, PROTOCOL_v7). La API tal cual, con los PRIMEROS "
@@ -391,15 +414,29 @@ def s9_section(r: dict[str, Any], h: str) -> list[str]:
         L.append(f"| {bank} | " + " | ".join(
             (f"**cumple desde {_c(dets[d]['min_grid'], 0)} {dets[d]['unit']}**" if dets[d]["status"] == "cumple"
              else dets[d]["status"]) for d in S9_DET) + " |")
-    L += ["", "Falsas alarmas del combinado y de RMS en cada punto alcanzable:", "",
-          "| banco | detector | aprendizaje | unidades | FPR por decisión [IC] | veredicto |", "|---|---|---|---|---|---|"]
+    v8 = []
+    for bank, dets in r["main"].items():
+        for d in S9_DET:
+            if dets[d]["status"] == "cumple":
+                g = next(k for k in r["false_alarms"][bank][d] if float(k) == dets[d]["min_grid"])
+                ic, ver = s9_v8(dec, bank, d, g, r["false_alarms"][bank][d][g])
+                v8.append(f"{S9_DET[d]} en {bank} a {_c(dets[d]['min_grid'], 0)} {dets[d]['unit']}: IC [{ic}] → "
+                          f"**{ver}**")
+    if v8:
+        L += ["", "Con la regla v8 (PROTOCOL_v8 a; **solo nota, el veredicto original no cambia**): " + "; ".join(v8)
+              + ". Cada máquina aporta una sola decisión sana, así que el IC es Clopper-Pearson sobre máquinas: 0 de 15 "
+              "no descarta hasta un 21,8 % de falsas alarmas, más que 2α = 10 %."]
+    L += ["", "Falsas alarmas del combinado y de RMS en cada punto alcanzable (última columna: regla v8, solo nota):", "",
+          "| banco | detector | aprendizaje | unidades | FPR por decisión [IC] | veredicto (v7) | IC v8 | regla v8 (nota) |",
+          "|---|---|---|---|---|---|---|---|"]
     for bank, dets in r["false_alarms"].items():
         unit = "h" if bank == "IMS" else "s"
         for d in ("combo", "rms"):
             for g, v in sorted(dets[d].items(), key=lambda kv: float(kv[0])):
                 if v["verdict"] != "no alcanzable":
+                    ic, ver = s9_v8(dec, bank, d, g, v)
                     L.append(f"| {bank} | {S9_DET[d]} | {_c(float(g), 0)} {unit} | {v['n_units']} | {pc(v['fpr'])} | "
-                             f"{v['verdict']} |")
+                             f"{v['verdict']} | [{ic}] | {ver} |")
     return L + ["", "Detalle (detección en Ottawa, antelación en IMS, puntos no alcanzables): `results/s9/report.md`.", ""]
 
 
@@ -444,9 +481,16 @@ def v6_note(s3: dict[str, Any], s4: dict[str, Any], s5: dict[str, Any], s45: dic
          "hay violación significativa, el valor puntual es ≤ 2α y hay ≥ 10 unidades sanas. Si no, el resultado es "
          "\"potencia insuficiente\" (o \"violación\"). **No es retroactiva:** los veredictos originales no cambian. "
          "Esta tabla solo muestra cómo quedarían.", "",
-         "| estudio | qué se mide | unidades sanas | FPR puntual [IC] | α | con la regla v6 |", "|---|---|---|---|---|---|"]
+         "Desde el 2026-11-24 (PROTOCOL_v8 a) la regla tiene **cuatro niveles**: además, \"cumple\" exige que el "
+         "límite superior del IC 95 % sea ≤ 2α; si no, \"compatible con lo prometido\". La última columna lo aplica a "
+         "los mismos IC (solo nota). Ninguna fila de esta tabla tiene un IC degenerado.", "",
+         "| estudio | qué se mide | unidades sanas | FPR puntual [IC] | α | con la regla v6 | con la regla v8 |",
+         "|---|---|---|---|---|---|---|"]
     for est, what, n, v, viol, a in rows:
-        L.append(f"| {est} | {what} | {n} | {ci(v)} | {_c(a, 2)} | {v6_verdict(v['mean'], viol, n, a)} |")
+        if v["lo"] == v["hi"]:
+            raise SystemExit(f"{est}: IC degenerado; la regla v8 necesita Clopper-Pearson con los datos por unidad")
+        v8 = "violación" if viol else false_alarm_verdict(v["mean"], v["lo"], v["hi"], n, a)
+        L.append(f"| {est} | {what} | {n} | {ci(v)} | {_c(a, 2)} | {v6_verdict(v['mean'], viol, n, a)} | {v8} |")
     return L + [""]
 
 
@@ -541,10 +585,21 @@ def main() -> None:
          "uv run python -m rotorscope.bench.dev --step s4   # f̂ y umbrales en CWRU",
          "uv run python -m rotorscope.bench.final --step s4 # S4",
          "uv run python scripts/get_ims.py                  # IMS (NASA PCoE, ≈ 1,1 GB comprimido)",
-         "uv run python -m rotorscope.bench.final --step s5 # S5", "uv run python scripts/make_benchmark.py", "```", "",
+         "uv run python -m rotorscope.bench.final --step s5 # S5",
+         "uv run python -m rotorscope.bench.final --step s7 # S7 (y s7_posthoc, s7_diag)",
+         "uv run python -m rotorscope.bench.final --step s9 # S9",
+         "uv run python scripts/make_benchmark.py          # --check: comprueba que BENCHMARK.md no cambia", "```", "",
+         "Sin descargar nada, `examples/03_reproduce_benchmark/` regenera esta página desde `results/` y recalcula una "
+         "cifra desde las decisiones guardadas.", "",
          "`bench.final` se niega a ejecutarse si PROTOCOL.md tiene cambios sin guardar o si `results/<paso>/` ya existe.",
          ""]
-    (ROOT / "BENCHMARK.md").write_text("\n".join(L), encoding="utf-8")
+    text = "\n".join(L)
+    if "--check" in sys.argv[1:]:
+        if (ROOT / "BENCHMARK.md").read_text(encoding="utf-8") != text:
+            raise SystemExit("BENCHMARK.md NO coincide con lo que se genera desde results/")
+        print("BENCHMARK.md coincide con lo que se genera desde results/")
+        return
+    (ROOT / "BENCHMARK.md").write_text(text, encoding="utf-8")
     print("BENCHMARK.md escrito")
 
 

@@ -12,7 +12,7 @@ from scipy.io import wavfile
 from typer.testing import CliRunner
 
 from rotorscope import Baseline, Diagnosis, RotorscopeError, check_validity, diagnose, n_cal_required
-from rotorscope.api import recording_p
+from rotorscope.api import REDUCED_HINT, recording_p, reduced_hint
 from rotorscope.cli import app, bearing_from
 from rotorscope.config import Config
 from rotorscope.io import cwru
@@ -230,3 +230,43 @@ def test_cli(tmp_path: Path) -> None:
     assert r.exit_code == 2 and "--fs" in r.output
     assert runner.invoke(app, ["bearings"]).exit_code == 0
     assert runner.invoke(app, ["report", str(tmp_path / "nada.json")]).exit_code == 2
+
+
+def test_reduced_detector_hint_and_warning(base: Baseline, tmp_path: Path) -> None:
+    """PROTOCOL_v8 b: se sugiere --detector rms cuando el combinado no llega y RMS sí; nunca se cambia solo."""
+    small = Baseline.fit(healthy(10, 4), FS, rpm=RPM, asset_id="m1")  # 50 ventanas de calibración: RMS sí, combo no
+    assert reduced_hint(small, "combo", 0.05) == REDUCED_HINT
+    with pytest.raises(RotorscopeError) as e:
+        diagnose(healthy(2, 5), FS, small, rpm=RPM, asset_id="m1")  # por defecto: error, no cambia a RMS
+    assert REDUCED_HINT in str(e.value) and "al menos 120" in str(e.value)
+    d = diagnose(faulty(2, 5), FS, small, rpm=RPM, asset_id="m1", detector="rms", bearing=GEOM)
+    assert d.detector == "rms" and "single_detector" in d.warnings
+    html = render_html(d, "es")
+    assert "Detector reducido" in html and "RMS (nivel de vibración)" in html and "BENCHMARK §S9" in html
+    assert "Reduced detector" in render_html(d, "en")
+    # con el combinado y datos suficientes: sin aviso ni sugerencia
+    assert reduced_hint(base, "combo", 0.05) is None
+    assert "single_detector" not in diagnose(healthy(2, 6), FS, base, rpm=RPM, asset_id="m1").warnings
+    # si ni RMS llega (25 ventanas de calibración < 40), no se sugiere RMS
+    tiny = Baseline.fit(healthy(5, 4), FS, rpm=RPM, asset_id="m1")
+    assert reduced_hint(tiny, "combo", 0.05) is None
+    with pytest.raises(RotorscopeError) as e:
+        diagnose(healthy(2, 5), FS, tiny, rpm=RPM, asset_id="m1")
+    assert "--detector rms" not in str(e.value)
+
+
+def test_cli_reduced_detector(tmp_path: Path) -> None:
+    runner = CliRunner()
+    np.save(tmp_path / "h.npy", healthy(10, 1))
+    np.save(tmp_path / "f.npy", faulty(2, 9))
+    r = runner.invoke(app, ["fit-baseline", str(tmp_path / "h.npy"), "--fs", str(FS), "--rpm", str(RPM),
+                            "--asset-id", "m1", "-o", str(tmp_path / "b")])
+    assert r.exit_code == 0 and REDUCED_HINT in r.output and "never switched automatically" in r.output
+    common = [str(tmp_path / "f.npy"), "-b", str(tmp_path / "b"), "--fs", str(FS), "--rpm", str(RPM),
+              "--asset-id", "m1", "-o", str(tmp_path / "d.json")]
+    r = runner.invoke(app, ["diagnose", *common])
+    assert r.exit_code == 2 and REDUCED_HINT in r.output and not (tmp_path / "d.json").exists()
+    r = runner.invoke(app, ["diagnose", *common, "--detector", "rms", "--html", str(tmp_path / "r.html")])
+    assert r.exit_code == 0, r.output
+    assert "detector rms" in r.output and "Reduced detector (rms)" in r.output
+    assert "Reduced detector" in (tmp_path / "r.html").read_text(encoding="utf-8")

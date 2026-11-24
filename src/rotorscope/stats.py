@@ -1,8 +1,10 @@
-"""Estadística por unidad: bootstrap de unidades, Clopper-Pearson, McNemar exacto, AUROC."""
+"""Estadística por unidad: bootstrap de unidades, Clopper-Pearson, McNemar exacto, AUROC y el veredicto de las falsas
+alarmas (regla 10 de CLAUDE.md, PROTOCOL_v8 a)."""
 
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 
 import numpy as np
 from scipy import stats as sst
@@ -50,3 +52,55 @@ def auroc(neg: Array, pos: Array) -> float:
         return float("nan")
     r = sst.rankdata(np.concatenate([neg, pos]))
     return float((r[len(neg):].sum() - len(pos) * (len(pos) + 1) / 2) / (len(neg) * len(pos)))
+
+
+# ------------------------------------------------------------------------- falsas alarmas (PROTOCOL_v8 a)
+VIOLATION = "violación"
+LOW_POWER = "potencia insuficiente"
+MEETS = "cumple"
+COMPATIBLE = "compatible con lo prometido"
+MIN_UNITS = 10
+
+
+@dataclass(frozen=True)
+class FalseAlarmCI:
+    """FPR medio entre unidades con su IC 95 % por unidad y el método del IC ("bootstrap" o "clopper-pearson")."""
+
+    point: float
+    lo: float
+    hi: float
+    n_units: int
+    method: str
+
+
+def false_alarm_ci(rates: Sequence[float], decisions: Sequence[int], n_boot: int = 2000, seed: int = 0,
+                   conf: float = 0.95) -> FalseAlarmCI:
+    """IC por unidad del FPR (PROTOCOL_v8 a).
+
+    rates: FPR de cada unidad sana (proporción de sus decisiones sanas con alarma); decisions: nº de decisiones de cada
+    unidad. Bootstrap de unidades por defecto; Clopper-Pearson sobre unidades (k = unidades con al menos una falsa
+    alarma) si cada unidad aporta ≤ 1 decisión o si el bootstrap sale degenerado (lo = hi)."""
+    r = [float(v) for v in rates]
+    if len(r) != len(decisions) or not r:
+        raise ValueError("rates y decisions deben tener la misma longitud (> 0).")
+    n = len(r)
+    point = float(np.mean(r))
+    k = sum(v > 0 for v in r)
+    if max(decisions) <= 1:
+        lo, hi = clopper_pearson(k, n, conf)
+        return FalseAlarmCI(point, lo, hi, n, "clopper-pearson")
+    _, lo, hi = bootstrap_units(r, lambda us: float(np.mean(us)), n_boot, seed, conf)  # type: ignore[arg-type]
+    if lo == hi:
+        lo, hi = clopper_pearson(k, n, conf)
+        return FalseAlarmCI(point, lo, hi, n, "clopper-pearson")
+    return FalseAlarmCI(point, lo, hi, n, "bootstrap")
+
+
+def false_alarm_verdict(point: float, lo: float, hi: float, n_units: int, alpha: float) -> str:
+    """Regla 10 en cuatro niveles (PROTOCOL_v8 a), en este orden: violación (lo > α); potencia insuficiente
+    (< 10 unidades o punto > 2α); cumple (hi ≤ 2α); compatible con lo prometido (hi > 2α)."""
+    if lo > alpha:
+        return VIOLATION
+    if n_units < MIN_UNITS or point > 2 * alpha:
+        return LOW_POWER
+    return MEETS if hi <= 2 * alpha else COMPATIBLE
