@@ -50,9 +50,9 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 alarmar. En IMS, las falsas alarmas solo bajan de lo prometido con ≥ 8–16 h de aprendizaje (sin potencia para
 afirmarlo). Un detector solo puede arrancar con 8 s, pero eso solo se ha visto en un banco y con evidencia débil.
 
-**Calidad**: ruff, mypy --strict y pytest (ver CI).
+**Calidad**: ruff, mypy --strict y 103 tests en verde.
 
-**CI**: se completa tras el push.
+**CI**: `gh run list --limit 3` → los 3 últimos runs en verde (último: `a379a51`, run 45464212932).
 
 **Decisiones pendientes para Julián**
 1. ¿Usamos también Clopper-Pearson (y no solo el bootstrap) cuando el FPR por unidad es 0/1? Cambiaría el "cumple" de
