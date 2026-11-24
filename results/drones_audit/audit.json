@@ -1,0 +1,286 @@
+{
+ "DronePropB/dronepropb-C1": {
+  "units_healthy": 9,
+  "units_faulty": 27,
+  "healthy_by_speed_code": {
+   "1.0": 3,
+   "2.0": 3,
+   "3.0": 3
+  },
+  "fs_hz": {
+   "piezo": [
+    10000.0,
+    10000.0
+   ],
+   "imu": [
+    1000.0,
+    1000.0
+   ],
+   "battery": [
+    1000.0,
+    1000.0
+   ]
+  },
+  "duration_s": {
+   "piezo": [
+    60.0,
+    60.0
+   ],
+   "imu": [
+    80.3,
+    94.8
+   ],
+   "battery": [
+    80.3,
+    94.8
+   ]
+  },
+  "max_gap_ms": {
+   "piezo": 0.1,
+   "imu": 1.0,
+   "battery": 1.0
+  }
+ },
+ "DronePropB/dronepropb-C2": {
+  "units_healthy": 9,
+  "units_faulty": 27,
+  "healthy_by_speed_code": {
+   "1.0": 3,
+   "2.0": 3,
+   "3.0": 3
+  },
+  "fs_hz": {
+   "piezo": [
+    10000.0,
+    10000.0
+   ],
+   "imu": [
+    1000.0,
+    1000.0
+   ],
+   "battery": [
+    1000.0,
+    1000.0
+   ]
+  },
+  "duration_s": {
+   "piezo": [
+    60.0,
+    60.0
+   ],
+   "imu": [
+    80.3,
+    94.8
+   ],
+   "battery": [
+    80.3,
+    94.8
+   ]
+  },
+  "max_gap_ms": {
+   "piezo": 0.1,
+   "imu": 1.0,
+   "battery": 1.0
+  }
+ },
+ "DronePropB/dronepropb-C3": {
+  "units_healthy": 9,
+  "units_faulty": 27,
+  "healthy_by_speed_code": {
+   "1.0": 3,
+   "2.0": 3,
+   "3.0": 3
+  },
+  "fs_hz": {
+   "piezo": [
+    10000.0,
+    10000.0
+   ],
+   "imu": [
+    1000.0,
+    1000.0
+   ],
+   "battery": [
+    1000.0,
+    1000.0
+   ]
+  },
+  "duration_s": {
+   "piezo": [
+    20.0,
+    60.0
+   ],
+   "imu": [
+    31.9,
+    86.0
+   ],
+   "battery": [
+    31.9,
+    86.0
+   ]
+  },
+  "max_gap_ms": {
+   "piezo": 0.1,
+   "imu": 1.0,
+   "battery": 1.0
+  }
+ },
+ "DronePropB/dronepropb-C4": {
+  "units_healthy": 3,
+  "units_faulty": 0,
+  "healthy_by_speed_code": {
+   "0.0": 3
+  },
+  "fs_hz": {
+   "piezo": [
+    10000.0,
+    10000.0
+   ]
+  },
+  "duration_s": {
+   "piezo": [
+    120.0,
+    120.0
+   ]
+  },
+  "max_gap_ms": {
+   "piezo": 0.1
+  }
+ },
+ "PADRE/padre-bebop2": {
+  "units_healthy": 1,
+  "units_faulty": 27,
+  "healthy_by_speed_code": {},
+  "fs_hz": {
+   "imuA": [
+    500.0,
+    500.0
+   ],
+   "imuB": [
+    500.0,
+    500.0
+   ],
+   "imuC": [
+    500.0,
+    500.0
+   ],
+   "imuD": [
+    500.0,
+    500.0
+   ]
+  },
+  "duration_s": {
+   "imuA": [
+    172.0,
+    172.0
+   ],
+   "imuB": [
+    172.0,
+    172.0
+   ],
+   "imuC": [
+    172.0,
+    172.0
+   ],
+   "imuD": [
+    172.0,
+    172.0
+   ]
+  },
+  "max_gap_ms": {
+   "imuA": 2.0,
+   "imuB": 2.0,
+   "imuC": 2.0,
+   "imuD": 2.0
+  }
+ },
+ "PADRE/padre-solo": {
+  "units_healthy": 1,
+  "units_faulty": 8,
+  "healthy_by_speed_code": {},
+  "fs_hz": {
+   "imuA": [
+    500.0,
+    500.0
+   ],
+   "imuB": [
+    500.0,
+    500.0
+   ],
+   "imuC": [
+    500.0,
+    500.0
+   ],
+   "imuD": [
+    500.0,
+    500.0
+   ]
+  },
+  "duration_s": {
+   "imuA": [
+    172.0,
+    172.0
+   ],
+   "imuB": [
+    172.0,
+    172.0
+   ],
+   "imuC": [
+    172.0,
+    172.0
+   ],
+   "imuD": [
+    172.0,
+    172.0
+   ]
+  },
+  "max_gap_ms": {
+   "imuA": 2.0,
+   "imuB": 2.0,
+   "imuC": 2.0,
+   "imuD": 2.0
+  }
+ },
+ "UAV-FD/uavfd-hexarotor": {
+  "units_healthy": 6,
+  "units_faulty": 12,
+  "healthy_by_speed_code": {},
+  "fs_hz": {
+   "imu0": [
+    374.8,
+    387.4
+   ],
+   "imu1": [
+    374.8,
+    387.4
+   ],
+   "imu2": [
+    374.8,
+    387.4
+   ]
+  },
+  "duration_s": {
+   "imu0": [
+    72.1,
+    303.2
+   ],
+   "imu1": [
+    72.1,
+    303.2
+   ],
+   "imu2": [
+    72.1,
+    303.2
+   ]
+  },
+  "max_gap_ms": {
+   "imu0": 84532.7,
+   "imu1": 84532.7,
+   "imu2": 84532.7
+  },
+  "motor_rpm_median_range": [
+   5272,
+   5507
+  ]
+ }
+}

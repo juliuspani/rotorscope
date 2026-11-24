@@ -5,6 +5,65 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 
 ---
 
+## 2026-11-24 · Cierre del Paso 7 · **COMPLETADO** (con limitación documentada) · Paso 8 (drones) · **COMPLETADO — SOLO AUDITORÍA**
+
+**Parte 1 — cierre del Paso 7 (decisiones de Julián)**
+- `--rpm-nominal` queda **EXPERIMENTAL**: aviso `rpm_nominal_experimental` en la API, línea en la CLI, aviso en el
+  informe HTML (es/en), README y quickstart: "validado solo en CWRU; en otros bancos falló con frecuencia (ver
+  BENCHMARK §S7)". No se exige tacómetro.
+- **Regla POST-HOC** (adenda de PROTOCOL_v6, commit `93293f8`, hash en DECISIONS antes de ejecutar): f̂ en el 10 %
+  exterior de la ventana (> 4,5 % de la nominal) → ABSTAIN(`rpm_uncertain`), aviso `speed_estimate_near_edge`. Tests
+  sintéticos con la velocidad real a ±4,7 % y ±8 % de la nominal.
+- **Efecto descriptivo sobre S7** (`results/s7_posthoc/report.md`; sin veredicto, no validada; `results/s7` intacto):
+  marca 0/38 en CWRU, 5/60 en Ottawa y 409/2559 en Paderborn, **todas con error grande** (ninguna abstención
+  innecesaria). Captura 5 de 44 errores grandes en Ottawa y 409 de 1088 en Paderborn. **No cambia cobertura ni
+  precisión** (diferencia 0,00 [0,00; 0,00] en las tres fuentes): esas grabaciones ya se abstenían, casi todas por el
+  máximo en el borde.
+- **Diagnóstico de Ottawa** (`results/s7_diag/`; descriptivo): 18 de 60 ficheros son **"referencia dudosa"** (la
+  velocidad registrada no tiene soporte en el espectro y la estimada sí): rodamientos 6–8 (registran 1818–2190 rpm) y
+  11–15 (1709–1736 rpm), con el pico real en ~1781–1788 rpm. 16 coinciden, 17 con soporte para la registrada (en parte
+  puede ser fuga espectral del pico cercano) y 9 indeterminados (jaula, 16–19).
+  - **Motor**: el pico real está un 0,7–1,8 % por debajo de 1800 rpm, lo esperable en un motor de inducción de 4 polos a
+    60 Hz con poca carga; no es un artefacto de la red (no está en 30,00 Hz, varía por fichero, 2× separado de 60 Hz en
+    58/60). Línea fuerte en 120 Hz (2× la red). 12 ficheros registran > 1800 rpm, imposible sin variador.
+  - Nota en DATA.md. Ningún veredicto cambia.
+  - Incidencia: la ejecución falló al escribir `report.md` (plantilla); se generó con `--report-only` desde el CSV, sin
+    reevaluar (DECISIONS).
+- ROADMAP v0.2 en DECISIONS: velocidad por la corriente del motor; minutos de datos sanos que necesita una máquina nueva.
+
+**Parte 2 — Paso 8: auditoría de datos de drones**
+- Descargados y verificados (sin pasos manuales): UAV-FD (CC BY 4.0), PADRE (**sin licencia declarada** en el
+  repositorio; el artículo es CC BY 4.0) y DronePropB (CC BY 4.0). `scripts/get_drone_data.py`.
+- Cargadores `src/rotorscope/io/drones/` (estructura común `DroneRecording`), `scripts/audit_drones.py` →
+  `results/drones_audit/`. DATA_DRONES.md. **PROTOCOL_DRONES.md** guardado antes de evaluar (commit `0642031`), con el
+  test de que ninguna partición mezcla segmentos de un vuelo o experimento.
+- **Unidades sanas por vehículo**: UAV-FD 6 vuelos; PADRE Bebop 2: 1; PADRE Solo: 1; DronePropB: 9 por dron (3 por
+  velocidad). **Ninguno llega a 10.**
+- fs real: UAV-FD ≈ 380 Hz e irregular (no es "alta frecuencia": < 1 kHz; solo el 1× del rotor, ≈ 90 Hz, es
+  observable); PADRE 500 Hz sin velocidad medida; DronePropB piezo 10 kHz e IMU 1 kHz, sin velocidad medida ni rotor
+  etiquetado.
+
+**Decisión: SOLO AUDITORÍA.** Los drones quedan documentados como trabajo futuro (ROADMAP). Con ≤ 6 unidades sanas por
+vehículo y condición, la regla 10 hace que las falsas alarmas salgan siempre "potencia insuficiente": no se podría
+afirmar que la alarma cumple α en drones. Lo único afirmable sería descriptivo (qué fracción de vuelos con fallo se
+detecta en UAV-FD, con IC muy anchos, y la identificación del motor con abstención), sin garantía de falsas alarmas.
+
+**Calidad**: ruff, mypy --strict y pytest (ver CI abajo).
+
+**CI**: pendiente de la comprobación tras el push (se completa al cerrar la sesión).
+
+**Decisiones pendientes para Julián**
+1. ¿Confirmas "solo auditoría" para drones, o quieres un Paso 9 reducido y solo descriptivo en UAV-FD (6 sanos, sin
+   afirmar nada sobre falsas alarmas)?
+2. PADRE no tiene licencia: ¿escribimos a los autores (AeroLabPUT) para aclararla? (No se ha contactado con nadie.)
+3. Ottawa: ¿excluimos en el futuro los 18 ficheros "referencia dudosa" de las evaluaciones que usan la velocidad
+   registrada (sería un PROTOCOL_v7, no retroactivo)?
+
+**Siguiente paso**: v0.2 del ROADMAP (propuesta: minutos de datos sanos necesarios para una máquina nueva, con datos
+industriales que ya tenemos), salvo que Julián prefiera otra cosa.
+
+---
+
 ## 2026-11-24 · Paso 7 (velocidad de giro a partir de la nominal) · **REVISAR**
 
 **Hecho** (decisiones de Julián del 2026-11-20)

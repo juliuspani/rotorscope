@@ -17,6 +17,7 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
 | 2026-11-19 | PROTOCOL_v6 (retira el estimador de varios armónicos de v5 c; regla de validez de falsas alarmas) | `1ba99d6d041d86769c314385dfb807e094e21dbe` | antes de evaluar nada con estas reglas (blob de PROTOCOL.md `7239dee`) |
 | 2026-11-20 | PROTOCOL.md §S7 (velocidad estimada a partir de la nominal) | `47dd807536e621aa5c8010d64717e704b4ca29a3` | antes de ejecutar S7 (blob de PROTOCOL.md `e07e0ec`) |
 | 2026-11-24 | PROTOCOL_v6, adenda POST-HOC (regla del 10 % exterior; efecto descriptivo sobre S7; diagnóstico de Ottawa) | `93293f83880faaeeb91e1de2b3ec4480927ecc5e` | declarada tras ver S7; antes de ejecutar s7_posthoc y s7_diag (blob de PROTOCOL.md `64314a0`) |
+| 2026-11-24 | PROTOCOL_DRONES.md (unidad = vuelo/experimento; línea base por vehículo; regla 10; sin mezclar segmentos de una unidad) | `0642031ae7ab10883e7295f6f0d7d56435135952` | antes de evaluar nada con drones (blob `69bd32b`) |
 
 ## Decisiones
 
@@ -316,9 +317,33 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
   `results/s7_posthoc/`, sin veredicto. `results/s7/` no cambia.
 - Diagnóstico descriptivo de la velocidad registrada en Ottawa → `results/s7_diag/` y nota en DATA.md.
 
+### 2026-11-24 · Adenda POST-HOC: ejecuciones e incidencia
+- `bench.final --step s7_posthoc` se ejecutó una vez (commit `9f93382`) → `results/s7_posthoc/`.
+- `bench.final --step s7_diag` se ejecutó una vez (commit `9f93382`). Escribió `ottawa_speed_diag.csv`, `config.yaml`
+  y `git_hash.txt` y **falló al escribir `report.md`** (la plantilla leía la columna `class` con `itertuples`, que la
+  renombra). Se corrigió solo la plantilla (commit `1d1cf69`) y se generó
+  `report.md` desde el CSV con `--step s7_diag --report-only`, que no carga datos y comprueba que el CSV no cambia.
+  Ningún número cambió (mismo precedente que S4_v5).
+- Lectura (descriptiva): la regla del 10 % exterior marca 5 grabaciones de Ottawa y 409 de Paderborn, todas con error
+  grande y ninguna sin él, pero **no cambia ninguna identificación**: las marcadas que tienen fila de identificación
+  ya se abstenían (la mayoría, 379 de 414, ya tenían el máximo en el borde). Captura 5 de 44 errores grandes en Ottawa y 409 de 1088 en
+  Paderborn: protege poco.
+
+### 2026-11-24 · Paso 8: auditoría de datos de drones
+- Descargados y verificados: UAV-FD (Zenodo, MD5), PADRE (GitHub `0613a4f`, hash de blob) y DronePropB (Mendeley,
+  SHA-256). Ninguno exigió pasos manuales. `scripts/get_drone_data.py` lo reproduce.
+- PADRE: el artículo se leyó en la copia de acceso abierto de UTS (Springer pedía iniciar sesión). El repositorio
+  **no declara licencia** (decide Julián). Del Solo se usan los Range_data (g, dps): los binarios no cuadran con el
+  formato descrito.
+- DronePropB: sin artículo de datos; el significado de F/SV/SP/C se infiere del nombre → `codes_verified = False`.
+- **Decisión: SOLO AUDITORÍA** (ver PROGRESS). Ningún vehículo tiene ≥ 10 unidades sanas: con la regla 10 las falsas
+  alarmas solo pueden salir "potencia insuficiente". Los drones quedan documentados como trabajo futuro.
+
 ## ROADMAP (v0.2)
 - **Velocidad a partir de la corriente del motor** (motivo: en Paderborn a 900 rpm la línea 1× casi no se ve en la
   vibración, y en Ottawa la referencia registrada es dudosa). Paderborn trae corriente de dos fases: permite
   desarrollarlo y evaluarlo con su propio protocolo.
 - **Cuántos minutos de datos sanos necesita una máquina nueva** para que las alarmas sean fiables (curva de FPR y
   detección frente a la duración de la línea base, con la regla 10 de validez de falsas alarmas).
+- Drones (si aparecen datos con ≥ 10 vuelos sanos por vehículo, o los autores aclaran licencia y códigos): reabrir el
+  Paso 9 con PROTOCOL_DRONES.md.
