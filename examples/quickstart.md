@@ -66,9 +66,12 @@ The part can only be identified if Rotorscope knows the shaft speed, at least ro
 
 - `--rpm 1819`: the **measured** speed (tachometer, or the speed column of the Ottawa file). Rotorscope refines it
   from the vibration within ±5 %.
-- `--rpm-nominal 1750`: the **nameplate** speed, or the drive's set-point. Without `--rpm`, the real speed is
-  estimated from the vibration within ±5 % of the nominal, with its uncertainty. The report shows it ("estimated
-  speed X ± Y rpm, from the nominal Z") and uses that speed for the validity check.
+- `--rpm-nominal 1750` (**EXPERIMENTAL**): the **nameplate** speed, or the drive's set-point. Without `--rpm`, the
+  real speed is estimated from the vibration within ±5 % of the nominal, with its uncertainty. The report shows it
+  ("estimated speed X ± Y rpm, from the nominal Z") and uses that speed for the validity check. **Speed estimated
+  from the nominal — validated only on CWRU; on other rigs it often failed (see BENCHMARK §S7).** If the estimate
+  falls in the outer 10 % of the window (more than 4.5 % from the nominal), the part is not identified
+  (`rpm_uncertain`; post-hoc rule, not validated).
 - **Neither**: there is still an alarm decision, but the part is not identified (`rpm_missing`), and validity is
   "not verifiable".
 
@@ -81,6 +84,7 @@ rotorscope diagnose I_1_2.mat -b baseline-ottawa-01 --fs 42000 --channel 0 --rpm
 ```
 Alarm: YES (conformal p-value 0.0392, α = 0.05, detector rms) · state: I don't know (rpm_uncertain, shaft_harmonic_overlap, weak_evidence) · validity: verified
 Estimated speed: 1786.6 ± 2.0 rpm (from the nominal 1750 rpm)
+EXPERIMENTAL: speed estimated from the nominal — validated only on CWRU; on other rigs it often failed (see BENCHMARK §S7).
 ```
 
 - The estimate (1786.6 rpm) differs from the speed written in the file (1819 rpm). Step 4 had already found that, on

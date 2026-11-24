@@ -29,9 +29,11 @@ rotorscope report diag.json -o informe.html --lang es    # inglés por defecto
   cada detector solo, 40.
 - **Velocidad de giro** (para identificar la pieza):
   - `--rpm`: velocidad medida (tacómetro); se afina con la vibración en ±5 %.
-  - `--rpm-nominal`: velocidad de placa o consigna del variador. Sin `--rpm`, la real se estima de la vibración
-    en ±5 % de la nominal (estimador de un pico, PROTOCOL_v6), y el informe dice "velocidad estimada X ± Y rpm, a
-    partir de la nominal Z". Su error por banco está en `results/s7/report.md`.
+  - `--rpm-nominal` (**EXPERIMENTAL**): velocidad de placa o consigna del variador. Sin `--rpm`, la real se estima
+    de la vibración en ±5 % de la nominal (estimador de un pico, PROTOCOL_v6), y el informe dice "velocidad estimada
+    X ± Y rpm, a partir de la nominal Z". **Velocidad estimada a partir de la nominal — validado solo en CWRU; en
+    otros bancos falló con frecuencia (ver BENCHMARK §S7).** Si la estimación cae en el 10 % exterior de la ventana
+    (más de 4,5 % de la nominal), no se identifica la pieza (`rpm_uncertain`; regla post-hoc, sin validar).
   - Si la incertidumbre de la velocidad solapa las bandas de dos piezas, o de una pieza y el giro del eje, la
     respuesta es "no lo sé" (`rpm_uncertain`).
   - **Sin ninguna de las dos**: hay alarma, pero la pieza no se identifica (`rpm_missing`) y la validez es "no

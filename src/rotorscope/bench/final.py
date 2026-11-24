@@ -1,4 +1,6 @@
-"""Evaluación FINAL (test). Uso: uv run python -m rotorscope.bench.final [--step s2|s3|s4|s5] [--replot]
+"""Evaluación FINAL (test). Uso: uv run python -m rotorscope.bench.final [--step PASO] [--replot]
+
+PASO: s2, s3, s4, s5, s4_v5, s7, s7_posthoc o s7_diag (sin --step: S1).
 
 Se niega a ejecutarse si PROTOCOL.md no está guardado en git sin cambios, o si results/<paso>/ ya existe (una vez).
 """
@@ -390,6 +392,22 @@ def main() -> None:
         return
     if "--step" in sys.argv and sys.argv[sys.argv.index("--step") + 1] == "s7":
         run_s7(commit)
+        return
+    if "--step" in sys.argv and sys.argv[sys.argv.index("--step") + 1] in ("s7_posthoc", "s7_diag"):
+        from rotorscope.bench import s7_diag  # adenda POST-HOC de PROTOCOL_v6: descriptivo, sin veredicto
+
+        step = sys.argv[sys.argv.index("--step") + 1]
+        out = ROOT / "results" / step
+        if (out / "git_hash.txt").exists():
+            raise SystemExit(f"results/{step}/ ya existe: bench.final se ejecuta una vez")
+        if step == "s7_posthoc":
+            for s, v in s7_diag.run_posthoc(ROOT / "results" / "s7", out, commit).items():
+                print(f"{s}: marcadas {v['n_flagged']} ({v['n_flagged_large']} con error grande) "
+                      f"de {v['n_recordings']}")
+        else:
+            df = s7_diag.run_diag(ROOT / "data", ROOT / "results" / "s7", out, commit)
+            print(df["class"].value_counts().to_string())
+        print(f"→ {out}")
         return
     if "--step" in sys.argv and sys.argv[sys.argv.index("--step") + 1] == "s5":
         run_s5(commit)

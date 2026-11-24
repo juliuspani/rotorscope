@@ -16,6 +16,7 @@ from rotorscope.dsp import Array
 
 FS_WORK = 2000.0  # se baja la señal a ~2 kHz: la línea 1x está por debajo de 100 Hz
 PAD = 16  # relleno de ceros: nfft = 16·L
+OUTER_FRACTION = 0.10  # adenda POST-HOC de PROTOCOL_v6: 10 % exterior de la ventana de búsqueda
 
 
 @dataclass(frozen=True)
@@ -67,3 +68,9 @@ def estimate_shaft_frequency(x: Array, fs: float, f_ref: float, rel_window: floa
     k = spec.shape[0]
     boots = [_peak(freqs, spec[rng.integers(0, k, k)].mean(axis=0), lo, hi)[0] for _ in range(n_boot)]
     return SpeedEstimate(f_hat, float(np.std(boots, ddof=1)) if k > 1 else float("nan"), f_ref, k, edge)
+
+
+def in_outer_band(f_hat: float, f_ref: float, rel_window: float = 0.05, frac: float = OUTER_FRACTION) -> bool:
+    """f̂ en el 10 % exterior de la ventana f_ref·(1 ± rel_window): |f̂/f_ref − 1| > (1 − frac)·rel_window
+    (adenda POST-HOC de PROTOCOL_v6; con rel_window = 5 %, > 4,5 %). Incluye el máximo en el borde."""
+    return bool(abs(f_hat / f_ref - 1.0) > (1.0 - frac) * rel_window)

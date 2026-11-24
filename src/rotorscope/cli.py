@@ -28,7 +28,8 @@ Fs = Annotated[float | None, typer.Option("--fs", help="Sampling rate in Hz (not
 Channel = Annotated[int | None, typer.Option("--channel", help="Column/channel with the vibration (0 = first).")]
 Rpm = Annotated[float | None, typer.Option("--rpm", help="Measured shaft speed in rpm (tachometer).")]
 RpmNominal = Annotated[float | None, typer.Option(
-    "--rpm-nominal", help="Nameplate or drive set-point speed in rpm. Without --rpm, the real speed is estimated from "
+    "--rpm-nominal", help="EXPERIMENTAL (validated only on CWRU; on other rigs it often failed, see BENCHMARK §S7). "
+                          "Nameplate or drive set-point speed in rpm. Without --rpm, the real speed is estimated from "
                           "the vibration within ±5 % of it. With neither, the part is not identified.")]
 Load = Annotated[float | None, typer.Option("--load", help="Load (any unit, the same as the baseline).")]
 Asset = Annotated[str | None, typer.Option("--asset-id", help="Machine identifier (same machine = same asset_id).")]
@@ -162,6 +163,8 @@ def diagnose_cmd(
         m = d.measurement
         typer.echo(f"Estimated speed: {m['rpm_estimated']:.1f} ± {m['rpm_estimated_sigma']:.1f} rpm "
                    f"(from the nominal {m['rpm_nominal']:g} rpm)")
+        typer.echo("EXPERIMENTAL: speed estimated from the nominal — validated only on CWRU; on other rigs it often "
+                   "failed (see BENCHMARK §S7).")
     if "cross_machine" in d.warnings:
         typer.echo("WARNING: cross-machine mode: not validated (" + ", ".join(d.validity_issues) + ")")
     typer.echo(f"→ {out}" + (f" + {html}" if html is not None else ""))

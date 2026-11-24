@@ -68,6 +68,10 @@ T: dict[str, dict[str, Any]] = {
                                  "feature of the Mahalanobis detector.",
             "speed_estimate_at_edge": "The speed estimated from the signal fell at the edge of its ±5 % search "
                                       "window: the identification may be unreliable.",
+            "rpm_nominal_experimental": "EXPERIMENTAL: speed estimated from the nominal — validated only on CWRU; "
+                                        "on other rigs it often failed (see BENCHMARK §S7).",
+            "speed_estimate_near_edge": "The speed estimated from the nominal fell in the outer 10 % of its ±5 % "
+                                        "search window: the part is not identified (rpm_uncertain).",
             "rpm_from_nominal": "No measured speed: estimated speed {r} ± {sd} rpm, from the nominal {nom} rpm "
                                 "(single-peak estimator within ±5 % of the nominal).",
             "low_calibration": "Few calibration windows ({n} for a minimum of {need}): to raise an alarm, half of "
@@ -164,6 +168,10 @@ T: dict[str, dict[str, Any]] = {
                                  "armónicos del eje del detector Mahalanobis.",
             "speed_estimate_at_edge": "La velocidad estimada de la señal cayó en el borde de su ventana de búsqueda "
                                       "(± 5 %): la identificación puede no ser fiable.",
+            "rpm_nominal_experimental": "EXPERIMENTAL: velocidad estimada a partir de la nominal — validado solo "
+                                        "en CWRU; en otros bancos falló con frecuencia (ver BENCHMARK §S7).",
+            "speed_estimate_near_edge": "La velocidad estimada a partir de la nominal cayó en el 10 % exterior de "
+                                        "su ventana de ±5 %: no se identifica la pieza (rpm_uncertain).",
             "rpm_from_nominal": "Sin velocidad medida: velocidad estimada {r} ± {sd} rpm, a partir de la nominal "
                                 "{nom} rpm (estimador de un pico en ±5 % de la nominal).",
             "low_calibration": "Pocas ventanas de calibración ({n} para un mínimo de {need}): para dar alarma, la "

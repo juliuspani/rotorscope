@@ -40,7 +40,7 @@ from rotorscope.features import (
 )
 from rotorscope.identify import ABSTAIN, Policy, identify, is_clipped
 from rotorscope.physics import BearingGeometry, defect_frequencies, evidence, rpm_uncertain
-from rotorscope.speed import estimate_shaft_frequency
+from rotorscope.speed import estimate_shaft_frequency, in_outer_band
 
 FORMAT_VERSION = 1
 DETECTORS: dict[str, tuple[str, ...]] = {
@@ -368,6 +368,8 @@ def diagnose(signal: Array, fs: float, baseline: Baseline, *, rpm: float | None 
 
     rpm: velocidad medida (tacómetro). rpm_nominal: velocidad de placa o consigna del variador; si no hay `rpm`, la
     velocidad real se estima de la señal en ±5 % de ella (estimador de un pico, PROTOCOL_v6 a) con su incertidumbre.
+    EXPERIMENTAL: validado solo en CWRU; en Ottawa y Paderborn falló con frecuencia (BENCHMARK §S7). Si f̂ cae en el
+    10 % exterior de la ventana, la identificación se abstiene (rpm_uncertain; adenda POST-HOC de PROTOCOL_v6).
     Sin ninguna de las dos no se identifica la pieza (rpm_missing)."""
     if detector not in DETECTORS:
         raise RotorscopeError(f"Detector '{detector}' desconocido. Opciones: {', '.join(DETECTORS)}.")
@@ -395,8 +397,8 @@ def diagnose(signal: Array, fs: float, baseline: Baseline, *, rpm: float | None 
     est = (estimate_shaft_frequency(x, fs, ref / 60.0, ID_SPEED_WINDOW, ID_SPEED_SEG_S, ID_SPEED_BOOT, baseline.seed)
            if ref is not None else None)
     from_nominal = rpm is None and est is not None
-    if from_nominal:
-        warnings.append("rpm_from_nominal")
+    if from_nominal:  # EXPERIMENTAL: validado solo en CWRU (BENCHMARK §S7)
+        warnings += ["rpm_from_nominal", "rpm_nominal_experimental"]
     rpm_eff = rpm if rpm is not None else (60.0 * est.f_hat if est is not None else None)
     validity = check_validity(baseline, fs, asset_id, rpm_eff, load)
     if baseline.n_cal < 2 * need:  # puede alarmar, pero solo si la mitad de las ventanas supera a casi toda la cal.
@@ -438,6 +440,11 @@ def diagnose(signal: Array, fs: float, baseline: Baseline, *, rpm: float | None 
         # Paso 7: si la incertidumbre de f̂ solapa bandas de dos defectos o de un defecto y el eje → rpm_uncertain
         df_bin = float(f[1] - f[0])
         unc = est.at_edge or any(rpm_uncertain(g, f_hat, sigma, df_bin, ID_SHAFT_K_MAX) for g in geoms.values())
+        # adenda POST-HOC de PROTOCOL_v6: f̂ en el 10 % exterior de la ventana alrededor de la nominal → rpm_uncertain
+        if from_nominal and in_outer_band(est.f_hat, est.f_ref, ID_SPEED_WINDOW):
+            unc = True
+            if not est.at_edge:
+                warnings.append("speed_estimate_near_edge")
     policy = Policy(z_min, m_min, CLIP_FRACTION, overlap_rule="any")
     rpm_id = f_hat * 60.0 if f_hat is not None else rpm
     ident = identify(ev_by_geom, geoms, policy, alarm=alarm, rpm=rpm_id, fs=fs, clipped=clipped, rpm_uncertain=unc)
@@ -461,7 +468,8 @@ def diagnose(signal: Array, fs: float, baseline: Baseline, *, rpm: float | None 
         measurement={"fs": float(fs), "rpm": rpm, "load": load, "asset_id": asset_id, "seconds": len(x) / fs,
                      "clipped": clipped, "rpm_nominal": rpm_nominal if from_nominal else None,
                      "rpm_estimated": 60.0 * est.f_hat if from_nominal and est is not None else None,
-                     "rpm_estimated_sigma": 60.0 * est.sigma_f if from_nominal and est is not None else None},
+                     "rpm_estimated_sigma": 60.0 * est.sigma_f if from_nominal and est is not None else None,
+                     "rpm_estimate_status": "experimental" if from_nominal else None},
         baseline={"asset_id": baseline.asset_id, "rpm": list(baseline.rpms), "load": list(baseline.loads),
                   "n_fit": baseline.n_fit, "n_cal": baseline.n_cal, "band": list(baseline.band),
                   "data_sha256": baseline.data_sha256, "version": baseline.version},
