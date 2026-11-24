@@ -1,0 +1,170 @@
+{
+ "CWRU": {
+  "n_recordings": 38,
+  "n_flagged": 0,
+  "n_flagged_large": 0,
+  "n_flagged_not_large": 0,
+  "n_large": 0,
+  "n_large_captured": 0,
+  "identification": {
+   "estimated": {
+    "n_recordings": 36,
+    "n_units": 36,
+    "coverage": {
+     "point": 0.6111111111111112,
+     "lo": 0.4444444444444444,
+     "hi": 0.7777777777777778,
+     "n_units": 36
+    },
+    "precision": {
+     "point": 0.9090909090909091,
+     "lo": 0.7727272727272727,
+     "hi": 1.0,
+     "n_units": 36
+    }
+   },
+   "estimated_outer_rule": {
+    "n_recordings": 36,
+    "n_units": 36,
+    "coverage": {
+     "point": 0.6111111111111112,
+     "lo": 0.4444444444444444,
+     "hi": 0.7777777777777778,
+     "n_units": 36
+    },
+    "precision": {
+     "point": 0.9090909090909091,
+     "lo": 0.7727272727272727,
+     "hi": 1.0,
+     "n_units": 36
+    }
+   }
+  },
+  "rule_minus_estimated": {
+   "coverage": {
+    "point": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n_units": 36
+   },
+   "precision": {
+    "point": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n_units": 36
+   }
+  }
+ },
+ "Ottawa": {
+  "n_recordings": 60,
+  "n_flagged": 5,
+  "n_flagged_large": 5,
+  "n_flagged_not_large": 0,
+  "n_large": 44,
+  "n_large_captured": 5,
+  "identification": {
+   "estimated": {
+    "n_recordings": 30,
+    "n_units": 15,
+    "coverage": {
+     "point": 0.2,
+     "lo": 0.0,
+     "hi": 0.4,
+     "n_units": 15
+    },
+    "precision": {
+     "point": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n_units": 15
+    }
+   },
+   "estimated_outer_rule": {
+    "n_recordings": 30,
+    "n_units": 15,
+    "coverage": {
+     "point": 0.2,
+     "lo": 0.0,
+     "hi": 0.4,
+     "n_units": 15
+    },
+    "precision": {
+     "point": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n_units": 15
+    }
+   }
+  },
+  "rule_minus_estimated": {
+   "coverage": {
+    "point": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n_units": 15
+   },
+   "precision": {
+    "point": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n_units": 15
+   }
+  }
+ },
+ "Paderborn": {
+  "n_recordings": 2559,
+  "n_flagged": 409,
+  "n_flagged_large": 409,
+  "n_flagged_not_large": 0,
+  "n_large": 1088,
+  "n_large_captured": 409,
+  "identification": {
+   "estimated": {
+    "n_recordings": 1839,
+    "n_units": 23,
+    "coverage": {
+     "point": 0.013050570962479609,
+     "lo": 0.001087547580206634,
+     "hi": 0.028820402877800005,
+     "n_units": 23
+    },
+    "precision": {
+     "point": 0.9166666666666666,
+     "lo": 0.0,
+     "hi": 1.0,
+     "n_units": 23
+    }
+   },
+   "estimated_outer_rule": {
+    "n_recordings": 1839,
+    "n_units": 23,
+    "coverage": {
+     "point": 0.013050570962479609,
+     "lo": 0.001087547580206634,
+     "hi": 0.028820402877800005,
+     "n_units": 23
+    },
+    "precision": {
+     "point": 0.9166666666666666,
+     "lo": 0.0,
+     "hi": 1.0,
+     "n_units": 23
+    }
+   }
+  },
+  "rule_minus_estimated": {
+   "coverage": {
+    "point": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n_units": 23
+   },
+   "precision": {
+    "point": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n_units": 23
+   }
+  }
+ }
+}

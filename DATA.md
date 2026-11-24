@@ -97,6 +97,26 @@ los 60 ficheros, incluido `B_12_2`, así que el "B-12-1" de la tabla 1 del artí
 | 11–15 (B) | 1709/1709/1709 · 1720/1720/1720 · 1725/1725/1725 · 1736/1736/1736 · 1720/1720/1722 | 400 / 0 / 0 |
 | 16–20 (C) | 1780/1780/1700 · 1800/1800/1730 · 1780/1780/1780 · 1785/1785/1785 · 1778/1778/1767 | 400 |
 
+### Velocidad registrada: "referencia dudosa" (diagnóstico descriptivo, 2026-11-24)
+Adenda POST-HOC de PROTOCOL_v6 (c) → `results/s7_diag/` (tabla por fichero en `ottawa_speed_diag.csv`). **No cambia
+ningún veredicto anterior.** Se compara la prominencia de 1×, 2× y 3× en la velocidad registrada y en la estimada por S7
+(espectro de Welch con segmentos de 4 s; soporte = ≥ 2 de 3 armónicos con ≥ 6 dB).
+- **"Referencia dudosa" (18 de 60)**: la velocidad registrada no tiene soporte espectral y la estimada sí, y difieren
+  más de un 1 %: O_6_1, H_7_0, O_7_1, O_7_2, H_8_0, O_8_1, O_8_2, H_11_0, B_11_2, H_12_0, B_12_1, B_12_2, B_13_1,
+  B_13_2, B_14_1, B_14_2, B_15_1 y B_15_2. En todos, la línea del eje está en ~1781–1788 rpm, aunque el fichero diga
+  1709–1736 (rodamientos 11–15) o 1818–2190 (6–8).
+- Coinciden: 16; registrada con soporte: 17; indeterminado (ninguna de las dos tiene soporte): 9, casi todos de jaula
+  (16–19), donde el espectro no muestra una línea 1× clara.
+- Límite del método: si las dos velocidades están a menos de ~1 Hz, la "prominencia" de la registrada puede ser la
+  fuga espectral del pico de la estimada (p. ej. 1819 frente a 1782 rpm). Por eso "registrada con soporte" no
+  confirma la registrada en esos casos.
+- **Motor**: el pico de los rodamientos 1–15 y 20 está en 1767–1788 rpm, un deslizamiento del 0,7–1,8 % respecto a
+  1800 rpm, típico de un motor de inducción de 4 polos a 60 Hz con poca carga. No parece un artefacto de la red: no
+  está en 30,00 Hz exactos, cambia de un fichero a otro y su 2× se separa de 60 Hz en 58 de 60 ficheros. Hay una línea
+  fuerte en 120 Hz (mediana 44,9 dB), el doble de la frecuencia de red, lo esperable en un motor alimentado a 60 Hz.
+  12 de 60 ficheros registran > 1800 rpm, algo imposible para ese motor conectado directamente a la red (sí con
+  variador; la documentación no lo aclara).
+
 ### Unidades físicas (Ottawa)
 
 | Tipo de fallo final | Rodamientos | Sano (estado 0) | En desarrollo (1) | Fallo (2) |

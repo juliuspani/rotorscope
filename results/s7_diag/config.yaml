@@ -1,0 +1,18 @@
+bg_gap_hz: 1.0
+bg_half_hz: 5.0
+decimate: 20
+harmonics:
+- 1
+- 2
+- 3
+line_sep_hz: 0.25
+match_rel: 0.01
+max_slip: 0.05
+nperseg_s: 4.0
+overlap: 0.5
+pad: 4
+peak_half_hz: 0.3
+protocol: PROTOCOL.md, PROTOCOL_v6 adenda POST-HOC (c)
+support_db: 6.0
+support_min: 2
+sync_rpm: 1800.0

@@ -304,6 +304,20 @@ Identificación con la alarma supuesta (grabaciones con defecto): cobertura y pr
 
 Detalle por grabación y por unidad en `results/s7/`.
 
+### Después de S7 (POST-HOC, descriptivo, sin veredicto)
+
+Adenda POST-HOC de PROTOCOL_v6 (commit `9f93382`), declarada **después de ver S7**: no la valida. `--rpm-nominal` queda EXPERIMENTAL. Regla: f̂ en el 10 % exterior de la ventana (más de 4,5 % de la nominal) → ABSTAIN(rpm_uncertain). Desde `results/s7_posthoc`.
+
+| fuente | marcadas / grabaciones | errores grandes capturados | abstenciones innecesarias | diferencia de cobertura (con regla − sin ella) [IC] |
+|---|---|---|---|---|
+| CWRU | 0 / 38 | 0 de 0 | 0 | 0,00 [0,00; 0,00] |
+| Ottawa | 5 / 60 | 5 de 44 | 0 | 0,00 [0,00; 0,00] |
+| Paderborn | 409 / 2559 | 409 de 1088 | 0 | 0,00 [0,00; 0,00] |
+
+La regla no cambia ninguna identificación de S7: las grabaciones que marca ya se abstenían (por el máximo en el borde o por otros motivos). Captura una parte de los errores grandes, no la mayoría.
+
+Diagnóstico de la velocidad registrada en Ottawa (`results/s7_diag/`, descriptivo): referencia dudosa 18, registrada con soporte 17, coinciden 16, indeterminado 9 (de 60 ficheros). Los ficheros "referencia dudosa" están en DATA.md.
+
 ## Regla de validez de falsas alarmas de PROTOCOL_v6 aplicada a los resultados anteriores (solo nota)
 
 Desde el 2026-11-19 una condición de validez de las falsas alarmas solo **cumple** si se dan tres cosas: no hay violación significativa, el valor puntual es ≤ 2α y hay ≥ 10 unidades sanas. Si no, el resultado es "potencia insuficiente" (o "violación"). **No es retroactiva:** los veredictos originales no cambian. Esta tabla solo muestra cómo quedarían.

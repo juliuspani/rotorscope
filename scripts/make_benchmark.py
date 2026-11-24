@@ -5,6 +5,7 @@ Uso: uv run python scripts/make_benchmark.py
 
 from __future__ import annotations
 
+import csv
 import json
 import math
 from pathlib import Path
@@ -351,6 +352,28 @@ def speed_s7(r: dict[str, Any], h: str) -> list[str]:
     return L + ["", "Detalle por grabación y por unidad en `results/s7/`.", ""]
 
 
+def s7_posthoc(r: dict[str, Any], h: str, diag: list[dict[str, str]]) -> list[str]:
+    L = ["### Después de S7 (POST-HOC, descriptivo, sin veredicto)", "",
+         f"Adenda POST-HOC de PROTOCOL_v6 (commit `{h}`), declarada **después de ver S7**: no la valida. "
+         "`--rpm-nominal` queda EXPERIMENTAL. Regla: f̂ en el 10 % exterior de la ventana (más de 4,5 % de la nominal) "
+         "→ ABSTAIN(rpm_uncertain). Desde `results/s7_posthoc`.", "",
+         "| fuente | marcadas / grabaciones | errores grandes capturados | abstenciones innecesarias | "
+         "diferencia de cobertura (con regla − sin ella) [IC] |", "|---|---|---|---|---|"]
+    for src, v in r.items():
+        L.append(f"| {src} | {v['n_flagged']} / {v['n_recordings']} | {v['n_large_captured']} de {v['n_large']} | "
+                 f"{v['n_flagged_not_large']} | {ci(v['rule_minus_estimated']['coverage'], 'point')} |")
+    L += ["", "La regla no cambia ninguna identificación de S7: las grabaciones que marca ya se abstenían (por el máximo "
+          "en el borde o por otros motivos). Captura una parte de los errores grandes, no la mayoría.", ""]
+    if diag:
+        from collections import Counter
+
+        c = Counter(d["class"] for d in diag)
+        L += ["Diagnóstico de la velocidad registrada en Ottawa (`results/s7_diag/`, descriptivo): "
+              + ", ".join(f"{k} {v}" for k, v in c.most_common()) + f" (de {len(diag)} ficheros). Los ficheros "
+              "\"referencia dudosa\" están en DATA.md.", ""]
+    return L
+
+
 def v6_verdict(mean: float, violation: bool, n: int, alpha: float) -> str:
     """Regla de validez de falsas alarmas de PROTOCOL_v6 b (no retroactiva)."""
     if violation:
@@ -411,6 +434,10 @@ def main() -> None:
     s45, h45 = load("s4_v5") if has45 else ({}, "")
     has7 = (ROOT / "results" / "s7" / "metrics.json").exists()
     s7, h7 = load("s7") if has7 else ({}, "")
+    has7p = (ROOT / "results" / "s7_posthoc" / "metrics.json").exists()
+    s7p, h7p = load("s7_posthoc") if has7p else ({}, "")
+    diag_csv = ROOT / "results" / "s7_diag" / "ottawa_speed_diag.csv"
+    diag = list(csv.DictReader(diag_csv.open(encoding="utf-8"))) if diag_csv.exists() else []
     L = [f"# BENCHMARK {'v3' if has5 else 'v2' if has4 else 'v1'} — Rotorscope", "",
          "Generado por `scripts/make_benchmark.py` a partir de `results/` (ningún número escrito a mano). Commits de "
          f"evaluación: S1 `{h1}`, S2 `{h2}`, S3 `{h3}`" + (f", S4 `{h4}`" if has4 else "")
@@ -451,6 +478,7 @@ def main() -> None:
          *(ims(s5, h5) if has5 else []),
          *(paderborn_v5(s45, h45) if has45 else []),
          *(speed_s7(s7, h7) if has7 else []),
+         *(s7_posthoc(s7p, h7p, diag) if has7p else []),
          *(v6_note(s3, s4, s5, s45) if has4 and has5 else []),
          "## Qué NO demuestra", "",
          "- Nada a nivel industrial: es validación de nivel 1–2 (bancos de laboratorio, fallos acelerados o sembrados).",
