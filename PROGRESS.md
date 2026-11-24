@@ -5,6 +5,50 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 
 ---
 
+## 2026-11-24 · Decisiones del Paso 10 · Paso 11 (identidad visual, diagramas, README v1 y demo) · **REVISAR** (logo pendiente de aprobación)
+
+**Parte 1 — decisiones de Julián (hecho)**
+- **Adenda de PROTOCOL_v8** (commit `38fdc3e`, hash en DECISIONS antes de usarla; no retroactiva): nivel nuevo
+  **"no cumple (sin significación)"** (≥ 10 unidades, punto > 2α, sin violación). Cinco niveles en CLAUDE.md regla 10,
+  `stats.false_alarm_verdict` y tests. En la nota de BENCHMARK no cambia ninguna fila (ninguna cae en ese caso).
+- **Lo público usa la regla vigente**: README, docs, fichas y el texto del informe HTML dicen "compatible con lo
+  prometido" (con su IC) donde decían "funcionó" (Ottawa-II) o "cumple" (S9 Ottawa). BENCHMARK conserva los
+  veredictos originales (la frase de "Modos de uso" añade el veredicto vigente entre paréntesis).
+- Pages: a la checklist del Paso 14.
+
+**Parte 2 — Paso 11**
+- **Identidad** (`docs/assets/brand/`, `scripts/make_brand.py`): rotor de 3 palas + onda amortiguada, acento
+  `#22D3EE`, versiones para fondo claro y oscuro, wordmark en tipografía del sistema. Vista previa:
+  `docs/assets/brand/preview.png`. **No se usa en el README hasta que Julián lo apruebe.**
+- **Figuras finales** (`docs/assets/figures/`, `scripts/make_figures.py`, estilo oscuro con el acento, normas de
+  CLAUDE.md): validez (S3), riesgo-cobertura (S2), IMS hasta el fallo (S5), datos sanos necesarios (S9) desde
+  `results/`; espectro de envolvente con BPFO desde el fichero de desarrollo CWRU OR021 (el mismo de `results/dev`).
+- **Demo** (`docs/assets/demo/`, `scripts/make_demo.py`): no había asciinema, agg ni VHS. Se ejecutan los comandos
+  reales del ejemplo 01, se guarda la salida con sus tiempos (`demo.cast`, asciicast v2) y se dibuja con Pillow:
+  `demo.gif` 63 KB, `demo.png` 65 KB. Captura real del informe HTML: `report_en.png` 98 KB.
+- **README v1 en inglés** y `docs/README.es.md`, en el orden pedido, con 2 diagramas Mermaid (comprobados: se dibujan
+  sin errores con Mermaid 11), badges reales (CI, licencia, Python, Docs; los de workflows solo se ven con acceso
+  mientras el repo sea privado) y `CITATION.cff`.
+- `scripts/check_readme.py` (también en la CI): enlaces e imágenes locales existen y **cada número decimal del README
+  está en BENCHMARK.md** (comparación exacta; probado con valores inventados, que detecta).
+- No se ha hecho el opcional (Streamlit/MCP).
+
+**Calidad**: ruff, mypy --strict y 107 tests en verde (cobertura del núcleo 95,6 %); `mkdocs build --strict` y `scripts/check_readme.py` en verde.
+
+**CI**: CI_PLACEHOLDER
+
+**Decisiones pendientes para Julián**
+1. **Aprobar el logo** (`docs/assets/brand/preview.png`). Con el sí, entra en la cabecera del README con `<picture>` y
+   `prefers-color-scheme`.
+2. Las figuras están en español (normas de CLAUDE.md) y el README en inglés: ¿hacemos versiones en inglés para el
+   README?
+3. El espectro con BPFO es de CWRU (desarrollo), porque redibujar el de Ottawa exige cargar datos de test (solo con
+   `bench.final --replot`). ¿Te vale así?
+
+**Siguiente paso**: Paso 12 según el plan (con el logo aprobado, terminar la cabecera del README).
+
+---
+
 ## 2026-11-24 · Decisiones del Paso 9 · Paso 10 (ejemplos, documentación y fichas) · **COMPLETADO**
 
 **Parte 1 — decisiones de Julián (hecho)**
