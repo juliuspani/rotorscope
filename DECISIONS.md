@@ -16,6 +16,7 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
 | 2026-11-19 | PROTOCOL.md §S4_v5 (anexo Paderborn con v5, no independiente) | `64a28e12ede0284cf755f8009482a02b0fd1ea80` | antes de ejecutar el anexo (blob de PROTOCOL.md `98588bd`) |
 | 2026-11-19 | PROTOCOL_v6 (retira el estimador de varios armónicos de v5 c; regla de validez de falsas alarmas) | `1ba99d6d041d86769c314385dfb807e094e21dbe` | antes de evaluar nada con estas reglas (blob de PROTOCOL.md `7239dee`) |
 | 2026-11-20 | PROTOCOL.md §S7 (velocidad estimada a partir de la nominal) | `47dd807536e621aa5c8010d64717e704b4ca29a3` | antes de ejecutar S7 (blob de PROTOCOL.md `e07e0ec`) |
+| 2026-11-24 | PROTOCOL_v6, adenda POST-HOC (regla del 10 % exterior; efecto descriptivo sobre S7; diagnóstico de Ottawa) | `93293f83880faaeeb91e1de2b3ec4480927ecc5e` | declarada tras ver S7; antes de ejecutar s7_posthoc y s7_diag (blob de PROTOCOL.md `64314a0`) |
 
 ## Decisiones
 
@@ -304,3 +305,20 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
   - No se creó `results/s7/` ni se escribió ningún número: no se vio ningún resultado.
 - Se relanza una vez, con el mismo código y protocolo, el 2026-11-24. **No cuenta como segunda evaluación**: la
   primera no produjo ninguna salida.
+
+### 2026-11-24 · Cierre del Paso 7 (decisiones de Julián)
+
+- `--rpm-nominal` se mantiene como **EXPERIMENTAL**: API (aviso `rpm_nominal_experimental`), CLI, informe, README y
+  quickstart dicen "velocidad estimada a partir de la nominal — validado solo en CWRU; en otros bancos falló con
+  frecuencia (ver BENCHMARK §S7)". No se exige tacómetro.
+- Regla nueva **POST-HOC** (adenda de PROTOCOL_v6, commit `93293f8`): si f̂ cae en el 10 % exterior de la ventana de
+  ±5 % (|f̂/f_nom − 1| > 4,5 %) → ABSTAIN(`rpm_uncertain`). Su efecto sobre S7 se informa de forma descriptiva en
+  `results/s7_posthoc/`, sin veredicto. `results/s7/` no cambia.
+- Diagnóstico descriptivo de la velocidad registrada en Ottawa → `results/s7_diag/` y nota en DATA.md.
+
+## ROADMAP (v0.2)
+- **Velocidad a partir de la corriente del motor** (motivo: en Paderborn a 900 rpm la línea 1× casi no se ve en la
+  vibración, y en Ottawa la referencia registrada es dudosa). Paderborn trae corriente de dos fases: permite
+  desarrollarlo y evaluarlo con su propio protocolo.
+- **Cuántos minutos de datos sanos necesita una máquina nueva** para que las alarmas sean fiables (curva de FPR y
+  detección frente a la duración de la línea base, con la regla 10 de validez de falsas alarmas).
