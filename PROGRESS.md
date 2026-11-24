@@ -35,7 +35,7 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 
 **Calidad**: ruff, mypy --strict y 107 tests en verde (cobertura del núcleo 95,6 %); `mkdocs build --strict` y `scripts/check_readme.py` en verde.
 
-**CI**: CI_PLACEHOLDER
+**CI**: `gh run list --limit 3` → CI en verde en 3.11 y 3.12 (run 45493952710), con ejemplos, `mkdocs build --strict` y el comprobador del README; Docs se salta (repo privado).
 
 **Decisiones pendientes para Julián**
 1. **Aprobar el logo** (`docs/assets/brand/preview.png`). Con el sí, entra en la cabecera del README con `<picture>` y
