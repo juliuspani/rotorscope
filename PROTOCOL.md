@@ -776,3 +776,48 @@ grabación y por fuente, en escala logarítmica, con la línea del error grande 
 - `config.yaml`, `data_versions.json` y `git_hash.txt`.
 
 BENCHMARK.md tendrá una sección S7.
+
+## PROTOCOL_v6 — adenda POST-HOC (2026-11-24, decisiones de Julián tras S7)
+
+**Declarada después de ver `results/s7/`**: la regla (a) está motivada por esos resultados. Por eso todo lo que se
+mida con ella sobre S7 es **descriptivo, sin veredicto y sin llamarlo validado**. No cambia `results/s7/` ni su
+lectura. Guardada en git ANTES de ejecutar nada; su hash va en DECISIONS.md.
+
+### a) Regla de seguridad: pico estimado cerca del borde de la ventana → ABSTAIN("rpm_uncertain")
+- Solo cuando la velocidad se estima a partir de la nominal (`rpm_nominal` sin `rpm`).
+- Ventana de búsqueda: f_nom·(1 ± 0,05). Su **10 % exterior** es la franja |f̂/f_nom − 1| > 0,9 · 0,05 = **4,5 %**
+  (de 4,5 % a 5 % a cada lado; incluye el máximo en el borde).
+- Si f̂ cae ahí: identificación ABSTAIN con el motivo `rpm_uncertain` y el aviso `speed_estimate_near_edge`.
+- `--rpm-nominal` queda **EXPERIMENTAL** (aviso `rpm_nominal_experimental` en API, CLI, informe, README y
+  quickstart): "validado solo en CWRU; en otros bancos falló con frecuencia (BENCHMARK §S7)".
+
+### b) Efecto descriptivo de la regla (a) sobre las filas de S7 (sin volver a cargar datos)
+`uv run python -m rotorscope.bench.final --step s7_posthoc`, una vez → `results/s7_posthoc/`. Lee solo
+`results/s7/speed_rows.parquet` e `identification_rows.parquet`.
+- Por fuente: grabaciones marcadas por la regla; cuántas de ellas tenían error grande (> 1 %, "capturadas") y cuántas
+  no (abstención innecesaria); fracción de los errores grandes capturados.
+- Brazo nuevo "estimada + regla del 10 % exterior" = brazo "estimada" de S7 con ABSTAIN añadido en las grabaciones
+  marcadas. Cobertura y precisión condicionada con IC por bootstrap de unidades (las de S7: 2000 réplicas, semilla
+  20261118) y diferencia pareada frente al brazo "estimada".
+- Sin regla GO/NO-GO. CWRU es desarrollo.
+
+### c) Diagnóstico de la velocidad registrada en Ottawa (descriptivo; no cambia ningún veredicto)
+`uv run python -m rotorscope.bench.final --step s7_diag`, una vez → `results/s7_diag/` (tabla por fichero en
+`ottawa_speed_diag.csv` y `report.md`). Los 60 ficheros de Ottawa.
+- Espectro: señal bajada ×20 (2100 Hz); Welch con Hann, segmentos de 4 s, solape 50 %, relleno ×4 (bin 0,0625 Hz).
+- f_reg = velocidad registrada en el fichero; f_est = estimador de S7 (un pico en ±5 % de 1750 rpm, misma semilla).
+  Se comprueba que f_est coincide con `results/s7/speed_rows.parquet` donde exista.
+- Para g = k·f, k = 1, 2, 3, con f = f_reg y f = f_est: pico = máximo de P en [g − 0,3; g + 0,3] Hz; fondo =
+  mediana de P en [g − 5; g + 5] Hz sin [g − 1; g + 1]; **prominencia = 10·log10(pico/fondo) dB**.
+- Una velocidad tiene **soporte espectral** si al menos 2 de sus 3 armónicos tienen prominencia ≥ 6 dB.
+- Clasificación por fichero:
+  - "coinciden": |f_reg − f_est| ≤ 1 % de f_reg;
+  - **"referencia dudosa"**: no coinciden, f_reg sin soporte y f_est con soporte;
+  - "registrada con soporte": no coinciden y f_reg tiene soporte;
+  - "indeterminado": ninguna de las dos tiene soporte.
+- Motor de inducción de 4 polos a 60 Hz (síncrona 1800 rpm): deslizamiento s = (1800 − rpm)/1800; compatible si
+  0 < s ≤ 5 %. Una velocidad > 1800 rpm no es posible con ese motor alimentado directamente de la red (sí con
+  variador; la documentación de Ottawa que tenemos no dice cuál es el caso).
+- Artefacto eléctrico: se informa |f_est − 30,000| Hz, la prominencia en 60 y 120 Hz y si 2·f_est se separa de 60 Hz
+  (|2·f_est − 60| ≥ 0,25 Hz). Si f_est fuera un artefacto de la red estaría en 30,00 Hz exactos en todos los ficheros.
+- DATA.md marca como "referencia dudosa" los ficheros así clasificados. Ningún veredicto anterior cambia.
