@@ -43,7 +43,7 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 
 **Calidad**: ruff, mypy --strict, 85 tests y cobertura del núcleo 95 %.
 
-**CI**: se añade tras el push.
+**CI**: `gh run list --limit 3` → los 3 últimos runs en verde (último: S7 resultados, run 45434552709; Python 3.11 y 3.12).
 
 **Decisiones pendientes para Julián**
 1. ¿Se mantiene `--rpm-nominal` en el producto tal como está? Alternativas: añadir un aviso de que la identificación
