@@ -327,9 +327,23 @@ def figure(speed: list[dict[str, Any]], out: Path) -> None:
     ax.set_ylabel("Error de la velocidad estimada\n(|f̂ − f real| / f real, %)")
     ax.set_xlabel("Banco (velocidad de referencia)")
     ax.set_title("¿Acierta la velocidad estimada a partir de la nominal?\nCada punto = una grabación · búsqueda en "
-                 "±5 % de la velocidad de placa · por encima de la línea roja = error grande", fontsize=10)
+                 "±5 % de la velocidad de placa\npor encima de la línea roja = error grande", fontsize=10)
     ax.legend(frameon=False, fontsize=8.5, loc="upper right")
     _save(fig, out)
+
+
+def replot(out: Path) -> None:
+    """Solo presentación: rehace la figura desde speed_rows.parquet sin evaluar; comprueba que metrics.json y
+    report.md no cambian."""
+    import hashlib
+
+    def digest(f: str) -> str:
+        return hashlib.sha256((out / f).read_bytes()).hexdigest()
+
+    before = (digest("metrics.json"), digest("report.md"))
+    figure(pd.read_parquet(out / "speed_rows.parquet").to_dict("records"), out / "fig_speed_error.png")
+    if (digest("metrics.json"), digest("report.md")) != before:
+        raise SystemExit("metrics.json o report.md cambiaron: no debería")
 
 
 def run_final(speed: list[dict[str, Any]], ids: list[dict[str, Any]], out: Path, commit: str,

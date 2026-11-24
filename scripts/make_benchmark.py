@@ -334,7 +334,9 @@ def speed_s7(r: dict[str, Any], h: str) -> list[str]:
          "|---|---|---|---|---|---|---|"]
     for src, v in r["speed"].items():
         ab = v["abs_err_hz"]
-        L.append(f"| {src} | {v['n_recordings']} / {v['n_units']} | {ci(v['median_abs_err_hz'], 'point')} | "
+        me = v["median_abs_err_hz"]
+        L.append(f"| {src} | {v['n_recordings']} / {v['n_units']} | {_c(me['point'], 3)} [{_c(me['lo'], 3)}; "
+                 f"{_c(me['hi'], 3)}] | "
                  f"{_c(ab['p90'], 3)} / {_c(ab['max'], 2)} | {v['n_large']} | {ci(v['within_3sigma'], 'point')} | "
                  f"{v['n_at_edge']} |")
     L += ["", "Identificación con la alarma supuesta (grabaciones con defecto): cobertura y precisión condicionada con "

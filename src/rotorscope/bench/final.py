@@ -370,6 +370,12 @@ def run_s5(commit: str) -> None:
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
     commit = check_protocol_committed(ROOT)
+    if "--replot" in sys.argv and "--step" in sys.argv and sys.argv[sys.argv.index("--step") + 1] == "s7":
+        from rotorscope.bench import s7  # solo presentación: figura de S7 desde speed_rows.parquet, sin evaluar
+
+        s7.replot(ROOT / "results" / "s7")
+        print("→ results/s7/fig_speed_error.png")
+        return
     if "--replot" in sys.argv:  # solo presentación: rehace las figuras sin evaluar (ver replot)
         replot()
         return
