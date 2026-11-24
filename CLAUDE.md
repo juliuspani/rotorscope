@@ -20,14 +20,17 @@ con abstención explícita. Industria primero; drones como extensión experiment
 8. Ningún número sin un script reejecutable con semilla. Si algo falla tras 2 intentos honestos: para, documenta y
    marca BLOQUEADO.
 9. Código mínimo: nada de abstracciones sin un segundo uso real. Tipado y tests en todo lo que va en src/.
-10. Validez de las falsas alarmas. Protocolos desde el 2026-11-24 (PROTOCOL_v8; no retroactiva), cuatro niveles:
+10. Validez de las falsas alarmas. Protocolos desde el 2026-11-24 (PROTOCOL_v8 y su adenda; no retroactiva), cinco
+    niveles, en este orden:
     - "violación": hay violación significativa (límite inferior del IC 95 % > α);
-    - "potencia insuficiente": < 10 unidades sanas, o valor puntual > 2α (sin violación; como en PROTOCOL_v6 b);
-    - "cumple": sin violación, valor puntual ≤ 2α, ≥ 10 unidades sanas Y límite superior del IC 95 % ≤ 2α;
-    - "compatible con lo prometido": se cumplen las tres primeras, pero el límite superior del IC 95 % es > 2α.
+    - "potencia insuficiente": < 10 unidades sanas (sin violación);
+    - "no cumple (sin significación)": ≥ 10 unidades y valor puntual > 2α, sin violación significativa;
+    - "cumple": valor puntual ≤ 2α, ≥ 10 unidades sanas Y límite superior del IC 95 % ≤ 2α;
+    - "compatible con lo prometido": valor puntual ≤ 2α y ≥ 10 unidades, pero límite superior del IC 95 % > 2α.
     El IC es por unidad; si cada unidad aporta ≤ 1 decisión o el bootstrap sale degenerado ([0; 0]), se usa
     Clopper-Pearson sobre unidades (`rotorscope.stats.false_alarm_verdict`). Protocolos del 2026-11-19 al v7: regla de
-    tres condiciones (PROTOCOL_v6 b); sus veredictos no cambian.
+    tres condiciones (PROTOCOL_v6 b); sus veredictos no cambian. Lo público (README, docs) usa siempre la regla
+    vigente más exigente; BENCHMARK.md conserva cada veredicto con su protocolo y anota cómo quedaría.
 ## Figuras (todas, también las futuras)
 - Título en forma de pregunta sencilla ("¿Hay alarma? Rodamiento N"); subtítulo con el contexto (datos, escenario,
   cómo leerla: "por debajo de la línea = alarma").

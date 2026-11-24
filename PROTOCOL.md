@@ -963,3 +963,13 @@ valor puntual, su IC 95 % por unidad [lo; hi] y n unidades sanas independientes,
 Los ejemplos de `examples/` no son evaluaciones: no se calcula ninguna métrica ni veredicto con ellos. El ejemplo 01
 usa un recorte de dos ficheros de Ottawa (CC BY 4.0, con atribución), igual que `examples/quickstart.md` desde el
 Paso 6; no entra en ningún resultado.
+
+### PROTOCOL_v8 — adenda (2026-11-24, decisión de Julián tras el Paso 10)
+Guardada en git ANTES de usarla; su hash va en DECISIONS.md. No retroactiva.
+- El caso que v8 a) dejaba como "potencia insuficiente" por valor puntual > 2α pasa a un nivel propio:
+  **"no cumple (sin significación)"** = sin violación significativa (lo ≤ α), ≥ 10 unidades y valor puntual > 2α.
+- "Potencia insuficiente" queda solo para < 10 unidades sanas (sin violación).
+- Cinco niveles, en este orden: violación → potencia insuficiente → no cumple (sin significación) → cumple (hi ≤ 2α)
+  → compatible con lo prometido (hi > 2α). Implementación: `rotorscope.stats.false_alarm_verdict`.
+- **Comunicación pública** (README, documentación): usa siempre la regla vigente más exigente. BENCHMARK.md conserva
+  los veredictos originales con su protocolo y anota cómo quedarían con la regla vigente.
