@@ -178,11 +178,11 @@ def diag_report(df: pd.DataFrame, commit: str, mismatch: float) -> str:
         L.append(f"- {k}: {v} de {len(df)}")
     L += ["", "| fichero | rpm registrada | rpm estimada | prom. registrada 1×/2×/3× (dB) | prom. estimada 1×/2×/3× "
           "(dB) | clase |", "|---|---|---|---|---|---|"]
-    for r in df.itertuples():
-        pr = "/".join(n(getattr(r, f"prom_reg_{k}x_db"), 1) for k in (1, 2, 3))
-        pe = "/".join(n(getattr(r, f"prom_est_{k}x_db"), 1) for k in (1, 2, 3))
-        cls = r._asdict()["class"]
-        L.append(f"| {r.file} | {n(r.rpm_registered, 0)} | {n(r.rpm_estimated, 1)} | {pr} | {pe} | {cls} |")
+    for r in df.to_dict("records"):
+        pr = "/".join(n(r[f"prom_reg_{k}x_db"], 1) for k in (1, 2, 3))
+        pe = "/".join(n(r[f"prom_est_{k}x_db"], 1) for k in (1, 2, 3))
+        L.append(f"| {r['file']} | {n(r['rpm_registered'], 0)} | {n(r['rpm_estimated'], 1)} | {pr} | {pe} | "
+                 f"{r['class']} |")
     est = df["rpm_estimated"]
     L += ["", "## ¿Motor de inducción de 4 polos a 60 Hz o artefacto de la red?", "",
           f"- rpm estimada: {n(est.min(), 1)}–{n(est.max(), 1)} (deslizamiento respecto a 1800 rpm: "
@@ -198,6 +198,26 @@ def diag_report(df: pd.DataFrame, commit: str, mismatch: float) -> str:
     return "\n".join(L)
 
 
+def _mismatch(df: pd.DataFrame, s7_dir: Path) -> float:
+    sp = pd.read_parquet(s7_dir / "speed_rows.parquet")
+    ref = dict(zip(sp.loc[sp.source == "Ottawa", "id"], sp.loc[sp.source == "Ottawa", "f_hat"], strict=True))
+    return float(max((abs(ref[f] - fe) for f, fe in zip(df["file"], df["f_estimated"], strict=True) if f in ref),
+                     default=0.0))
+
+
+def report_only(s7_dir: Path, out: Path) -> None:
+    """Solo presentación: report.md desde ottawa_speed_diag.csv, sin cargar datos; comprueba que el CSV no cambia."""
+    import hashlib
+
+    csv = out / "ottawa_speed_diag.csv"
+    before = hashlib.sha256(csv.read_bytes()).hexdigest()
+    df = pd.read_csv(csv)
+    commit = (out / "git_hash.txt").read_text().strip()
+    (out / "report.md").write_text(diag_report(df, commit, _mismatch(df, s7_dir)), encoding="utf-8")
+    if hashlib.sha256(csv.read_bytes()).hexdigest() != before:
+        raise SystemExit("ottawa_speed_diag.csv cambió: no debería")
+
+
 def run_diag(root: Path, s7_dir: Path, out: Path, commit: str) -> pd.DataFrame:
     np.seterr(all="ignore")
     rows = []
@@ -205,10 +225,7 @@ def run_diag(root: Path, s7_dir: Path, out: Path, commit: str) -> pd.DataFrame:
         rec = ottawa.load(path)
         rows.append(diag_row(dict(rec.meta), rec.signal, rec.fs))
     df = pd.DataFrame(rows)
-    sp = pd.read_parquet(s7_dir / "speed_rows.parquet")
-    ref = dict(zip(sp.loc[sp.source == "Ottawa", "id"], sp.loc[sp.source == "Ottawa", "f_hat"], strict=True))
-    mism = max((abs(ref[f] - fe) for f, fe in zip(df["file"], df["f_estimated"], strict=True) if f in ref),
-               default=0.0)
+    mism = _mismatch(df, s7_dir)
     out.mkdir(parents=True, exist_ok=True)
     (out / "git_hash.txt").write_text(commit + "\n")
     (out / "config.yaml").write_text(yaml.safe_dump(DIAG, allow_unicode=True), encoding="utf-8")

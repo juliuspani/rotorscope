@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -41,3 +42,21 @@ def test_diag_row_supports_true_speed() -> None:
     assert abs(r["f_estimated"] - f0) < 0.02 and r["support_est"] and not r["support_reg"]
     assert r["class"] == "referencia dudosa" and r["four_pole_60hz_est"] and not r["four_pole_60hz_reg"]
     assert r["two_est_separable_from_60hz"]
+
+
+def test_diag_report_and_report_only(tmp_path: Path) -> None:
+    fs, f0 = 42000.0, 29.7
+    t = np.arange(int(10 * fs)) / fs
+    x = np.sin(2 * np.pi * f0 * t) + 0.6 * np.sin(4 * np.pi * f0 * t) + np.random.default_rng(1).normal(0, 1, len(t))
+    meta = {"file": "O_7_2.mat", "bearing": 7, "state": "faulty", "rpm_source": "speed_channel", "rpm": 2190.0}
+    df = pd.DataFrame([s7_diag.diag_row(meta, x, fs)])
+    s7dir, out = tmp_path / "s7", tmp_path / "diag"
+    s7dir.mkdir()
+    out.mkdir()
+    pd.DataFrame([{"source": "Ottawa", "id": "O_7_2.mat", "f_hat": float(df.f_estimated[0])}]).to_parquet(
+        s7dir / "speed_rows.parquet")
+    df.to_csv(out / "ottawa_speed_diag.csv", index=False)
+    (out / "git_hash.txt").write_text("abc\n")
+    s7_diag.report_only(s7dir, out)
+    rep = (out / "report.md").read_text(encoding="utf-8")
+    assert "| O_7_2.mat | 2190 |" in rep and "referencia dudosa" in rep and "4 polos" in rep

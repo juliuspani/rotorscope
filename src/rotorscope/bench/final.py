@@ -398,6 +398,10 @@ def main() -> None:
 
         step = sys.argv[sys.argv.index("--step") + 1]
         out = ROOT / "results" / step
+        if step == "s7_diag" and "--report-only" in sys.argv:  # solo presentación, sin cargar datos
+            s7_diag.report_only(ROOT / "results" / "s7", out)
+            print(f"→ {out / 'report.md'}")
+            return
         if (out / "git_hash.txt").exists():
             raise SystemExit(f"results/{step}/ ya existe: bench.final se ejecuta una vez")
         if step == "s7_posthoc":
