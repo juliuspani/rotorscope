@@ -34,7 +34,7 @@ referencia del eje, keyphasor) y la riqueza en el sistema gráfico. El README no
 
 **Calidad**: ruff, mypy --strict y 110 tests en verde (cobertura del núcleo 95,6 %); `mkdocs build --strict` y `scripts/check_readme.py` en verde.
 
-**CI**: CI_PLACEHOLDER
+**CI**: `gh run list --limit 3` → CI en verde (run 45617530843); Docs se salta (repo privado).
 
 **Decisiones pendientes para Julián**
 1. Variante del símbolo: a, b o c.
