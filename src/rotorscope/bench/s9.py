@@ -457,7 +457,7 @@ def figures(res: dict[str, Any], out: Path) -> None:
     import matplotlib.pyplot as plt
     from matplotlib.ticker import FuncFormatter
 
-    from rotorscope.viz import ACCENT, ALARM_RED, GREY, _save
+    from rotorscope.viz import ACCENT, GREY, LIGHT, _save
 
     def num(v: float, _p: object = None) -> str:
         return f"{v:g}".replace(".", ",")
@@ -482,7 +482,7 @@ def figures(res: dict[str, Any], out: Path) -> None:
             if nx:
                 ax.scatter(nx, [0] * len(nx), marker="x", color=col, s=45, zorder=3,
                            label=f"{lab}: no alcanzable (faltan datos sanos para el mínimo de la API)")
-        ax.axhline(a, color=ALARM_RED, lw=1.2, label="Lo prometido (α = 5 %)")
+        ax.axhline(a, color=GREY, ls="--", lw=1.2, label="Lo prometido (α = 5 %)")
         ax.set_xscale("log", base=2)
         ax.set_xticks(grid)
         ax.set_xticklabels([num(g) for g in grid])
@@ -512,7 +512,7 @@ def figures(res: dict[str, Any], out: Path) -> None:
     od = res["ottawa_detection"]
     dets_o = [d for d in ("rms", "mahalanobis", "env_sk") if d in od]
     names = {"rms": "RMS", "mahalanobis": "Mahalanobis", "env_sk": "Envolvente (SK)"}
-    for j, (item, lab, col) in enumerate((("developing", "En desarrollo", "#9A9A9A"), ("faulty", "Fallo", GREY))):
+    for j, (item, lab, col) in enumerate((("developing", "En desarrollo", LIGHT), ("faulty", "Fallo", GREY))):
         vals = [100 * od[d]["by_grid"][str(od[d]["top_grid"])][item]["rate"] for d in dets_o]
         a1.bar(np.arange(len(dets_o)) + (j - 0.5) * 0.38, vals, width=0.36, color=col, label=lab)
     a1.set_xticks(range(len(dets_o)), [names[d] for d in dets_o])

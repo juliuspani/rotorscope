@@ -19,12 +19,13 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from matplotlib.ticker import FuncFormatter  # noqa: E402
 
+from rotorscope import palette  # noqa: E402
 from rotorscope.api import Diagnosis  # noqa: E402
 
-ACCENT = "#0E7C86"
-RED = "#B23A48"
-GREY = "#555555"
-DEFECT_COLORS = {"outer": "#2F6DB5", "inner": "#D9822B", "ball": "#7A4EAB", "cage": "#3A8E3A"}
+# Paleta clara (rotorscope.palette). Regla de color: ámbar = frecuencias de fallo; rojo = alarma; gris = abstención.
+_P = palette.LIGHT
+BRAND, RED, INK, GREY, LINE = _P["brand"], _P["alarm"], _P["text"], _P["text2"], _P["line"]
+DEFECT_STYLES = {"outer": "--", "inner": "-.", "ball": ":", "cage": (0, (6, 2, 1, 2, 1, 2))}  # todas en ámbar
 DEFECT_KEY = {"outer": "BPFO", "inner": "BPFI", "ball": "BSF", "cage": "FTF"}
 LANGS = ("en", "es")
 
@@ -273,13 +274,13 @@ def alarm_figure(d: Diagnosis, lang: str) -> str:
     fig, ax = plt.subplots(figsize=(8.4, 3.9))
     below = p < d.alpha
     if (~below).any():
-        ax.scatter(x[~below], p[~below], s=10, color=ACCENT, alpha=0.75, label=t["l_win"].format(
+        ax.scatter(x[~below], p[~below], s=10, color=GREY, alpha=0.75, label=t["l_win"].format(
             win=fmt(d.window_s, lang)))
     if below.any():
         ax.scatter(x[below], p[below], s=12, color=RED, alpha=0.85, label=t["l_win_low"].format(
             win=fmt(d.window_s, lang)))
     ax.axhline(d.alpha, color=RED, lw=1.4, label=t["l_alpha"].format(a=pct(d.alpha, lang)))
-    ax.axhline(d.p_value, color=GREY, lw=1.6, ls="--", label=t["l_rec"].format(p=pct(d.p_value, lang)))
+    ax.axhline(d.p_value, color=INK, lw=1.6, ls="--", label=t["l_rec"].format(p=pct(d.p_value, lang)))
     ax.set_yscale("log")
     lo = 10.0 ** np.floor(np.log10(min(float(np.min(p)), d.p_value, d.alpha)) - 1e-9)
     ax.set_ylim(lo, 1.25)
@@ -308,12 +309,12 @@ def component_figure(d: Diagnosis, lang: str) -> str | None:
     fig, ax = plt.subplots(figsize=(8.4, 4.1))
     ax.plot(f[sel], a[sel], color=GREY, lw=0.7)
     for k in range(1, int(xmax / d.f_shaft) + 1):
-        ax.axvline(k * d.f_shaft, color="#CCCCCC", lw=0.8, ls=":", label=t["shaft"] if k == 1 else None)
+        ax.axvline(k * d.f_shaft, color=LINE, lw=0.8, ls=":", label=t["shaft"] if k == 1 else None)
     for part, key in DEFECT_KEY.items():
         strong = d.defect == part
         for h in (1, 2, 3):
             if h * freqs[key] <= xmax:
-                ax.axvline(h * freqs[key], color=DEFECT_COLORS[part], lw=2.0 if strong else 1.0, ls="--",
+                ax.axvline(h * freqs[key], color=BRAND, lw=2.0 if strong else 1.0, ls=DEFECT_STYLES[part],
                            alpha=0.95 if strong else 0.7,
                            label=f"{t['legend_parts'][part]} ({key})" if h == 1 else None)
     ax.set_xlim(0, xmax)
@@ -354,8 +355,8 @@ def _row(k: str, v: str) -> str:
 
 
 CSS = """
-:root{--accent:#0E7C86;--red:#B23A48;--ok:#2E7D4F;--warn:#9A6B00;--ink:#1f2328;--muted:#5b636b;--line:#e3e6ea;
---bg:#ffffff;--soft:#f6f8f9}
+:root{--accent:#5B6470;--red:#D13438;--ok:#111418;--warn:#111418;--ink:#111418;--muted:#5B6470;--line:#C9CFD6;
+--bg:#FFFFFF;--soft:#F6F7F9}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);
 font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 main{max-width:920px;margin:0 auto;padding:28px 16px 40px}
@@ -365,8 +366,8 @@ background:var(--soft)}.box.alarm{border-left-color:var(--red)}
 .box table{width:100%;border-collapse:collapse}.box th{width:120px;text-align:left;vertical-align:top;
 padding:10px 0;color:var(--muted);font-weight:600}.box td{padding:10px 0}.box tr+tr{border-top:1px solid var(--line)}
 .big{font-size:24px;font-weight:800;letter-spacing:.5px}.yes{color:var(--red)}.no{color:var(--ok)}
-.banner{border:1px solid #e8c766;background:#fff7dd;color:#5c4300;border-radius:8px;padding:10px 14px;margin:0 0 16px;
-font-weight:600}.note{color:var(--muted);font-size:13px}
+.banner{border:1px solid var(--ink);background:var(--soft);color:var(--ink);border-radius:8px;padding:10px 14px;
+margin:0 0 16px;font-weight:600}.note{color:var(--muted);font-size:13px}
 .warn{color:var(--warn);font-size:13.5px;margin:8px 0 0}
 figure{margin:18px 0}figure img{width:100%;height:auto;border:1px solid var(--line);border-radius:6px}
 table.t{width:100%;border-collapse:collapse;font-size:14px}table.t th,table.t td{border-bottom:1px solid var(--line);

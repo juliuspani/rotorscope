@@ -16,14 +16,24 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from matplotlib.ticker import FuncFormatter  # noqa: E402
 
+from rotorscope import palette  # noqa: E402
 from rotorscope.dsp import Array, envelope_spectrum, max_sk_band  # noqa: E402
 from rotorscope.io import Recording  # noqa: E402
 
-ACCENT = "#0E7C86"
-GREY = "#555555"
-LIGHT = "#BBBBBB"
-plt.rcParams.update({"figure.facecolor": "white", "axes.facecolor": "white", "font.size": 10,
-                     "axes.spines.top": False, "axes.spines.right": False, "savefig.dpi": 150})
+# Paleta clara de rotorscope.palette. Regla de color: ámbar (BRAND) = marcadores de la marca y frecuencias de fallo;
+# rojo (ALARM_RED) = alarma; gris = abstención; el resto, neutros (INK > GREY > LIGHT).
+_P = palette.LIGHT
+BRAND = _P["brand"]
+INK = _P["text"]
+ACCENT = INK  # serie principal: neutra (el color queda para la marca, el fallo y la alarma)
+GREY = _P["text2"]
+LIGHT = _P["line"]
+ALARM_RED = _P["alarm"]
+NEUTRALS = [INK, palette.DARK["line"], GREY, palette.DARK["text2"], LIGHT, "#E3E7EB"]
+plt.rcParams.update({"figure.facecolor": _P["surface"], "axes.facecolor": _P["surface"], "font.size": 10,
+                     "axes.spines.top": False, "axes.spines.right": False, "savefig.dpi": 150,
+                     "text.color": INK, "axes.labelcolor": INK, "axes.edgecolor": LIGHT, "xtick.color": GREY,
+                     "ytick.color": GREY, "axes.titlecolor": INK})
 
 DEFECT_ES = {"outer": "pista exterior", "inner": "pista interior", "ball": "bola", "cage": "jaula",
              "ABSTAIN": "no lo sé (se abstiene)"}
@@ -86,9 +96,9 @@ def envelope_spectrum_figure(rec: Recording, multiple: float | None, name: str, 
     _shaft_lines(ax, f_shaft, f_max)
     if multiple is not None:
         for k in (1, 2, 3):
-            ax.axvline(k * multiple * f_shaft, color=ACCENT, ls="--", lw=1.1,
+            ax.axvline(k * multiple * f_shaft, color=BRAND, ls="--", lw=1.1,
                        label=f"Huella de {name}, 1–3×" if k == 1 else None)
-            ax.text(k * multiple * f_shaft, ax.get_ylim()[1] * 0.97, f" {k}×", color=ACCENT, fontsize=8, va="top")
+            ax.text(k * multiple * f_shaft, ax.get_ylim()[1] * 0.97, f" {k}×", color=BRAND, fontsize=8, va="top")
     else:
         ax.text(0.99, 0.80, "Geometría no verificada: solo se marca el giro del eje", transform=ax.transAxes,
                 ha="right", va="top", color=GREY, fontsize=8)
@@ -107,7 +117,7 @@ def pvalues_time_figure(p_h: Array, p_f: Array, win_s: float, t0: float, alpha: 
     fig, ax = plt.subplots(figsize=(8.5, 4.2))
     ax.step(t, p_h, where="post", color=GREY, lw=1, label="Rodamiento sano (test)")
     ax.step(t, p_f, where="post", color=ACCENT, lw=1.3, label="Rodamiento con fallo")
-    ax.axhline(alpha, color="black", ls="--", lw=0.9, label=f"Límite de alarma (α = {_pct(alpha)})")
+    ax.axhline(alpha, color=ALARM_RED, ls="--", lw=0.9, label=f"Límite de alarma (α = {_pct(alpha)})")
     ax.set_yscale("log")
     ax.yaxis.set_major_formatter(PCT)
     ax.xaxis.set_major_formatter(COMMA)
@@ -126,7 +136,7 @@ def fpr_vs_alpha_figure(rows: dict[str, list[tuple[float, float, float, float]]]
     """rows[escenario] = [(α, media, lo, hi)] (fracciones; se dibujan en %)."""
     fig, ax = plt.subplots(figsize=(6.2, 4.8))
     lim = 0.15
-    ax.plot([0, lim], [0, lim], color="black", lw=0.8, ls="--", label="Real = prometido")
+    ax.plot([0, lim], [0, lim], color=GREY, lw=0.8, ls="--", label="Real = prometido")
     styles = {"I": ("o", ACCENT), "II": ("s", GREY)}
     for scen, r in rows.items():
         a, m, lo, hi = (np.array(v) for v in zip(*r, strict=True))
@@ -160,8 +170,8 @@ def identification_figure(freqs: Array, spec: Array, by_geom: dict[str, Any], de
             for p in e.peaks:
                 if np.isfinite(p.f_found) and p.f_found <= f_max:
                     ax.plot(p.f_found, p.amplitude, markers.get(gi, "o"), ms=6, mfc="none",
-                            color=ACCENT if di == 0 else "black")
-            ax.plot([], [], markers.get(gi, "o"), mfc="none", color=ACCENT if di == 0 else "black",
+                            color=BRAND if di == 0 else GREY)
+            ax.plot([], [], markers.get(gi, "o"), mfc="none", color=BRAND if di == 0 else GREY,
                     label=f"Huella de {DEFECT_ES.get(d, d)} · {gname} · evidencia {num(e.score)} (score z)")
     ax.yaxis.set_major_formatter(COMMA)
     ax.set_xlabel(X_ENV)
@@ -179,9 +189,9 @@ def risk_coverage_figure(sweep: list[dict[str, float]], cov_op: float, risk_op: 
     fig, ax = plt.subplots(figsize=(6.4, 4.8))
     ax.plot(c[ok], r[ok], color=GREY, lw=1, marker=".", ms=3,
             label="Exigiendo más o menos evidencia (barrido de z_min)")
-    ax.plot([cov_op], [risk_op], "o", color=ACCENT, ms=8, label="Regla de Rotorscope (fijada con CWRU)")
-    ax.plot([1.0], [risk_always], "s", color="black", ms=7, mfc="none", label="Contestar siempre")
-    ax.axvline(min_coverage, color="black", ls="--", lw=0.8)
+    ax.plot([cov_op], [risk_op], "o", color=BRAND, ms=8, label="Regla de Rotorscope (fijada con CWRU)")
+    ax.plot([1.0], [risk_always], "s", color=INK, ms=7, mfc="none", label="Contestar siempre")
+    ax.axvline(min_coverage, color=GREY, ls="--", lw=0.8)
     ax.set_xlim(0, 1.05)
     ax.set_ylim(0, 1.05)
     ax.text(min_coverage + 0.01, 1.02, f"Mínimo exigido: {_pct(min_coverage)}", fontsize=8, va="top")
@@ -206,7 +216,7 @@ def _bars(ax: Any, groups: dict[str, list[tuple[float, float, float]]], names: l
         off = (i - (len(groups) - 1) / 2) * width
         ax.bar(x + off, v, width * 0.95, color=colors[series], label=series)
         ax.errorbar(x + off, v, yerr=[np.clip(v - lo, 0, None), np.clip(hi - v, 0, None)], fmt="none",
-                    ecolor="black", capsize=2, lw=0.8)
+                    ecolor=INK, capsize=2, lw=0.8)
     ax.set_xticks(x, names, rotation=25, ha="right", fontsize=8)
     ax.set_ylim(0, 1.05)
     ax.yaxis.set_major_formatter(PCT)
@@ -221,7 +231,7 @@ def s3_auroc_figure(data: dict[str, dict[str, dict[str, float]]], names: dict[st
     methods = list(names)
     groups = {SCEN_SHORT[s]: [(d[m]["mean"], d[m]["lo"], d[m]["hi"]) for m in methods] for s, d in data.items()}
     _bars(ax, groups, [names[m] for m in methods], {SCEN_SHORT["I"]: LIGHT, SCEN_SHORT["II"]: ACCENT})
-    ax.axhline(0.5, color="black", ls=":", lw=0.8, label="Al azar (50 %)")
+    ax.axhline(0.5, color=GREY, ls=":", lw=0.8, label="Al azar (50 %)")
     ax.set_ylabel("Acierto al separar sano de averiado\n(AUROC sobre p-valores, %)")
     ax.set_title("¿Quién distingue mejor un rodamiento sano de uno averiado?\nOttawa, análisis principal · 'fallo' · "
                  "barras: IC 95 % por rodamiento", fontsize=10)
@@ -241,7 +251,7 @@ def s3_recording_alarm_figure(data: dict[str, dict[str, Any]], names: dict[str, 
     colors = dict(zip(series, [GREY, LIGHT, ACCENT], strict=True))
     _bars(ax, groups, [names[m] for m in methods], colors, width=0.27)
     a = next(iter(data.values()))["alpha_rec"]
-    ax.axhline(a, color="black", ls="--", lw=0.8, label=f"Falsas alarmas prometidas, máximo (α = {_pct(a)})")
+    ax.axhline(a, color=GREY, ls="--", lw=0.8, label=f"Falsas alarmas prometidas, máximo (α = {_pct(a)})")
     ax.set_ylabel("Rodamientos con alarma\n(proporción, %)")
     ax.set_title("¿Avisa en la grabación correcta sin falsas alarmas?\nRodamiento nuevo (escenario II) · alarma "
                  "calibrada con grabaciones sanas completas\nBarras: IC 95 % Clopper-Pearson", fontsize=10)
@@ -288,14 +298,14 @@ def s4_validity_figure(data: dict[str, dict[str, dict[str, Any]]], alpha: float,
         for k, v in d.items():
             labels.append(f"{scen}  " + "  →  ".join(_cond_short(c) for c in k.split("->")))
             vals.append([max(floor, v[q]) for q in ("mean", "lo", "hi")])
-            colors.append("#B23A48" if v.get("violation") else ACCENT)
+            colors.append(INK if v.get("violation") else LIGHT)
     y = np.arange(len(labels))[::-1]
     arr = np.array(vals)
     fig, ax = plt.subplots(figsize=(9, 0.3 * len(labels) + 2.6))
     ax.errorbar(arr[:, 0], y, xerr=[arr[:, 0] - arr[:, 1], arr[:, 2] - arr[:, 0]], fmt="none", ecolor=LIGHT, lw=1.2)
     ax.scatter(arr[:, 0], y, c=colors, s=18, zorder=3)
-    ax.axvline(alpha, color="black", ls="--", lw=0.8, label=f"Falsas alarmas prometidas, máximo (α = {_pct(alpha)})")
-    ax.scatter([], [], c="#B23A48", s=18, label="Promesa incumplida (todo el IC a la derecha de la línea)")
+    ax.axvline(alpha, color=GREY, ls="--", lw=0.8, label=f"Falsas alarmas prometidas, máximo (α = {_pct(alpha)})")
+    ax.scatter([], [], c=INK, s=18, label="Promesa incumplida (todo el IC a la derecha de la línea)")
     ax.set_yticks(y, labels, fontsize=7.5)
     ax.set_xscale("log")
     ax.set_xlim(floor * 0.8, 1.0)
@@ -343,9 +353,9 @@ def s4_envelope_figure(env: tuple[Array, Array, tuple[float, float]], f_shaft: f
     _shaft_lines(ax, f_shaft, f_max)
     bpfo = defect_frequencies(geom, f_shaft)["BPFO"]
     for k in (1, 2, 3):
-        ax.axvline(k * bpfo, color=ACCENT, ls="--", lw=1.1, label="Huella de pista exterior (BPFO), 1–3×" if k == 1
+        ax.axvline(k * bpfo, color=BRAND, ls="--", lw=1.1, label="Huella de pista exterior (BPFO), 1–3×" if k == 1
                    else None)
-        ax.text(k * bpfo, ax.get_ylim()[1] * 0.97, f" {k}×", color=ACCENT, fontsize=8, va="top")
+        ax.text(k * bpfo, ax.get_ylim()[1] * 0.97, f" {k}×", color=BRAND, fontsize=8, va="top")
     ax.yaxis.set_major_formatter(COMMA)
     ax.set_xlabel(X_ENV)
     ax.set_ylabel(Y_ENV)
@@ -355,8 +365,6 @@ def s4_envelope_figure(env: tuple[Array, Array, tuple[float, float]], f_shaft: f
     ax.legend(frameon=False, fontsize=8, loc="upper right")
     _save(fig, out)
 
-
-ALARM_RED = "#B23A48"
 
 
 def s5_timeline_figure(failing: list[dict[str, Any]], snaps: Any, alpha: float, test_es: dict[str, str],
@@ -379,7 +387,7 @@ def s5_timeline_figure(failing: list[dict[str, Any]], snaps: Any, alpha: float, 
         ax.set_title(name, fontsize=9, loc="left")
         ax = axes[i, 1]
         ax.plot(x_p, d_p["p"].to_numpy(), color=ACCENT, lw=0.6, label="p-valor de cada snapshot")
-        ax.axhline(alpha, color="black", ls="--", lw=0.8, label=f"Límite de alarma (α = {_pct(alpha)})")
+        ax.axhline(alpha, color=ALARM_RED, ls="--", lw=0.8, label=f"Límite de alarma (α = {_pct(alpha)})")
         ax.scatter(x_p[ev], np.full(ev.sum(), 1.6), marker="v", color=ALARM_RED, s=22, zorder=4,
                    label="Evento de alarma (≥ 3 de 5 snapshots)")
         ax.set_yscale("log")
@@ -388,7 +396,7 @@ def s5_timeline_figure(failing: list[dict[str, Any]], snaps: Any, alpha: float, 
         ax.set_ylabel("Parecido a la máquina sana\n(p-valor conformal)", fontsize=8)
         ax.set_title(name, fontsize=9, loc="left")
         for a in axes[i]:
-            a.axvline(0, color=ALARM_RED, lw=1.2, label="Final del ensayo" if a is ax else None)
+            a.axvline(0, color=GREY, lw=1.2, label="Final del ensayo" if a is ax else None)
             a.xaxis.set_major_formatter(COMMA)
             a.set_xlabel("Horas hasta el final del ensayo (h)", fontsize=8)
         if i == 0:
@@ -405,7 +413,7 @@ def s5_lead_time_figure(failing: list[dict[str, Any]], names: dict[str, str], me
     """Antelación (horas entre el primer evento y el final del ensayo) por método y rodamiento que falla."""
     fig, ax = plt.subplots(figsize=(9, 4.4))
     w = 0.8 / len(methods)
-    colors = [ACCENT, GREY, LIGHT, "#7A9E7E", "#C9A227", "#5B6C8F"]
+    colors = NEUTRALS
     x = np.arange(len(failing))
     for j, m in enumerate(methods):
         v = [b["methods"][m]["lead_time_h"] for b in failing]

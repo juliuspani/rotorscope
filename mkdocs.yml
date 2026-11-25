@@ -16,8 +16,12 @@ theme:
     - content.code.copy
   palette:
     - scheme: default
+      primary: custom
+      accent: custom
       toggle: {icon: material/weather-night, name: Modo oscuro}
     - scheme: slate
+      primary: custom
+      accent: custom
       toggle: {icon: material/weather-sunny, name: Modo claro}
 nav:
   - Inicio: index.md
@@ -31,6 +35,8 @@ nav:
       - Ficha del modelo: model_card.md
       - Ficha del benchmark: benchmark_card.md
   - Referencia de la API: api.md
+extra_css:
+  - stylesheets/extra.css
 markdown_extensions:
   - admonition
   - tables

@@ -1,0 +1,20 @@
+/* Paleta de Rotorscope (src/rotorscope/palette.py): grafito frío + ámbar como único color de marca. */
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #111418;
+  --md-primary-bg-color: #E8EBEF;
+  --md-accent-fg-color: #B07800;
+  --md-default-bg-color: #F6F7F9;
+  --md-default-fg-color: #111418;
+  --md-default-fg-color--light: #5B6470;
+  --md-typeset-a-color: #8A5E00;
+}
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #1B2026;
+  --md-primary-bg-color: #E8EBEF;
+  --md-accent-fg-color: #F2A900;
+  --md-default-bg-color: #111418;
+  --md-default-fg-color: #E8EBEF;
+  --md-default-fg-color--light: #9AA3AD;
+  --md-typeset-a-color: #F2A900;
+  --md-code-bg-color: #1B2026;
+}

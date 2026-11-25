@@ -5,6 +5,46 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 
 ---
 
+## 2026-11-25 · Paso 11, identidad "keyphasor" (sustituye al logo cian) · **REVISAR** (Julián elige variante y fuente)
+
+Julián descartó el logo cian (rotor + onda) por demasiado literal. Encargo nuevo: una sola idea (la marca de
+referencia del eje, keyphasor) y la riqueza en el sistema gráfico. El README no se ha tocado: espera su elección.
+
+- **Símbolo** (`scripts/make_brand.py`): anillo + muesca ámbar a la 1 en punto, geometría exacta (arcos y rectas
+  calculados; anillo y muesca encajan sin solaparse). 3 variantes: a (anillo fino, muesca pasante), b (medio,
+  chavetero), c (grueso, pasante estrecha); versión small propia (rejilla de 16). SVG sin metadatos.
+- **Wordmark** "rotorscope" en minúsculas, peso 500, tracking −1,2 %, kerning de la fuente (HarfBuzz) + ajustes a mano,
+  **convertido a trazados**; las "o" son anillos construidos (diámetro = altura real de la "o", con su
+  desbordamiento) y solo la última lleva la muesca. Probadas Geist, Inter Tight y Space Grotesk (OFL, descargadas de
+  github.com/google/fonts; licencias en `docs/assets/brand/fonts/`). **Recomendación: Space Grotesk** (su "o"
+  original es la más redonda, ancho/alto 0,98 frente a 0,90; sus c, e y p casan con círculos).
+- **Paleta** (`src/rotorscope/palette.py`, test de contraste AA en `tests/test_palette.py`): oscura tal como la pidió
+  Julián; clara con ámbar #B07800, alarma #D13438 y texto secundario #5B6470 (#F2A900 sobre blanco da 2,0:1).
+- **Sistema gráfico** (`scripts/make_brand_art.py`): `banner-dark/light.svg` y `social-preview.png` (1280×640) con
+  espectros de envolvente reales (CWRU de desarrollo: sano, pista exterior, interior y bola; recorte de Ottawa: sano y
+  pista interior), líneas finas neutras y picos de avería en ámbar. **No hay órbitas en `results/`** (ningún banco
+  tiene sondas X-Y): no se dibujan.
+- **Figuras e informe con la paleta**: `results/*` rehechas con `bench.final --replot`, `--step s7 --replot`,
+  `--step s9 --replot` y `bench.dev --replot` (metrics.json y report.md sin cambios, comprobado); regla de color
+  aplicada (ámbar = frecuencias de fallo y "Regla de Rotorscope"; rojo = alarma y su límite; el resto, neutros).
+  Figuras finales en versión oscura y clara (`docs/assets/figures/*-light.png`), demo, capturas del informe,
+  candidatas y documentación (mkdocs) con la paleta.
+- **Validación**: los 8 SVG del símbolo renderizados con resvg a 16, 32, 128 y 512 px sin problemas; sin metadatos.
+- **Entrega**: `docs/assets/brand/preview.png`.
+
+**Calidad**: ruff, mypy --strict y 110 tests en verde (cobertura del núcleo 95,6 %); `mkdocs build --strict` y `scripts/check_readme.py` en verde.
+
+**CI**: CI_PLACEHOLDER
+
+**Decisiones pendientes para Julián**
+1. Variante del símbolo: a, b o c.
+2. Fuente del wordmark: Space Grotesk (recomendada), Geist o Inter Tight.
+3. Con eso: lockup final, favicon, banner con `<picture>` en el README y cabecera de la documentación.
+
+**Siguiente paso**: aplicar la elección al README y la documentación; luego, Paso 12.
+
+---
+
 ## 2026-11-24 · Decisiones del Paso 10 · Paso 11 (identidad visual, diagramas, README v1 y demo) · **REVISAR** (logo pendiente de aprobación)
 
 **Parte 1 — decisiones de Julián (hecho)**

@@ -4,6 +4,9 @@ Solo dibuja datos ya calculados en results/ (no reevalúa nada), salvo el espect
 el mismo código de la API sobre el fichero de DESARROLLO de CWRU que ya usa results/dev (OR021, 0 HP). Normas de
 figuras de CLAUDE.md: título-pregunta, subtítulo con el contexto, ejes "nombre claro (técnico, %)", coma decimal.
 
+Paleta de rotorscope.palette, versión oscura (`nombre.png`) y clara (`nombre-light.png`). Regla de color: ámbar =
+marcadores de la marca y frecuencias de fallo; rojo = alarma; gris = abstención; el resto, neutros.
+
 Uso: uv run python scripts/make_figures.py            (el espectro necesita data/cwru; si falta, se omite)
 """
 
@@ -21,16 +24,28 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from matplotlib.ticker import FuncFormatter  # noqa: E402
 
+from rotorscope.palette import THEMES  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "results"
 OUT = ROOT / "docs" / "assets" / "figures"
-ACCENT, BG, INK, MUTED, GRID = "#22D3EE", "#0D1117", "#E2E8F0", "#8B949E", "#30363D"
-plt.rcParams.update({
-    "figure.facecolor": BG, "axes.facecolor": BG, "savefig.facecolor": BG, "axes.edgecolor": GRID,
-    "axes.labelcolor": INK, "xtick.color": MUTED, "ytick.color": MUTED, "text.color": INK, "axes.grid": True,
-    "grid.color": GRID, "grid.linewidth": 0.6, "axes.spines.top": False, "axes.spines.right": False,
-    "font.size": 10, "legend.frameon": False, "figure.dpi": 110, "savefig.dpi": 110,
-})
+P: dict[str, str] = dict(THEMES["dark"])
+SUFFIX = {"dark": "", "light": "-light"}
+THEME = "dark"
+
+
+def use(theme: str) -> None:
+    """Activa la versión `theme` de la paleta para las figuras siguientes."""
+    global THEME
+    THEME = theme
+    P.update(THEMES[theme])
+    plt.rcParams.update({
+        "figure.facecolor": P["bg"], "axes.facecolor": P["bg"], "savefig.facecolor": P["bg"],
+        "axes.edgecolor": P["line"], "axes.labelcolor": P["text"], "xtick.color": P["text2"],
+        "ytick.color": P["text2"], "text.color": P["text"], "axes.grid": True, "grid.color": P["line"],
+        "grid.linewidth": 0.6, "grid.alpha": 0.6, "axes.spines.top": False, "axes.spines.right": False,
+        "font.size": 10, "legend.frameon": False, "figure.dpi": 110, "savefig.dpi": 110,
+    })
 
 
 def num(x: float, nd: int = 1) -> str:
@@ -42,11 +57,12 @@ PCT = FuncFormatter(lambda v, _p: f"{num(100 * v, 0)} %")
 
 def title(fig: Any, q: str, sub: str) -> None:
     fig.text(0.012, 0.975, q, fontsize=14, fontweight="bold", va="top")
-    fig.text(0.012, 0.915, sub, fontsize=9.5, color=MUTED, va="top")
+    fig.text(0.012, 0.915, sub, fontsize=9.5, color=P["text2"], va="top")
 
 
 def save(fig: Any, name: str) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
+    name = name.replace(".png", f"{SUFFIX[THEME]}.png")
     fig.savefig(OUT / name)
     plt.close(fig)
     print(f"{name}: {(OUT / name).stat().st_size / 1024:.0f} KB")
@@ -75,16 +91,16 @@ def envelope() -> None:
     fig, ax = plt.subplots(figsize=(9, 4.4))
     fig.subplots_adjust(top=0.80, bottom=0.13, left=0.08, right=0.98)
     for k in range(1, int(f_max / f_sh) + 1):
-        ax.axvline(k * f_sh, color=MUTED, ls=":", lw=0.8, zorder=1, label="Giro del eje" if k == 1 else None)
+        ax.axvline(k * f_sh, color=P["text2"], ls=":", lw=0.8, zorder=1, label="Giro del eje" if k == 1 else None)
     bpfo = cwru.DEFECT_MULTIPLES["BPFO"] * f_sh
     for k in (1, 2, 3):
-        ax.axvline(k * bpfo, color=ACCENT, ls="--", lw=1, alpha=0.6, zorder=1,
+        ax.axvline(k * bpfo, color=P["brand"], ls="--", lw=1, alpha=0.6, zorder=1,
                    label="Huella de la pista exterior (BPFO), 1–3×" if k == 1 else None)
-    ax.plot(f[sel], a[sel], color=INK, lw=0.7, zorder=2)
+    ax.plot(f[sel], a[sel], color=P["text"], lw=0.7, zorder=2)
     for k in (1, 2, 3):  # pico más alto a ±2 % de k·BPFO (la misma tolerancia que la identificación)
         w = (f > k * bpfo * 0.98) & (f < k * bpfo * 1.02)
         i = np.flatnonzero(w)[np.argmax(a[w])]
-        ax.plot(f[i], a[i], "o", color=ACCENT, ms=7, zorder=3, label="Pico encontrado" if k == 1 else None)
+        ax.plot(f[i], a[i], "o", color=P["brand"], ms=7, zorder=3, label="Pico encontrado" if k == 1 else None)
     ax.set_xlabel("Repeticiones por segundo (frecuencia de la envolvente, Hz)")
     ax.set_ylabel("Fuerza de la repetición (amplitud)")
     ax.legend(loc="upper right", fontsize=9)
@@ -101,8 +117,8 @@ def validity() -> None:
     names = {"rotorscope": "Mahalanobis", "rms": "RMS"}
     fig, ax = plt.subplots(figsize=(6.6, 5.4))
     fig.subplots_adjust(top=0.80, bottom=0.13, left=0.15, right=0.97)
-    ax.plot([0, 0.11], [0, 0.11], color=MUTED, ls="--", lw=1, label="Real = prometido")
-    for (m, lab), col, dx in zip(names.items(), (ACCENT, INK), (-0.0012, 0.0012), strict=True):
+    ax.plot([0, 0.11], [0, 0.11], color=P["text2"], ls="--", lw=1, label="Real = prometido")
+    for (m, lab), col, dx in zip(names.items(), (P["text"], P["text2"]), (-0.0012, 0.0012), strict=True):
         pts = [(float(a), v["validity"]) for a, v in det[m]["by_alpha"].items() if v["validity"]["attainable"]]
         x = np.array([p[0] for p in pts]) + dx
         y = np.array([p[1]["mean"] for p in pts])
@@ -127,11 +143,12 @@ def risk_coverage() -> None:
     sw = [s for s in m["risk_coverage"] if s["risk"] is not None and np.isfinite(s["risk"])]
     fig, ax = plt.subplots(figsize=(6.6, 5.4))
     fig.subplots_adjust(top=0.80, bottom=0.13, left=0.15, right=0.97)
-    ax.plot([s["coverage"] for s in sw], [s["risk"] for s in sw], color=MUTED, lw=1, marker=".", ms=3,
+    ax.plot([s["coverage"] for s in sw], [s["risk"] for s in sw], color=P["text2"], lw=1, marker=".", ms=3,
             label="Exigiendo más o menos evidencia")
-    ax.plot([m["coverage"]["point"]], [1 - m["precision"]["point"]], "o", color=ACCENT, ms=9,
+    ax.plot([m["coverage"]["point"]], [1 - m["precision"]["point"]], "o", color=P["brand"], ms=9,
             label="Regla de Rotorscope")
-    ax.plot([1.0], [1 - m["always_precision"]["point"]], "s", color=INK, ms=8, mfc="none", label="Contestar siempre")
+    ax.plot([1.0], [1 - m["always_precision"]["point"]], "s", color=P["text"], ms=8, mfc="none",
+            label="Contestar siempre")
     ax.set_xlim(0, 1.05)
     ax.set_ylim(0, 1.05)
     ax.xaxis.set_major_formatter(PCT)
@@ -156,15 +173,15 @@ def ims() -> None:
     fig.subplots_adjust(top=0.87, bottom=0.07, left=0.11, right=0.98, hspace=0.55)
     for ax, (test, b, lab) in zip(axes, cases, strict=True):
         s = d[(d.test == test) & (d.bearing == b)].sort_values("hours_before_end")
-        ax.plot(s.hours_before_end, s.p.clip(lower=1e-3), color=INK, lw=0.5, alpha=0.8)
+        ax.plot(s.hours_before_end, s.p.clip(lower=1e-3), color=P["text"], lw=0.5, alpha=0.8)
         ev = s[s.event]
-        ax.plot(ev.hours_before_end, ev.p.clip(lower=1e-3), "o", color=ACCENT, ms=3.5,
+        ax.plot(ev.hours_before_end, ev.p.clip(lower=1e-3), "o", color=P["alarm"], ms=3.5,
                 label="Aviso (≥ 3 de 5 por debajo del límite)")
-        ax.axhline(0.05, color=ACCENT, ls="--", lw=0.9, label="Límite de alarma (α = 5 %)")
+        ax.axhline(0.05, color=P["alarm"], ls="--", lw=0.9, label="Límite de alarma (α = 5 %)")
         ax.set_yscale("log")
         ax.set_ylim(1e-3, 1.5)
         ax.invert_xaxis()
-        ax.set_title(lab, fontsize=9.5, loc="left", color=INK)
+        ax.set_title(lab, fontsize=9.5, loc="left", color=P["text"])
         ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _p: f"{num(100 * v, 1 if v < 0.01 else 0)} %"))
     axes[0].legend(loc="lower left", fontsize=8.5)
     axes[-1].set_xlabel("Horas que faltan para el final del ensayo")
@@ -182,7 +199,8 @@ def s9() -> None:
     fig, axes = plt.subplots(1, 3, figsize=(11, 4.4))
     fig.subplots_adjust(top=0.76, bottom=0.15, left=0.07, right=0.99, wspace=0.28)
     for ax, (bank, unit, lab) in zip(axes, banks, strict=True):
-        for det, col, name, dx in (("combo", ACCENT, "Combinado (por defecto)", -0.02), ("rms", INK, "RMS", 0.02)):
+        for det, col, name, dx in (("combo", P["text"], "Combinado (por defecto)", -0.02),
+                                    ("rms", P["text2"], "RMS", 0.02)):
             pts = sorted((float(g), v) for g, v in fa[bank][det].items())
             ok = [(g, v) for g, v in pts if v["verdict"] != "no alcanzable"]
             if ok:
@@ -193,7 +211,8 @@ def s9() -> None:
             nx = [p[0] for p in pts if p[1]["verdict"] == "no alcanzable"]
             ax.plot(np.array(nx) * (1 + dx), [-0.03] * len(nx), "x", color=col, ms=6, mew=1.5,
                     label="No puede alarmar con tan pocos datos" if bank == "Ottawa-I" and det == "combo" else None)
-        ax.axhline(0.05, color=MUTED, ls="--", lw=1, label="Lo prometido (α = 5 %)" if bank == "Ottawa-I" else None)
+        ax.axhline(0.05, color=P["text2"], ls="--", lw=1,
+                   label="Lo prometido (α = 5 %)" if bank == "Ottawa-I" else None)
         ax.set_xscale("log")
         ax.set_ylim(-0.06, 1.0)
         ax.yaxis.set_major_formatter(PCT)
@@ -219,11 +238,13 @@ def s9() -> None:
 
 
 def main() -> None:
-    envelope()
-    validity()
-    risk_coverage()
-    ims()
-    s9()
+    for theme in SUFFIX:
+        use(theme)
+        envelope()
+        validity()
+        risk_coverage()
+        ims()
+        s9()
 
 
 if __name__ == "__main__":

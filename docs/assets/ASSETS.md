@@ -22,7 +22,24 @@ reevalúa (los datos del run_id no cambian).
 | `candidates/s9_false_alarms.png` | `python -m rotorscope.bench.final --step s9` (fig_false_alarms; `--step s9 --replot` la rehace desde metrics.json) | S9 · commit 6042956 | ¿Cuántos datos sanos necesita una máquina nueva? Falsas alarmas reales frente a datos sanos de aprendizaje, por banco, con lo prometido (α = 5 %) y los puntos no alcanzables |
 | `candidates/s9_detection.png` | igual (fig_detection) | S9 · commit 6042956 | Detección con 8 s sanos en Ottawa y antelación del aviso mantenido en IMS frente a horas de aprendizaje |
 
-## Identidad visual y figuras finales (Paso 11)
+## Identidad visual (Paso 11, segunda versión: "keyphasor") y figuras finales
+
+Paleta de `src/rotorscope/palette.py`: grafito frío (#111418, #1B2026, #3A424C, #E8EBEF, #9AA3AD) y ámbar #F2A900 como
+único color de marca; alarma #E5484D; "no lo sé" #9AA3AD. Versión clara con contraste AA comprobado
+(`tests/test_palette.py`): ámbar #B07800, alarma #D13438, texto secundario #5B6470. Regla de color: ámbar =
+marcadores de la marca y frecuencias de fallo; rojo = alarma; gris = abstención. La identidad cian anterior se borró.
+
+| Archivo | Script que la genera | run_id | Notas |
+|---|---|---|---|
+| `brand/symbol-{a,b,c}-{dark,light}.svg`, `brand/symbol-small-{dark,light}.svg` | `scripts/make_brand.py` | — | anillo + muesca ámbar a la 1 en punto; 3 variantes (pendiente de elección) y versión small (rejilla de 16) |
+| `brand/wordmark-{geist,inter-tight,space-grotesk}-{dark,light}.svg` | `scripts/make_brand.py` | — | peso 500, a trazados, "o" construidas, muesca en la última; fuentes OFL en `brand/fonts/` |
+| `brand/banner-{dark,light}.svg`, `brand/social-preview.png` | `scripts/make_brand_art.py` | CWRU (desarrollo) + recorte de Ottawa de `examples/data` | espectros de envolvente reales; picos de avería en ámbar |
+| `brand/preview.png` | `scripts/make_brand_art.py` | — | hoja para elegir variante y fuente, en fondo oscuro y claro |
+| `figures/*.png` (oscuras) y `figures/*-light.png` (claras) | `scripts/make_figures.py` | S2, S3, S5, S9 y dev (como abajo) | mismas figuras, paleta nueva |
+| `candidates/*.png` | copias de `results/*/fig_*.png` tras `bench.final --replot`, `--step s7 --replot`, `--step s9 --replot` y `bench.dev --replot` | los de cada paso (abajo) | paleta nueva; metrics.json y report.md sin cambios (comprobado por el replot) |
+| `candidates/report.png`, `candidates/report_es.png`, `demo/*` | `scripts/make_demo.py --report` / Edge sin interfaz sobre el ejemplo 01 | ejemplo 01 | informe y demo con la paleta nueva |
+
+## Paso 11, primera versión (descartada; los ficheros de marca cian ya no existen)
 
 Estilo oscuro, acento único `#22D3EE`. Las figuras finales solo dibujan datos de `results/` (no reevalúan); el
 espectro de envolvente se calcula con la API sobre el fichero de desarrollo de CWRU que ya usa `results/dev`.

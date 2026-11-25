@@ -310,7 +310,7 @@ def figure(speed: list[dict[str, Any]], out: Path) -> None:
     import matplotlib.pyplot as plt
     from matplotlib.ticker import FuncFormatter
 
-    from rotorscope.viz import ALARM_RED, GREY, _save
+    from rotorscope.viz import GREY, INK, _save
 
     fig, ax = plt.subplots(figsize=(8, 4.4))
     rng = np.random.default_rng(0)
@@ -318,9 +318,9 @@ def figure(speed: list[dict[str, Any]], out: Path) -> None:
         rel = np.array([max(r["rel_err"], 1e-5) for r in speed if r["source"] == s]) * 100
         if len(rel):
             ax.scatter(i + rng.uniform(-0.18, 0.18, len(rel)), rel, s=8, alpha=0.45, color=GREY)
-            ax.hlines(np.median(rel), i - 0.3, i + 0.3, color="black", lw=2,
+            ax.hlines(np.median(rel), i - 0.3, i + 0.3, color=INK, lw=2,
                       label="Mediana" if i == 0 else "_nolegend_")
-    ax.axhline(CONFIG["large_rel"] * 100, color=ALARM_RED, lw=1.2, label="Error grande (1 %)")
+    ax.axhline(CONFIG["large_rel"] * 100, color=INK, ls="--", lw=1.2, label="Error grande (1 %)")
     ax.set_yscale("log")
     ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _p=None: f"{v:g}".replace(".", ",") + " %"))
     ax.set_xticks(range(len(SOURCES)), [f"{s}\n({TRUTH_ES[s]})" for s in SOURCES], fontsize=8.5)

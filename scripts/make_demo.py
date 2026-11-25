@@ -26,9 +26,15 @@ from pathlib import Path
 import matplotlib
 from PIL import Image, ImageDraw, ImageFont
 
+from rotorscope.palette import DARK
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "assets" / "demo"
-BG, INK, MUTED, ACCENT = (13, 17, 23), (226, 232, 240), (139, 148, 158), (34, 211, 238)
+def _rgb(h: str) -> tuple[int, int, int]:
+    return int(h[1:3], 16), int(h[3:5], 16), int(h[5:7], 16)
+
+
+BG, INK, MUTED, LINE = (_rgb(DARK[k]) for k in ("bg", "text", "text2", "line"))  # paleta oscura de Rotorscope
 COLS, FONT_PX, PAD, LINE_H = 104, 15, 18, 20
 DATA = "examples/data"
 COMMANDS = [
@@ -72,7 +78,7 @@ def render(events: list[tuple[float, str]]) -> None:
     prev_t = 0.0
     for t, text in events:
         for raw in text.replace("\r\n", "\n").rstrip("\n").split("\n"):
-            color = ACCENT if raw.startswith("$ ") else MUTED if raw.startswith(("→", "  ")) else INK
+            color = INK if raw.startswith("$ ") else MUTED if raw.startswith(("→", "  ")) else INK
             wrapped = textwrap.wrap(raw, COLS, subsequent_indent="    ") or [""]
             lines += [(w, color) for w in wrapped]
         frames.append((list(lines), min(1.5, max(0.6, t - prev_t))))
@@ -83,8 +89,8 @@ def render(events: list[tuple[float, str]]) -> None:
     for shown, _ in frames:
         im = Image.new("RGB", (w, h), BG)
         d = ImageDraw.Draw(im)
-        for i, c in enumerate(((255, 95, 86), (255, 189, 46), (39, 201, 63))):
-            d.ellipse((PAD + 22 * i, 12, PAD + 22 * i + 11, 23), fill=c)
+        for i in range(3):  # botones de ventana en neutro (sin colores fuera de la paleta)
+            d.ellipse((PAD + 22 * i, 12, PAD + 22 * i + 11, 23), fill=LINE)
         for i, (s, col) in enumerate(shown):
             d.text((PAD, PAD + 22 + LINE_H * i), s, font=font, fill=col)
         imgs.append(im)
