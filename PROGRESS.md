@@ -24,7 +24,9 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 **Calidad**: ruff, mypy --strict (42 ficheros) y 115 tests en verde; `mkdocs build --strict` y `check_readme.py` en
 verde; el wheel nuevo genera el informe en un entorno limpio.
 
-**Reproducción**: dev, S1, S2 (y su post-hoc, ya arreglado) y S3 idénticos a `results/`; S4–S9 en curso en el clon.
+**CI**: `gh run list --limit 3` → CI en verde (run 45878329184, commit c6a13a8); Docs se salta (repo privado).
+
+**Reproducción**: dev, S1, S2 (y su post-hoc, ya arreglado), S3 y S4 idénticos a `results/` (S4: 829 542 ventanas y 113 631 mediciones iguales fila a fila; diferencias solo en el hash del commit y en claves nuevas con valor 0). S4_v5–S9 en curso en el clon.
 
 **Siguiente paso**: terminar la comparación S4–S9, escribir REPRO.md y cerrar el Paso 12.
 
