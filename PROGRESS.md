@@ -24,7 +24,7 @@ pieza mecanizada, solo con formas planas (sin degradados, sombras ni brillos).
 
 **Calidad**: ruff, mypy --strict y 110 tests en verde.
 
-**CI**: CI_PLACEHOLDER
+**CI**: `gh run list --limit 3` → CI en verde (run 45817727793); Docs se salta (repo privado).
 
 **Decisiones pendientes para Julián**
 1. Acabado: ranura, chaflán o doble filo.
