@@ -392,3 +392,23 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
   IC) donde antes decían "funcionó" o "cumple" (Ottawa-II, S9 Ottawa). BENCHMARK.md conserva los veredictos
   originales con su protocolo.
 - Activar GitHub Pages pasa a la checklist del Paso 14.
+
+### 2026-11-26 · Paso 12 · Estilo final "hoja de ensayo" (decisión de Julián)
+
+- Julián rechazó el estilo de tarjetas (fondo, esquinas redondeadas, negritas, punto de acento: "gritan IA") y, tras
+  tres pruebas (crema rechazada; oscura v1 "caótica"; v2 aprobada en estructura), aprobó el estilo final y pidió
+  aplicarlo a todo sin más revisión. Es **presentación**: ningún dato, umbral ni protocolo cambia.
+- Estilo único en `src/rotorscope/sheet.py`, usado por `viz.py` (figuras de `results/`), `report.py` (informe) y los
+  scripts de figuras: hoja grafito plana, la misma en los dos temas de GitHub (es un documento); una sola rejilla muy
+  tenue; leyendas en una línea sin caja; rotulación ISO 3098 (osifont, LGPL-3 con excepción de fuente) y datos en
+  IBM Plex Mono (OFL), con DejaVu de reserva para los glifos que faltan (−, …).
+- Firma: la chaveta del logo a escala (9/60 × 6/60 del lado, a ras del borde superior, a 0,14 lados de la esquina)
+  en las letras de vista de la lámina y en los títulos de sección del informe. Ningún otro adorno.
+- Lámina del README (vistas A–D) con cajetín de una fila y el logo a trazados con su margen de protección de 2k;
+  los datos de cada vista (banco · n · veredicto vigente · protocolo + hash) se leen de `results/` y DECISIONS.md.
+- Informe HTML: cabecera con logo, asset_id y fecha; cajetín al pie (asset_id, fecha, versión, detector, regla de
+  veredicto). Se añade la **fecha de generación** (petición explícita de Julián: excepción documentada a la
+  congelación, solo presentación). Al imprimir, blanco y negro con gráficas claras; ámbar oscuro #B07800 solo en la
+  chaveta. Fuentes y logo incrustados: el informe sigue sin cargar nada de fuera (≈ 750 KB en lugar de ≈ 240 KB).
+- Figuras de `results/` rehechas con `--replot` (metrics.json y report.md sin cambios, comprobado por el propio
+  `--replot`). Se borran las variantes `-light` y la cuadrícula 2×2 del README.

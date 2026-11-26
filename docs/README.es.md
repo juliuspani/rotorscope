@@ -1,23 +1,12 @@
 <h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/brand/banner-dark.svg"><img src="assets/brand/banner-light.svg" alt="Rotorscope — Diagnóstico de maquinaria rotativa que conoce sus límites: alarmas calibradas con la historia sana de la propia máquina, evidencia física y abstención explícita." width="100%"></picture></h1>
 
-[![CI](https://github.com/juliuspani/rotorscope/actions/workflows/ci.yml/badge.svg)](https://github.com/juliuspani/rotorscope/actions/workflows/ci.yml)
-[![Licencia: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../LICENSE)
-[![Python 3.11 | 3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue.svg)](../pyproject.toml)
-[![Docs](https://github.com/juliuspani/rotorscope/actions/workflows/docs.yml/badge.svg)](index.md)
+<p align="center"><a href="https://github.com/juliuspani/rotorscope/actions/workflows/ci.yml"><img src="https://github.com/juliuspani/rotorscope/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="Licencia: MIT"></a> <a href="../pyproject.toml"><img src="https://img.shields.io/badge/python-3.11%20%7C%203.12-blue.svg" alt="Python 3.11 | 3.12"></a></p>
 
-[English](../README.md) · [Documentación](index.md) · [Benchmark](../BENCHMARK.md) ·
-[Ficha del modelo](../MODEL_CARD.md) · [Ficha del benchmark](../BENCHMARK_CARD.md)
+<p align="center"><a href="index.md">Docs</a> · <a href="../BENCHMARK.md">Benchmark</a> · <a href="../MODEL_CARD.md">Model card</a> · <a href="../README.md">English</a></p>
 
-<table>
-<tr>
-<td width="50%" align="center"><a href="assets/candidates/report_es.png"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/figures/grid/report-dark-es.png"><img src="assets/figures/grid/report-light-es.png" alt="Un informe HTML real: alarma SÍ y un «no lo sé» honesto sobre la pieza" width="100%"></picture></a><br><sub><b>¿Qué obtienes?</b></sub></td>
-<td width="50%" align="center"><a href="assets/figures/ims_run_to_failure.png"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/figures/grid/ims-dark-es.png"><img src="assets/figures/grid/ims-light-es.png" alt="IMS hasta el fallo: el parecido a la máquina sana cae por debajo del límite 74,7 h antes del final" width="100%"></picture></a><br><sub><b>¿Avisa a tiempo?</b></sub></td>
-</tr>
-<tr>
-<td width="50%" align="center"><a href="assets/figures/envelope_bpfo.png"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/figures/grid/envelope-dark-es.png"><img src="assets/figures/grid/envelope-light-es.png" alt="Espectro de envolvente de CWRU OR021 con los picos de la pista exterior (BPFO) marcados" width="100%"></picture></a><br><sub><b>¿Qué pieza falla?</b></sub></td>
-<td width="50%" align="center"><a href="assets/figures/validity_fpr_vs_alpha.png"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/figures/grid/false_alarms-dark-es.png"><img src="assets/figures/grid/false_alarms-light-es.png" alt="Falsas alarmas prometidas frente a reales en 15 rodamientos sanos de Ottawa" width="100%"></picture></a><br><sub><b>¿Te puedes fiar de las alarmas?</b></sub></td>
-</tr>
-</table>
+<p align="center"><a href="assets/figures/hoja-ensayo-es.svg"><img src="assets/figures/hoja-ensayo-es.png" alt="Hoja de ensayo con cuatro vistas: A, el informe HTML (alarma sí, pieza: no lo sé); B, IMS hasta el fallo, el parecido a la máquina sana cae por debajo del límite de alarma antes del final; C, espectro de envolvente de CWRU OR021 con los picos de la pista exterior (BPFO); D, falsas alarmas prometidas frente a reales en 15 rodamientos sanos de Ottawa" width="100%"></a></p>
+
+<sub>**Notas.** (1) Las puntuaciones no son probabilidades; el p-valor conformal solo vale bajo intercambiabilidad (misma máquina, misma condición de funcionamiento, mismo sensor). (2) La garantía de falsas alarmas es marginal, por ventana: no por máquina ni por hora. (3) Todas las cifras de la hoja se leen de `results/` (ver [BENCHMARK.md](../BENCHMARK.md)); los IC son por unidad (rodamiento). La vista C usa datos de desarrollo, no de test.</sub>
 
 ## El problema
 
@@ -112,13 +101,13 @@ veredicto original con su protocolo.
 | Paderborn | el mejor detector fue la envolvente (banda por SK): AUROC 0,94 [0,80; 1,00] en daño real, con 0,00 falsas alarmas por medición |
 | Identificación (Ottawa) | contesta en 0,33 [0,13; 0,53] de las averías y acierta en 0,60 [0,00; 0,91] de esas |
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/figures/risk_coverage.png"><img src="assets/figures/risk_coverage-light.png" alt="Riesgo-cobertura: decir «no lo sé» reduce las respuestas equivocadas (Ottawa, 15 rodamientos)" width="480"></picture></p>
+<p align="center"><img src="assets/figures/risk_coverage.png" alt="Riesgo-cobertura: decir «no lo sé» reduce las respuestas equivocadas (Ottawa, 15 rodamientos)" width="480"></p>
 
 *El espectro de envolvente usa CWRU, el conjunto de desarrollo; las figuras de la cuadrícula enlazan a su versión completa.*
 
 ## ¿Cuántos datos sanos necesita una máquina nueva?
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/figures/s9_healthy_data.png"><img src="assets/figures/s9_healthy_data-light.png" alt="Falsas alarmas frente a datos sanos de aprendizaje, Ottawa, Paderborn e IMS" width="900"></picture></p>
+<p align="center"><img src="assets/figures/s9_healthy_data.png" alt="Falsas alarmas frente a datos sanos de aprendizaje, Ottawa, Paderborn e IMS" width="900"></p>
 
 - **Detector por defecto (combinado)**: al menos **24 s** de señal sana de esa máquina y condición, solo para
   *poder* alarmar con α = 5 %. Ningún banco con ≥ 10 máquinas tenía tanto, así que aún no sabemos cuánto necesita
@@ -169,7 +158,7 @@ Los protocolos se guardan en git **antes** de cargar datos de test (`PROTOCOL.md
   identificación.
 - Ottawa: en 18 de 60 ficheros la velocidad registrada es dudosa; desde PROTOCOL_v7 se excluyen de las métricas que
   usan la velocidad.
-- Detalle: [MODEL_CARD.md](../MODEL_CARD.md) y las [preguntas frecuentes](faq.md).
+- Detalle: [MODEL_CARD.md](../MODEL_CARD.md), [BENCHMARK_CARD.md](../BENCHMARK_CARD.md) y las [preguntas frecuentes](faq.md).
 
 ## Drones: datos buscados
 

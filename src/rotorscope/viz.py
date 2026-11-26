@@ -16,24 +16,21 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from matplotlib.ticker import FuncFormatter  # noqa: E402
 
-from rotorscope import palette  # noqa: E402
+from rotorscope import sheet  # noqa: E402
 from rotorscope.dsp import Array, envelope_spectrum, max_sk_band  # noqa: E402
 from rotorscope.io import Recording  # noqa: E402
 
-# Paleta clara de rotorscope.palette. Regla de color: ámbar (BRAND) = marcadores de la marca y frecuencias de fallo;
-# rojo (ALARM_RED) = alarma; gris = abstención; el resto, neutros (INK > GREY > LIGHT).
-_P = palette.LIGHT
-BRAND = _P["brand_line"]  # en figuras el ámbar marca líneas finas
-INK = _P["text"]
-ACCENT = INK  # serie principal: neutra (el color queda para la marca, el fallo y la alarma)
-GREY = _P["text2"]
-LIGHT = _P["line"]
-ALARM_RED = _P["alarm"]
-NEUTRALS = [INK, palette.DARK["line"], GREY, palette.DARK["text2"], LIGHT, "#E3E7EB"]
-plt.rcParams.update({"figure.facecolor": _P["surface"], "axes.facecolor": _P["surface"], "font.size": 10,
-                     "axes.spines.top": False, "axes.spines.right": False, "savefig.dpi": 150,
-                     "text.color": INK, "axes.labelcolor": INK, "axes.edgecolor": LIGHT, "xtick.color": GREY,
-                     "ytick.color": GREY, "axes.titlecolor": INK})
+# Estilo "hoja de ensayo" (rotorscope.sheet). Regla de color: ámbar (BRAND) = frecuencias de fallo; rojo (ALARM_RED)
+# = alarma; gris = abstención; el resto, neutros sobre grafito (INK > GREY > LIGHT).
+_P = sheet.apply("dark")
+BRAND = _P["amber"]
+INK = _P["ink"]
+ACCENT = INK  # serie principal: neutra (el color queda para el fallo y la alarma)
+GREY = _P["grey"]
+LIGHT = _P["dim"]
+ALARM_RED = _P["red"]
+NEUTRALS = [INK, _P["ink2"], GREY, LIGHT, "#363D46", "#D9DDE2"]
+plt.rcParams.update({"savefig.dpi": 150})
 
 DEFECT_ES = {"outer": "pista exterior", "inner": "pista interior", "ball": "bola", "cage": "jaula",
              "ABSTAIN": "no lo sé (se abstiene)"}

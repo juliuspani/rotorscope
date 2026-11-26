@@ -327,7 +327,7 @@ def figure(speed: list[dict[str, Any]], out: Path) -> None:
     ax.set_ylabel("Error de la velocidad estimada\n(|f̂ − f real| / f real, %)")
     ax.set_xlabel("Banco (velocidad de referencia)")
     ax.set_title("¿Acierta la velocidad estimada a partir de la nominal?\nCada punto = una grabación · búsqueda en "
-                 "±5 % de la velocidad de placa\npor encima de la línea roja = error grande", fontsize=10)
+                 "±5 % de la velocidad de placa\npor encima de la línea discontinua = error grande", fontsize=10)
     ax.legend(frameon=False, fontsize=8.5, loc="upper right")
     _save(fig, out)
 

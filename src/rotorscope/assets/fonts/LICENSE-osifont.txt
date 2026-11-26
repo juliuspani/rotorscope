@@ -1,0 +1,17 @@
+osifont-lgpl3fe.ttf — rotulación técnica conforme a ISO 3098
+Fuente: https://github.com/hikikomori82/osifont (fichero osifont-lgpl3fe.ttf, rama master, descargado el 2026-11-26)
+Autor: hikikomori82 y colaboradores ("Created by Zefram Cochrane", tabla name de la fuente).
+
+Licencia: GNU Lesser General Public License, versión 3 (https://www.gnu.org/licenses/lgpl-3.0.txt), con la
+excepción de fuente de la GPL (texto de la FSF, https://www.gnu.org/licenses/gpl-faq.html#FontException):
+
+  As a special exception, if you create a document which uses this font, and embed this font or unaltered portions
+  of this font into the document, this font does not by itself cause the resulting document to be covered by the
+  GNU General Public License. This exception does not however invalidate any other reasons why the document might
+  be covered by the GNU General Public License. If you modify this font, you may extend this exception to your
+  version of the font, but you are not obligated to do so. If you do not wish to do so, delete this exception
+  statement from your version.
+
+Uso en Rotorscope: solo para rotular figuras (PNG y SVG con el texto convertido a trazados). La fuente no se modifica
+y se redistribuye sin cambios junto a este aviso. Compatible con la licencia MIT del código: la excepción de fuente
+evita que las figuras queden cubiertas por la (L)GPL.

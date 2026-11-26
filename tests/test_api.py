@@ -146,14 +146,15 @@ def test_report_html(base: Baseline, tmp_path: Path) -> None:
     en, es = render_html(f2, "en"), render_html(f2, "es")
     assert "YES" in en and "Outer race" in en and "Assumptions and limits" in en
     assert "SÍ" in es and "Avería en la pista exterior" in es and "Hipótesis y límites" in es
-    assert en.count("data:image/png;base64") == 2  # con alarma: "¿hay alarma?" y "¿qué pieza falla?"
+    assert en.count('<img class="scr"') == 2  # con alarma: "¿hay alarma?" y "¿qué pieza falla?" (+ impresión)
+    assert en.count('<img class="prt"') == 2
     for html in (en, es):
         low = html.lower()
         assert "probability of failure" not in low and "probabilidad de fallo" not in low
         assert "failure probability" not in low and "<script" not in low
     h = diagnose(healthy(2, 3), FS, base, rpm=RPM, asset_id="m2")
     hh = render_html(h, "es")
-    assert hh.count("data:image/png;base64") == 1 and "Modo entre máquinas: no validado" in hh
+    assert hh.count('<img class="scr"') == 1 and "Modo entre máquinas: no validado" in hh
     u = render_html(diagnose(healthy(2, 3), FS, base, detector="rms"), "es")
     assert "Validez no verificable" in u
     assert pct(0.0392, "es") == "3,9 %" and pct(0.05, "en") == "5 %"

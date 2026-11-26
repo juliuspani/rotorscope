@@ -26,3 +26,8 @@ site/
 !examples/data/
 # Resultados derivados en CSV (no son datos brutos)
 !results/**/*.csv
+
+# Paquetes construidos (uv build)
+dist/
+# Feedback: la correspondencia código ↔ revisor nunca va al repositorio
+feedback/private/

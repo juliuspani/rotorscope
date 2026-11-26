@@ -31,7 +31,14 @@ con abstención explícita. Industria primero; drones como extensión experiment
     Clopper-Pearson sobre unidades (`rotorscope.stats.false_alarm_verdict`). Protocolos del 2026-11-19 al v7: regla de
     tres condiciones (PROTOCOL_v6 b); sus veredictos no cambian. Lo público (README, docs) usa siempre la regla
     vigente más exigente; BENCHMARK.md conserva cada veredicto con su protocolo y anota cómo quedaría.
+## Congelación de funciones (desde el 2026-11-26, Paso 12)
+- No se añaden funciones, opciones de la CLI, detectores ni campos nuevos: solo correcciones (de errores, mensajes,
+  documentación, empaquetado y tests). Las peticiones de función van a ROADMAP/ISSUES.md, no al código.
+- Cada corrección lleva su test y su entrada en ISSUES.md. Si toca el protocolo o resultados: PROTOCOL_vN y bench.final.
+- La congelación se levanta solo por decisión escrita de Julián (DECISIONS.md), después de la v0.1.0.
 ## Figuras (todas, también las futuras)
+- Estilo "hoja de ensayo" de `rotorscope.sheet` (DECISIONS 2026-11-26): grafito, una rejilla tenue, leyenda en una
+  línea sin caja, rotulación técnica (osifont) y datos en monoespaciada; ámbar solo para fallos y la chaveta.
 - Título en forma de pregunta sencilla ("¿Hay alarma? Rodamiento N"); subtítulo con el contexto (datos, escenario,
   cómo leerla: "por debajo de la línea = alarma").
 - Cada eje con el nombre claro primero y el técnico entre paréntesis: "Respuestas equivocadas (riesgo, %)". En

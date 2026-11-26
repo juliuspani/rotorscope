@@ -5,6 +5,69 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 
 ---
 
+## 2026-11-26 (noche) · Paso 12: estilo final "hoja de ensayo" aplicado a todo · **REVISAR** (falta REPRO.md S4–S9)
+
+**Diseño (aprobado por Julián, aplicado sin más revisión; ver DECISIONS 2026-11-26)**
+- Estilo único en `src/rotorscope/sheet.py` (fuentes osifont + IBM Plex Mono y logo empaquetados con sus licencias):
+  `viz.py` (figuras de `results/`), `report.py` (informe), `scripts/make_figures.py` y `scripts/make_sheet.py`.
+- Lámina del README `docs/assets/figures/hoja-ensayo-{en,es}.{svg,png}` (sustituye la cuadrícula 2×2): vistas A–D con
+  el mismo marco de datos, chaveta ámbar a escala en las letras, una línea de datos por vista leída de `results/` y
+  DECISIONS, cajetín de una fila con el logo a trazados (margen 2k). Vista C suelta: `vista-c-{en,es}`. Notas como
+  texto en README y README.es.
+- Informe HTML: cabecera (logo, asset_id, fecha), chaveta en los títulos de sección, gráficas en estilo hoja, cajetín
+  al pie; impresión en blanco y negro con gráficas claras (4 páginas). Autocontenido, ≈ 750 KB (ISSUES 21–22).
+- Figuras de `results/` rehechas con `--replot` (metrics.json y report.md sin cambios); candidatas refrescadas;
+  borradas las variantes `-light`, la cuadrícula y las pruebas de `docs/assets/review/`.
+- Capturas finales: `docs/assets/review/informe-{pantalla,impresion}.png`, `readme{,-es}-{390,1012}-{dark,light}.png`.
+- Corregido: el subtítulo de `results/s7/fig_speed_error.png` hablaba de una "línea roja" que es discontinua.
+
+**Calidad**: ruff, mypy --strict (42 ficheros) y 115 tests en verde; `mkdocs build --strict` y `check_readme.py` en
+verde; el wheel nuevo genera el informe en un entorno limpio.
+
+**Reproducción**: dev, S1, S2 (y su post-hoc, ya arreglado) y S3 idénticos a `results/`; S4–S9 en curso en el clon.
+
+**Siguiente paso**: terminar la comparación S4–S9, escribir REPRO.md y cerrar el Paso 12.
+
+---
+
+## 2026-11-26 · Retoques del README + Paso 12 (reproducción, auditoría, congelación) · **REVISAR** (sesión cortada por límite de uso)
+
+**Hecho**
+- README/README.es: badges en una línea centrada (se quitó el de Docs: con 4 no cabían a 390 px y repetía el enlace
+  "Docs"); línea de enlaces "Docs · Benchmark · Model card · Español/English"; BENCHMARK_CARD enlazada al final.
+  Informe HTML con tema oscuro por `prefers-color-scheme` (solo CSS); celda "¿Qué obtienes?" recapturada en oscuro y
+  claro. Capturas a 390/1012 px en `docs/assets/review/readme-grid-*`.
+- **Congelación de funciones** desde hoy: escrita en CLAUDE.md. Solo correcciones.
+- Wheel y sdist (`uv build`): Python 3.11 limpio + `pip install` del wheel + 2 comandos → `report.html` (3 comandos).
+  Instalar tarda ~4,5 min y ocupa ~675 MB. Se añadió la licencia al paquete (no la llevaba).
+- Reproducción desde cero (clon en el scratchpad, datos reutilizados por hardlink y verificados por hash por los propios
+  scripts): CWRU, Paderborn (0 hashes distintos), IMS y drones OK; ejemplos 01–03 OK; dev, S1, S2 y S3 **idénticos**
+  a `results/` (diferencias solo en hash de commit, claves nuevas con valor 0 y texto añadido a mano). S4–S9 seguían
+  ejecutándose al cortar la sesión. Arreglados `get_data.py` (caída con Mendeley) y `s2_posthoc_shaft.py` (carpeta).
+- ISSUES.md (20 issues), REVIEWER_PACKAGE.md (es/en), `feedback/` (README + plantilla; `feedback/private/` ignorado).
+- Prueba de estilo "hoja de ensayo" para figuras (petición de Julián): versión crema rechazada; **versión oscura**
+  pendiente de aprobación: `docs/assets/review/hoja-ensayo-prueba-oscura.png`, `hoja-ensayo-vista-c-oscura.png`,
+  `hoja-ensayo-oscura-readme-{390,1012}-{dark,light}.png`; propuesta de CSS del informe en
+  `docs/assets/review/report-hoja-ensayo.css` (no aplicada a `report.py`). Script: `scripts/make_test_sheet.py`.
+  Fuentes nuevas con licencia: osifont (LGPL-3 + excepción de fuente) e IBM Plex Mono (OFL).
+
+**Pendiente**: terminar la comparación S4–S9 (`compare.py` del scratchpad) y escribir REPRO.md; rellenar el issue 1;
+pytest completo, commit, push y CI; Obsidian (02, 06, 09, 10).
+
+**Calidad**: ruff en verde; pytest (111) en verde antes de los últimos cambios de scripts; CI no comprobada (sin push).
+
+**Checklist del Paso 14** (al hacer público el repositorio)
+- [ ] Activar GitHub Pages (Settings → Pages) para la documentación.
+- [ ] Subir `docs/assets/brand/social-preview.png` en Settings → Social preview.
+- [ ] Comprobar, en una ventana privada sin sesión, que el badge de CI (y el de Docs en la documentación) se ven.
+
+**Decisiones pendientes para Julián**: aprobar la hoja de ensayo oscura (y si se aplica al informe real); quitar el
+badge de Docs del README (hecho; reversible); issues 9–11 de ISSUES.md.
+
+**Siguiente paso**: completar el Paso 12 (REPRO.md con S4–S9) y cerrar la sesión.
+
+---
+
 ## 2026-11-26 · Paso 11 (identidad visual, diagramas, README v1 y demo) · **COMPLETADO**
 
 **Logo cerrado** (elección de Julián: anillo b + ranura mecanizada + Space Grotesk), `docs/assets/brand/BRAND.md`:

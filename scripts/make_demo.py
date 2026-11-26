@@ -103,7 +103,8 @@ def render(events: list[tuple[float, str]]) -> None:
 
 def report_shot(browser: str, html: Path) -> None:
     tmp_png = html.with_suffix(".png")
-    subprocess.run([browser, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--window-size=1000,1500",
+    subprocess.run([browser, "--headless=new",
+                    "--disable-gpu", "--hide-scrollbars", "--window-size=1000,1500",
                     f"--screenshot={tmp_png}", html.as_uri()], check=True, capture_output=True)
     im = Image.open(tmp_png).convert("RGB")
     im.convert("P", palette=Image.Palette.ADAPTIVE, colors=128).save(OUT / "report_en.png", optimize=True)

@@ -34,8 +34,23 @@ Elección de Julián: anillo b + acabado "ranura mecanizada" + Space Grotesk. Re
 | `brand/lockup-rules.svg` | `scripts/make_brand.py` | — | diagrama de las tres reglas del logo (BRAND.md) |
 | `brand/banner-{dark,light}.svg`, `brand/social-preview.png` | `scripts/make_brand_art.py` | CWRU (desarrollo) + recorte de Ottawa | regenerados con el logo final |
 | `brand/review/final-check.png` | `scripts/check_brand.py` | — | chaveta ×4, 512/128/48/32 px y logo a 24/32 px de altura x, oscuro y claro |
-| `figures/grid/{report,ims,envelope,false_alarms}-{dark,light}-{en,es}.png` | `scripts/make_figures.py` (grid_*) | informe del ejemplo 01; S5; dev (CWRU OR021); S3 | cuadrícula 2×2 del README: 960×720, letra grande |
-| `review/readme-grid-{390,1012}-{dark,light}.png` | Edge sin interfaz sobre la cabecera del README con el CSS de GitHub (github-markdown-css) | — | revisión de la cuadrícula en móvil (390 px, 2×) y escritorio (1012 px) |
+
+## Hoja de ensayo (Paso 12, estilo final aprobado por Julián el 2026-11-26)
+
+Estilo de `src/rotorscope/sheet.py`: hoja grafito plana (la misma en los dos temas de GitHub), una sola rejilla muy
+tenue, rotulación ISO 3098 (osifont, LGPL-3 con excepción de fuente) y datos en IBM Plex Mono (OFL), leyendas en una
+línea sin caja, chaveta del logo a escala en las letras de vista y los títulos de sección del informe. Una sola
+versión de cada figura (se borraron las `*-light.png` y la cuadrícula `figures/grid/`).
+
+| Archivo | Script que la genera | run_id | Notas |
+|---|---|---|---|
+| `figures/hoja-ensayo-{en,es}.{svg,png}` | `scripts/make_sheet.py` (`uv run --group brand`) | ejemplo 01; S5 · 4dbe1e1; dev (CWRU OR021); S3 · e7550a6 | lámina del README: vistas A–D, una línea de datos por vista y cajetín con logo a trazados; el PNG se rasteriza del SVG |
+| `figures/vista-c-{en,es}.{svg,png}` | `scripts/make_sheet.py` | dev · CWRU OR021 0 HP | la vista C suelta (lámina 1C) |
+| `figures/{envelope_bpfo,validity_fpr_vs_alpha,risk_coverage,ims_run_to_failure,s9_healthy_data}.png` | `scripts/make_figures.py` | como abajo | mismas figuras, estilo de hoja |
+| `results/*/fig_*.png`, `candidates/*.png` | `bench.final --replot`, `--step s7 --replot`, `--step s9 --replot`, `bench.dev --replot` | los de cada paso | estilo de hoja; metrics.json y report.md sin cambios (comprobado por `--replot`) |
+| `demo/report_en.png`, `candidates/report.png`, `candidates/report_es.png` | Edge sin interfaz sobre el informe del ejemplo 01 (`render_html`) | ejemplo 01 | informe con el estilo de hoja (pantalla) |
+| `review/informe-pantalla.png`, `review/informe-impresion.png` | Edge sin interfaz (captura y `--print-to-pdf`) | ejemplo 01 | informe en pantalla (grafito) e impresión (blanco y negro, 4 páginas) |
+| `review/readme{,-es}-{390,1012}-{dark,light}.png` | `gh api markdown` + CSS parecido al de GitHub + Edge sin interfaz | — | el README con la lámina a 390 px (2×) y 1012 px en los dos temas |
 
 ## Identidad visual (Paso 11, segunda versión: "keyphasor") y figuras finales
 
@@ -51,7 +66,7 @@ marcadores de la marca y frecuencias de fallo; rojo = alarma; gris = abstención
 | `brand/banner-{dark,light}.svg`, `brand/social-preview.png` | `scripts/make_brand_art.py` | CWRU (desarrollo) + recorte de Ottawa de `examples/data` | espectros de envolvente reales; picos de avería en ámbar |
 | `brand/preview.png` | `scripts/make_brand_art.py` | — | hoja para elegir variante y fuente, en fondo oscuro y claro |
 | `brand/preview-acabados.png` | `scripts/make_brand_art.py --finishes` (geometría: `make_brand.finish_symbol`) | — | elección de Julián: variante b + Space Grotesk. 3 acabados del anillo b (ranura, chaflán, doble filo) a 512/128/48 px, anillo liso a 32 px, recorte ×4 de la muesca y wordmark; oscuro y claro |
-| `figures/*.png` (oscuras) y `figures/*-light.png` (claras) | `scripts/make_figures.py` | S2, S3, S5, S9 y dev (como abajo) | mismas figuras, paleta nueva |
+| `figures/*.png` (oscuras) y `figures/*-light.png` (claras; borradas en el Paso 12) | `scripts/make_figures.py` | S2, S3, S5, S9 y dev (como abajo) | mismas figuras, paleta nueva |
 | `candidates/*.png` | copias de `results/*/fig_*.png` tras `bench.final --replot`, `--step s7 --replot`, `--step s9 --replot` y `bench.dev --replot` | los de cada paso (abajo) | paleta nueva; metrics.json y report.md sin cambios (comprobado por el replot) |
 | `candidates/report.png`, `candidates/report_es.png`, `demo/*` | `scripts/make_demo.py --report` / Edge sin interfaz sobre el ejemplo 01 | ejemplo 01 | informe y demo con la paleta nueva |
 

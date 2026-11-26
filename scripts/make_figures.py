@@ -4,8 +4,9 @@ Solo dibuja datos ya calculados en results/ (no reevalúa nada), salvo el espect
 el mismo código de la API sobre el fichero de DESARROLLO de CWRU que ya usa results/dev (OR021, 0 HP). Normas de
 figuras de CLAUDE.md: título-pregunta, subtítulo con el contexto, ejes "nombre claro (técnico, %)", coma decimal.
 
-Paleta de rotorscope.palette, versión oscura (`nombre.png`) y clara (`nombre-light.png`). Regla de color: ámbar =
-marcadores de la marca y frecuencias de fallo; rojo = alarma; gris = abstención; el resto, neutros.
+Estilo "hoja de ensayo" (rotorscope.sheet): la misma hoja grafito en los dos temas de GitHub (una sola versión).
+Regla de color: ámbar = frecuencias de fallo; rojo = alarma; gris = abstención; el resto, neutros. La lámina A–D del
+README la dibuja scripts/make_sheet.py.
 
 Uso: uv run python scripts/make_figures.py            (el espectro necesita data/cwru; si falta, se omite)
 """
@@ -24,28 +25,15 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from matplotlib.ticker import FuncFormatter  # noqa: E402
 
-from rotorscope.palette import THEMES  # noqa: E402
+from rotorscope import sheet  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "results"
 OUT = ROOT / "docs" / "assets" / "figures"
-P: dict[str, str] = dict(THEMES["dark"])
-SUFFIX = {"dark": "", "light": "-light"}
-THEME = "dark"
-
-
-def use(theme: str) -> None:
-    """Activa la versión `theme` de la paleta para las figuras siguientes."""
-    global THEME
-    THEME = theme
-    P.update(THEMES[theme])
-    plt.rcParams.update({
-        "figure.facecolor": P["bg"], "axes.facecolor": P["bg"], "savefig.facecolor": P["bg"],
-        "axes.edgecolor": P["line"], "axes.labelcolor": P["text"], "xtick.color": P["text2"],
-        "ytick.color": P["text2"], "text.color": P["text"], "axes.grid": True, "grid.color": P["line"],
-        "grid.linewidth": 0.6, "grid.alpha": 0.6, "axes.spines.top": False, "axes.spines.right": False,
-        "font.size": 10, "legend.frameon": False, "figure.dpi": 110, "savefig.dpi": 110,
-    })
+_C = sheet.apply("dark")
+P: dict[str, str] = {"text": _C["ink"], "text2": _C["ink2"], "brand": _C["amber"], "alarm": _C["red"],
+                     "line": _C["dim"], "bg": _C["bg"]}
+plt.rcParams.update({"figure.dpi": 110, "savefig.dpi": 110})
 
 
 def num(x: float, nd: int = 1) -> str:
@@ -56,13 +44,13 @@ PCT = FuncFormatter(lambda v, _p: f"{num(100 * v, 0)} %")
 
 
 def title(fig: Any, q: str, sub: str) -> None:
-    fig.text(0.012, 0.975, q, fontsize=14, fontweight="bold", va="top")
-    fig.text(0.012, 0.915, sub, fontsize=9.5, color=P["text2"], va="top")
+    """Pregunta en rotulación técnica; subtítulo (contexto y cómo leerla) en monoespaciada."""
+    fig.text(0.012, 0.975, q, fontsize=15, va="top")
+    fig.text(0.012, 0.915, sub, fontsize=8.6, family=sheet.MONO, color=P["text2"], va="top", linespacing=1.4)
 
 
 def save(fig: Any, name: str) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    name = name.replace(".png", f"{SUFFIX[THEME]}.png")
     fig.savefig(OUT / name)
     plt.close(fig)
     print(f"{name}: {(OUT / name).stat().st_size / 1024:.0f} KB")
@@ -237,171 +225,12 @@ def s9() -> None:
     save(fig, "s9_healthy_data.png")
 
 
-# ------------------------------------------------------------ cuadrícula 2×2 del README (poco texto, letra grande)
-GRID_DIR = OUT / "grid"
-GRID_PX = (960, 720)  # mismo tamaño y relación de aspecto (4:3) para las cuatro celdas
-GL = {
-    "en": {"p": "Similarity to the\nhealthy machine\n(conformal p-value, %)",
-           "hours": "Hours before the end of the test",
-           "warn": "Warning (alarm)", "limit": "Alarm limit (α = 5%)", "env_x": "Repetitions per second\n(envelope "
-           "frequency, Hz)", "env_y": "Strength of the repetition\n(amplitude)", "shaft": "Shaft rotation",
-           "bpfo": "Outer race (BPFO), 1–3×", "fa_x": "Promised false alarms, maximum (α, %)",
-           "fa_y": "Real false alarms on\nhealthy machines (FPR, %)", "diag": "Real = promised", "dec": "."},
-    "es": {"p": "Parecido a la\nmáquina sana\n(p-valor conformal, %)",
-           "hours": "Horas que faltan para el final del ensayo",
-           "warn": "Aviso (alarma)", "limit": "Límite de alarma (α = 5 %)", "env_x": "Repeticiones por segundo\n"
-           "(frecuencia de la envolvente, Hz)", "env_y": "Fuerza de la repetición\n(amplitud)", "shaft": "Giro del eje",
-           "bpfo": "Pista exterior (BPFO), 1–3×", "fa_x": "Falsas alarmas prometidas, máximo (α, %)",
-           "fa_y": "Falsas alarmas reales en\nmáquinas sanas (FPR, %)", "diag": "Real = prometido", "dec": ","},
-}
-
-
-def _grid_fig() -> tuple[Any, Any]:
-    fig, ax = plt.subplots(figsize=(GRID_PX[0] / 120, GRID_PX[1] / 120), dpi=120)
-    fig.subplots_adjust(left=0.22, right=0.96, top=0.95, bottom=0.26)
-    ax.tick_params(labelsize=21, length=6, width=1.2)
-    ax.locator_params(axis="x", nbins=4)
-    return fig, ax
-
-
-def _grid_save(fig: Any, name: str, lang: str) -> None:
-    GRID_DIR.mkdir(parents=True, exist_ok=True)
-    out = GRID_DIR / f"{name}-{THEME}-{lang}.png"
-    fig.savefig(out, dpi=120)
-    plt.close(fig)
-    print(f"grid/{out.name}: {out.stat().st_size / 1024:.0f} KB")
-
-
-def _pct_l(lang: str, nd: int = 0) -> FuncFormatter:
-    sep = GL[lang]["dec"]
-    unit = "%" if lang == "en" else " %"
-    return FuncFormatter(lambda v, _p: ("0" if v <= 0 else f"{100 * v:.{nd if v >= 0.01 else 1}f}".replace(".", sep))
-                         + unit)
-
-
-def grid_ims(lang: str) -> None:
-    """¿Avisa a tiempo? IMS, ensayo 2, rodamiento 1 (pista exterior): p-valor del combinado hasta el final (S5)."""
-    t = GL[lang]
-    d = pd.read_parquet(RES / "s5" / "per_snapshot.parquet")
-    s = d[(d.method == "combo3") & (d.test == "2nd_test") & (d.bearing == 1)].sort_values("hours_before_end")
-    fig, ax = _grid_fig()
-    ax.plot(s.hours_before_end, s.p.clip(lower=1e-3), color=P["text2"], lw=1.2)
-    ev = s[s.event]
-    ax.plot(ev.hours_before_end, ev.p.clip(lower=1e-3), "o", color=P["alarm"], ms=9, label=t["warn"])
-    ax.axhline(0.05, color=P["alarm"], ls="--", lw=1.2, label=t["limit"])
-    ax.set_yscale("log")
-    ax.set_ylim(5e-3, 1.5)
-    ax.invert_xaxis()
-    ax.yaxis.set_major_formatter(_pct_l(lang))
-    ax.set_xlabel(t["hours"], fontsize=21)
-    ax.set_ylabel(t["p"], fontsize=21)
-    fig.subplots_adjust(top=0.86, left=0.27, bottom=0.2)
-    fig.legend(loc="upper center", ncol=2, fontsize=19, markerscale=1.3, frameon=False)
-    _grid_save(fig, "ims", lang)
-
-
-def grid_envelope(lang: str) -> None:
-    """¿Qué pieza falla? CWRU OR021 (desarrollo): picos en BPFO 1–3× (mismo cálculo que envelope())."""
-    from rotorscope.dsp import envelope_spectrum, max_sk_band
-    from rotorscope.io import cwru
-
-    t = GL[lang]
-    rec = next(r for r in cwru.load_all(ROOT / "data" / "cwru") if r.meta["bearing_id"] == "cwru-OR021-0hp")
-    f_sh = float(rec.meta["rpm"]) / 60.0  # type: ignore[arg-type]
-    f, a = envelope_spectrum(rec.signal, rec.fs, max_sk_band(rec.signal, rec.fs))
-    sel = (f > 1) & (f <= 360)
-    fig, ax = _grid_fig()
-    for k in range(1, int(360 / f_sh) + 1):
-        ax.axvline(k * f_sh, color=P["line"], ls=":", lw=1, zorder=1, label=t["shaft"] if k == 1 else None)
-    ax.plot(f[sel], a[sel], color=P["text2"], lw=1.1, zorder=2)
-    bpfo = cwru.DEFECT_MULTIPLES["BPFO"] * f_sh
-    for k in (1, 2, 3):
-        w = (f > k * bpfo * 0.98) & (f < k * bpfo * 1.02)
-        i = np.flatnonzero(w)[np.argmax(a[w])]
-        ax.plot(f[i], a[i], "o", color=P["brand"], ms=15, zorder=3, label=t["bpfo"] if k == 1 else None)
-    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _p: f"{v:g}".replace(".", GL[lang]["dec"])))
-    ax.set_xlabel(t["env_x"], fontsize=21)
-    ax.set_ylabel(t["env_y"], fontsize=21)
-    ax.legend(loc="upper right", bbox_to_anchor=(1.0, 0.8), fontsize=20)
-    _grid_save(fig, "envelope", lang)
-
-
-def grid_validity(lang: str) -> None:
-    """¿Te puedes fiar de las alarmas? S3, Ottawa mismo rodamiento (15): FPR real frente a α (Mahalanobis y RMS)."""
-    t = GL[lang]
-    det = load("s3")["detection_main"]["I"]["methods"]
-    fig, ax = _grid_fig()
-    ax.plot([0, 0.11], [0, 0.11], color=P["text2"], ls="--", lw=1.2, label=t["diag"])
-    for (m, lab), col, dx in zip({"rotorscope": "Mahalanobis", "rms": "RMS"}.items(), (P["text"], P["text2"]),
-                                 (-0.0015, 0.0015), strict=True):
-        pts = [(float(a), v["validity"]) for a, v in det[m]["by_alpha"].items() if v["validity"]["attainable"]]
-        x = np.array([q[0] for q in pts]) + dx
-        y = np.array([q[1]["mean"] for q in pts])
-        err = [y - np.array([q[1]["lo"] for q in pts]), np.array([q[1]["hi"] for q in pts]) - y]
-        ax.errorbar(x, y, yerr=err, fmt="o", color=col, capsize=7, ms=12, lw=2.5, label=lab)
-    ax.set_xlim(0, 0.11)
-    ax.set_ylim(0, 0.11)
-    ax.xaxis.set_major_formatter(_pct_l(lang))
-    ax.yaxis.set_major_formatter(_pct_l(lang))
-    ax.set_xlabel(t["fa_x"], fontsize=21)
-    ax.set_ylabel(t["fa_y"], fontsize=21)
-    ax.legend(loc="upper left", fontsize=20)
-    _grid_save(fig, "false_alarms", lang)
-
-
-def grid_report(lang: str) -> None:
-    """¿Qué obtienes? Captura real del informe HTML (ejemplo 01), recortada a 4:3 sobre una tarjeta del tema."""
-    import json
-    import shutil
-    import subprocess
-    import tempfile
-
-    import numpy as np
-    from PIL import Image
-
-    from rotorscope import Baseline, diagnose
-    from rotorscope.cli import bearing_from
-    from rotorscope.report import render_html
-
-    browser = shutil.which("msedge") or shutil.which("chrome") or shutil.which("chromium") or (
-            "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe")
-    data = ROOT / "examples" / "data"
-    meta = json.loads((data / "ottawa_meta.json").read_text(encoding="utf-8"))["ottawa_H_1_0.npy"]
-    kw = {"rpm": meta["rpm"], "load": meta["load_N"], "asset_id": "ottawa-01"}
-    base = Baseline.fit(np.load(data / "ottawa_H_1_0.npy").astype(float), meta["fs"], **kw)  # ejemplo 01, tal cual
-    d = diagnose(np.load(data / "ottawa_I_1_2_2s.npy").astype(float), meta["fs"], base, detector="rms",
-                 bearing=[bearing_from("6203ZZ"), bearing_from("FAFNIR_203KD")], **kw)
-    w, h = GRID_PX
-    pad = 24
-    with tempfile.TemporaryDirectory() as td:
-        html, shot_png = Path(td) / "report.html", Path(td) / "shot.png"
-        html.write_text(render_html(d, lang), encoding="utf-8")
-        cw, ch = (w - 2 * pad) // 2, (h - 2 * pad) // 2  # ventana estrecha a densidad 2: letra grande, como en un móvil
-        args = ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=2",
-                f"--window-size={cw},{ch}", f"--screenshot={shot_png}", html.as_uri()]
-        subprocess.run([browser, *args], check=True, capture_output=True)
-        shot = Image.open(shot_png).convert("RGB").resize((w - 2 * pad, h - 2 * pad), Image.Resampling.LANCZOS)
-    card = Image.new("RGB", (w, h), P["bg"])
-    card.paste(shot, (pad, pad))
-    GRID_DIR.mkdir(parents=True, exist_ok=True)
-    out = GRID_DIR / f"report-{THEME}-{lang}.png"
-    card.convert("P", palette=Image.Palette.ADAPTIVE, colors=192).save(out, optimize=True)
-    print(f"grid/{out.name}: {out.stat().st_size / 1024:.0f} KB")
-
-
 def main() -> None:
-    for theme in SUFFIX:
-        use(theme)
-        envelope()
-        validity()
-        risk_coverage()
-        ims()
-        s9()
-        for lang in GL:
-            grid_report(lang)
-            grid_ims(lang)
-            grid_envelope(lang)
-            grid_validity(lang)
+    envelope()
+    validity()
+    risk_coverage()
+    ims()
+    s9()
 
 
 if __name__ == "__main__":

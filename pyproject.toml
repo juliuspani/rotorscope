@@ -3,6 +3,8 @@ name = "rotorscope"
 version = "0.1.0"
 description = "Rotating-machinery vibration diagnostics: calibrated alarms, physical evidence, explicit abstention."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     { name = "Juliuspani", email = "338158682+juliuspani@users.noreply.github.com" }
 ]

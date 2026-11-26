@@ -28,7 +28,9 @@ def main() -> None:
             f_obs = float(f[sel][np.argmax(a[sel])])
             out.append({"bearing": b, "state": s, "f_shaft_recorded": round(f_rec, 3), "peak_1x_observed": f_obs,
                         "diff_hz": round(f_obs - f_rec, 3), "diff_2x_hz": round(2 * (f_obs - f_rec), 3)})
-    (ROOT / "results" / "s2" / "posthoc" / "shaft.json").write_text(json.dumps(out, indent=1))
+    dst = ROOT / "results" / "s2" / "posthoc" / "shaft.json"
+    dst.parent.mkdir(parents=True, exist_ok=True)  # en un clon nuevo la carpeta no existe (Paso 12)
+    dst.write_text(json.dumps(out, indent=1))
     d = np.array([o["diff_hz"] for o in out])
     print(f"n = {len(out)}; diferencia 1x observada - registrada [Hz]: mediana {np.median(d):.2f}, "
           f"min {d.min():.2f}, max {d.max():.2f}; |dif. en 2x| > 0,5 Hz en {int(np.sum(np.abs(2 * d) > 0.5))}")

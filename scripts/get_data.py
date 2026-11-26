@@ -97,7 +97,10 @@ def _mendeley_files(version: int | None) -> list[dict[str, object]]:
     out: list[dict[str, object]] = []
     r = requests.get(OTTAWA_API + "/files", params=params, timeout=60)
     r.raise_for_status()
-    out.extend(r.json())
+    listing = r.json()
+    if not isinstance(listing, list):  # Mendeley responde 200 con {"error": 400} (visto el 2026-11-26, Paso 12)
+        raise ValueError(f"respuesta inesperada de Mendeley: {str(listing)[:80]}")
+    out.extend(listing)
     r = requests.get(OTTAWA_API + "/folders/" + str(version or ""), timeout=60)
     if r.ok:
         for folder in r.json():
@@ -119,7 +122,7 @@ def get_ottawa(manifest: dict[str, dict[str, object]]) -> bool:
             name = str(f["filename"])
             dest = root / str(f.get("folder", "")) / name
             download(str(details["download_url"]), dest)
-    except (requests.RequestException, KeyError, ValueError, AssertionError) as e:
+    except (requests.RequestException, KeyError, TypeError, ValueError, AssertionError) as e:
         print(f"[Ottawa] API no disponible: {e}")
         print(OTTAWA_MANUAL)
     found = sorted(p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in {".mat", ".csv", ".zip"})
