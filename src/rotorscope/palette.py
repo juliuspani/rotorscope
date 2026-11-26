@@ -2,7 +2,8 @@
 
 Regla de color: ámbar = marcadores de la marca y frecuencias de fallo; rojo = alarma; gris = abstención ("no lo sé").
 Nada más lleva color. La versión clara oscurece el ámbar y el gris para cumplir el contraste WCAG AA
-(texto ≥ 4,5:1, elementos gráficos ≥ 3:1); lo comprueba tests/test_palette.py.
+(texto ≥ 4,5:1, elementos gráficos ≥ 3:1); lo comprueba tests/test_palette.py. En claro hay dos ámbares: "brand"
+(símbolo y gráficos, el más vivo que cumple 3:1) y "brand_line" (líneas finas y texto grande, más oscuro).
 """
 
 from __future__ import annotations
@@ -14,6 +15,7 @@ DARK = {
     "text": "#E8EBEF",
     "text2": "#9AA3AD",
     "brand": "#F2A900",  # ámbar: único color de marca
+    "brand_line": "#F2A900",  # el mismo ámbar para líneas finas y texto
     "alarm": "#E5484D",
     "abstain": "#9AA3AD",
 }
@@ -23,7 +25,8 @@ LIGHT = {
     "line": "#C9CFD6",
     "text": "#111418",
     "text2": "#5B6470",
-    "brand": "#B07800",  # ámbar oscurecido: #F2A900 sobre blanco da 2,0:1 (< 3:1)
+    "brand": "#BD8200",  # símbolo y elementos gráficos: el ámbar más vivo con ≥ 3:1 sobre #F6F7F9 (#F2A900 da 2,0:1)
+    "brand_line": "#B07800",  # líneas finas y texto grande (3,8:1 sobre blanco; NO para texto normal, que pide 4,5:1)
     "alarm": "#D13438",
     "abstain": "#5B6470",
 }

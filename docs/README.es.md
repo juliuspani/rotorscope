@@ -1,7 +1,4 @@
-# Rotorscope
-
-**Diagnóstico de maquinaria rotativa que conoce sus límites: alarmas calibradas con la historia sana de la propia
-máquina, evidencia física y abstención explícita.**
+<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/brand/banner-dark.svg"><img src="assets/brand/banner-light.svg" alt="Rotorscope — Diagnóstico de maquinaria rotativa que conoce sus límites: alarmas calibradas con la historia sana de la propia máquina, evidencia física y abstención explícita." width="100%"></picture></h1>
 
 [![CI](https://github.com/juliuspani/rotorscope/actions/workflows/ci.yml/badge.svg)](https://github.com/juliuspani/rotorscope/actions/workflows/ci.yml)
 [![Licencia: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../LICENSE)
@@ -11,12 +8,16 @@ máquina, evidencia física y abstención explícita.**
 [English](../README.md) · [Documentación](index.md) · [Benchmark](../BENCHMARK.md) ·
 [Ficha del modelo](../MODEL_CARD.md) · [Ficha del benchmark](../BENCHMARK_CARD.md)
 
-<p align="center"><img src="assets/demo/report_en.png" width="720"
-alt="Informe real de Rotorscope: Ottawa, rodamiento 1, alarma SÍ, pieza desconocida (abstención), aviso de detector reducido"></p>
-
-*Un informe real (ejemplo 01, rodamiento 1 de Ottawa con fallo en la pista interior): hay alarma, pero Rotorscope
-dice "no lo sé" qué pieza falla, porque con esta geometría las líneas de defecto coinciden con el giro del eje. Con
-`--lang es` el informe sale en español.*
+<table>
+<tr>
+<td width="50%" align="center"><a href="assets/candidates/report_es.png"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/figures/grid/report-dark-es.png"><img src="assets/figures/grid/report-light-es.png" alt="Un informe HTML real: alarma SÍ y un «no lo sé» honesto sobre la pieza" width="100%"></picture></a><br><sub><b>¿Qué obtienes?</b></sub></td>
+<td width="50%" align="center"><a href="assets/figures/ims_run_to_failure.png"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/figures/grid/ims-dark-es.png"><img src="assets/figures/grid/ims-light-es.png" alt="IMS hasta el fallo: el parecido a la máquina sana cae por debajo del límite 74,7 h antes del final" width="100%"></picture></a><br><sub><b>¿Avisa a tiempo?</b></sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><a href="assets/figures/envelope_bpfo.png"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/figures/grid/envelope-dark-es.png"><img src="assets/figures/grid/envelope-light-es.png" alt="Espectro de envolvente de CWRU OR021 con los picos de la pista exterior (BPFO) marcados" width="100%"></picture></a><br><sub><b>¿Qué pieza falla?</b></sub></td>
+<td width="50%" align="center"><a href="assets/figures/validity_fpr_vs_alpha.png"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/figures/grid/false_alarms-dark-es.png"><img src="assets/figures/grid/false_alarms-light-es.png" alt="Falsas alarmas prometidas frente a reales en 15 rodamientos sanos de Ottawa" width="100%"></picture></a><br><sub><b>¿Te puedes fiar de las alarmas?</b></sub></td>
+</tr>
+</table>
 
 ## El problema
 
@@ -111,22 +112,13 @@ veredicto original con su protocolo.
 | Paderborn | el mejor detector fue la envolvente (banda por SK): AUROC 0,94 [0,80; 1,00] en daño real, con 0,00 falsas alarmas por medición |
 | Identificación (Ottawa) | contesta en 0,33 [0,13; 0,53] de las averías y acierta en 0,60 [0,00; 0,91] de esas |
 
-<table><tr>
-<td><img src="assets/figures/validity_fpr_vs_alpha.png" alt="Falsas alarmas prometidas frente a reales en Ottawa"></td>
-<td><img src="assets/figures/risk_coverage.png" alt="Curva riesgo-cobertura de la identificación con abstención"></td>
-</tr></table>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/figures/risk_coverage.png"><img src="assets/figures/risk_coverage-light.png" alt="Riesgo-cobertura: decir «no lo sé» reduce las respuestas equivocadas (Ottawa, 15 rodamientos)" width="480"></picture></p>
 
-<p align="center"><img src="assets/figures/envelope_bpfo.png" width="760"
-alt="Espectro de envolvente de CWRU OR021 con las líneas de la pista exterior (BPFO) 1-3x"></p>
-<p align="center"><img src="assets/figures/ims_run_to_failure.png" width="760"
-alt="IMS hasta el fallo: p-valor conformal en el tiempo de los 4 rodamientos que fallan"></p>
-
-*El espectro de envolvente usa CWRU, el conjunto de desarrollo.*
+*El espectro de envolvente usa CWRU, el conjunto de desarrollo; las figuras de la cuadrícula enlazan a su versión completa.*
 
 ## ¿Cuántos datos sanos necesita una máquina nueva?
 
-<p align="center"><img src="assets/figures/s9_healthy_data.png" width="900"
-alt="Falsas alarmas frente a datos sanos de aprendizaje, Ottawa, Paderborn e IMS"></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/figures/s9_healthy_data.png"><img src="assets/figures/s9_healthy_data-light.png" alt="Falsas alarmas frente a datos sanos de aprendizaje, Ottawa, Paderborn e IMS" width="900"></picture></p>
 
 - **Detector por defecto (combinado)**: al menos **24 s** de señal sana de esa máquina y condición, solo para
   *poder* alarmar con α = 5 %. Ningún banco con ≥ 10 máquinas tenía tanto, así que aún no sabemos cuánto necesita

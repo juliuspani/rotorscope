@@ -5,6 +5,54 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 
 ---
 
+## 2026-11-26 · Paso 11 (identidad visual, diagramas, README v1 y demo) · **COMPLETADO**
+
+**Logo cerrado** (elección de Julián: anillo b + ranura mecanizada + Space Grotesk), `docs/assets/brand/BRAND.md`:
+- **Chaveta encajada**: lados paralelos y simétricos respecto al eje radial de la 1 en punto, cara exterior a ras del
+  círculo exterior (mismo arco), fondo plano, esquinas vivas en todas partes. El chavetero es más ancho y profundo que
+  la chaveta por una holgura igual al hueco de la ranura; la ranura y la banda exterior se interrumpen en sus lados.
+  Comprobado con recorte ×4 en oscuro y claro y a 48 px (`docs/assets/brand/review/final-check.png`).
+- **Trazos a 128 px**: el más fino mide 1,56 px (≥ 1 px, con `assert` en el script).
+- **Cambio sobre lo pedido (a revisar)**: Julián pidió el anillo liso por debajo de 48 px, pero a 48 px el hueco de la
+  ranura mide 0,58 px y se empasta en gris. El umbral queda en **96 px** (1,17 px de trazo mínimo); entre 48 y 95 px se
+  usa el anillo liso con la misma chaveta (`symbol-plain-*`, `logo-plain-*`).
+- **Ámbar en claro**: #BD8200 para el símbolo y los gráficos (el más vivo con ≥ 3:1: 3,1:1 sobre #F6F7F9); #B07800 solo
+  para líneas finas y texto grande (3,8:1 sobre blanco: no llega a 4,5:1 para texto normal, documentado). Test añadido.
+- **Wordmark**: chaveta de la última "o" con corrección óptica (1,15 × 0,75 asta en vez de 0,82 × 0,55 escalado).
+- **Lockup**, tres reglas en unidades de k = ancho de la chaveta, con diagrama `lockup-rules.svg`: el agujero del
+  anillo = la "o" (línea base y altura x); separación 2k; margen de protección 2k.
+- Favicon (`favicon.svg` claro/oscuro, `.ico`, 16/32 px) y `apple-touch-icon.png`; logo y favicon en la documentación.
+- Banner y social preview regenerados con el logo final. Se borraron los SVG de las variantes y fuentes descartadas
+  (`preview.png` y `preview-acabados.png` quedan como registro de la elección).
+
+**README v1** (inglés) y `docs/README.es.md`, en el orden acordado: banner (logo + frase) con `<picture>`, badges,
+**cuadrícula 2×2** ("What do you get?", "Does it warn in time?", "Which part is failing?", "Can you trust the
+alarms?"; figuras propias de 960×720, < 100 KB, `<picture>` oscuro/claro, enlace a la versión completa, pies en
+español en la versión es), problema, cómo funciona (Mermaid), qué lo diferencia, quickstart con la demo de la CLI,
+ejemplos, resultados (veredictos con la regla vigente), datos sanos (S9, en su sección), arquitectura (Mermaid),
+limitaciones, drones, hoja de ruta, contribuir/licencia/cita/documentación.
+- `scripts/check_readme.py` comprueba también `srcset`, `href` y los textos alternativos: enlaces e imágenes existen y
+  todos los números están en BENCHMARK.md (un "unos 75 h" se cambió por el 74,7 h exacto).
+- **Capturas de revisión** (`docs/assets/review/readme-grid-{390,1012}-{dark,light}.png`, con el CSS de GitHub): en
+  escritorio la cuadrícula se ve bien; en móvil (390 px) cabe sin scroll, pero cada figura mide ~105 px y el texto de
+  los ejes se lee mal (se ve la forma y el color; al tocar se abre la completa). El primer intento a 390 px no fue
+  válido (Edge sin interfaz no baja de ~500 px de ventana); se rehízo con zoom 2× sobre 780 px.
+- Los badges de CI y Docs no se ven sin sesión mientras el repositorio sea privado.
+
+**Calidad**: ruff, mypy --strict y 111 tests en verde; `mkdocs build --strict` y `scripts/check_readme.py` en verde.
+
+**CI**: CI_PLACEHOLDER
+
+**Decisiones pendientes para Julián**
+1. Umbral del anillo liso: 96 px en vez de 48 px (motivo arriba). ¿De acuerdo?
+2. Cuadrícula en móvil: ¿la dejamos así o hacemos versiones "móvil" con aún menos texto (GitHub no permite cambiar la
+   tabla según el ancho)?
+3. Al hacerlo público (Paso 14): activar Pages y subir `social-preview.png` en Settings → Social preview.
+
+**Siguiente paso**: Paso 12 del plan maestro (reproducción desde cero, auditoría de código y congelación de funciones).
+
+---
+
 ## 2026-11-26 · Paso 11, acabados del anillo b · **REVISAR** (Julián elige acabado)
 
 Elección de Julián: **símbolo b (anillo medio, muesca de chavetero) + wordmark Space Grotesk**. Pide un acabado de

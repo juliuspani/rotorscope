@@ -22,6 +22,21 @@ reevalúa (los datos del run_id no cambian).
 | `candidates/s9_false_alarms.png` | `python -m rotorscope.bench.final --step s9` (fig_false_alarms; `--step s9 --replot` la rehace desde metrics.json) | S9 · commit 6042956 | ¿Cuántos datos sanos necesita una máquina nueva? Falsas alarmas reales frente a datos sanos de aprendizaje, por banco, con lo prometido (α = 5 %) y los puntos no alcanzables |
 | `candidates/s9_detection.png` | igual (fig_detection) | S9 · commit 6042956 | Detección con 8 s sanos en Ottawa y antelación del aviso mantenido en IMS frente a horas de aprendizaje |
 
+## Identidad final (Paso 11, cerrada el 2026-11-26) y README v1
+
+Elección de Julián: anillo b + acabado "ranura mecanizada" + Space Grotesk. Reglas, paleta y usos en `brand/BRAND.md`.
+
+| Archivo | Script que la genera | run_id | Notas |
+|---|---|---|---|
+| `brand/symbol-{dark,light}.svg`, `brand/symbol-plain-{dark,light}.svg`, `brand/symbol-small-{dark,light}.svg` | `scripts/make_brand.py` | — | símbolo final con ranura (≥ 96 px), liso (48–95 px) y small (16–32 px) |
+| `brand/wordmark-{dark,light}.svg`, `brand/logo-{dark,light}.svg`, `brand/logo-plain-{dark,light}.svg` | `scripts/make_brand.py` | — | wordmark con chaveta óptica; logo con las reglas de alineación, separación (2k) y margen (2k) |
+| `brand/favicon.svg`, `brand/favicon-{16,32}.png`, `brand/favicon.ico`, `brand/apple-touch-icon.png` | `scripts/make_brand.py` | — | versión small; el .svg cambia de color con el tema |
+| `brand/lockup-rules.svg` | `scripts/make_brand.py` | — | diagrama de las tres reglas del logo (BRAND.md) |
+| `brand/banner-{dark,light}.svg`, `brand/social-preview.png` | `scripts/make_brand_art.py` | CWRU (desarrollo) + recorte de Ottawa | regenerados con el logo final |
+| `brand/review/final-check.png` | `scripts/check_brand.py` | — | chaveta ×4, 512/128/48/32 px y logo a 24/32 px de altura x, oscuro y claro |
+| `figures/grid/{report,ims,envelope,false_alarms}-{dark,light}-{en,es}.png` | `scripts/make_figures.py` (grid_*) | informe del ejemplo 01; S5; dev (CWRU OR021); S3 | cuadrícula 2×2 del README: 960×720, letra grande |
+| `review/readme-grid-{390,1012}-{dark,light}.png` | Edge sin interfaz sobre la cabecera del README con el CSS de GitHub (github-markdown-css) | — | revisión de la cuadrícula en móvil (390 px, 2×) y escritorio (1012 px) |
+
 ## Identidad visual (Paso 11, segunda versión: "keyphasor") y figuras finales
 
 Paleta de `src/rotorscope/palette.py`: grafito frío (#111418, #1B2026, #3A424C, #E8EBEF, #9AA3AD) y ámbar #F2A900 como

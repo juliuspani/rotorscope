@@ -23,7 +23,7 @@ from rotorscope.io import Recording  # noqa: E402
 # Paleta clara de rotorscope.palette. Regla de color: ámbar (BRAND) = marcadores de la marca y frecuencias de fallo;
 # rojo (ALARM_RED) = alarma; gris = abstención; el resto, neutros (INK > GREY > LIGHT).
 _P = palette.LIGHT
-BRAND = _P["brand"]
+BRAND = _P["brand_line"]  # en figuras el ámbar marca líneas finas
 INK = _P["text"]
 ACCENT = INK  # serie principal: neutra (el color queda para la marca, el fallo y la alarma)
 GREY = _P["text2"]

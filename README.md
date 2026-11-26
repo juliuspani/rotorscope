@@ -1,7 +1,4 @@
-# Rotorscope
-
-**Rotating-machinery diagnostics that know their limits: alarms calibrated against the machine's own healthy history,
-physical evidence, explicit abstention.**
+<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/banner-dark.svg"><img src="docs/assets/brand/banner-light.svg" alt="Rotorscope — Rotating-machinery diagnostics that know their limits: alarms calibrated against the machine's own healthy history, physical evidence, explicit abstention." width="100%"></picture></h1>
 
 [![CI](https://github.com/juliuspani/rotorscope/actions/workflows/ci.yml/badge.svg)](https://github.com/juliuspani/rotorscope/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -11,11 +8,16 @@ physical evidence, explicit abstention.**
 [Español](docs/README.es.md) · [Documentation](docs/index.md) · [Benchmark](BENCHMARK.md) ·
 [Model card](MODEL_CARD.md) · [Benchmark card](BENCHMARK_CARD.md)
 
-<p align="center"><img src="docs/assets/demo/report_en.png" width="720"
-alt="Real Rotorscope report: Ottawa bearing 1, alarm YES, part unknown (abstention), reduced-detector warning"></p>
-
-*A real report (example 01, Ottawa bearing 1 with an inner-race fault): the alarm is raised, but Rotorscope says "I
-don't know" which part is failing, because with this geometry the defect lines coincide with the shaft rotation.*
+<table>
+<tr>
+<td width="50%" align="center"><a href="docs/assets/demo/report_en.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/figures/grid/report-dark-en.png"><img src="docs/assets/figures/grid/report-light-en.png" alt="A real HTML report: alarm YES, and an honest “I don't know” about the part" width="100%"></picture></a><br><sub><b>What do you get?</b></sub></td>
+<td width="50%" align="center"><a href="docs/assets/figures/ims_run_to_failure.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/figures/grid/ims-dark-en.png"><img src="docs/assets/figures/grid/ims-light-en.png" alt="IMS run to failure: similarity to the healthy machine drops below the alarm limit 74.7 h before the end" width="100%"></picture></a><br><sub><b>Does it warn in time?</b></sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><a href="docs/assets/figures/envelope_bpfo.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/figures/grid/envelope-dark-en.png"><img src="docs/assets/figures/grid/envelope-light-en.png" alt="Envelope spectrum of CWRU OR021 with the outer-race (BPFO) peaks marked" width="100%"></picture></a><br><sub><b>Which part is failing?</b></sub></td>
+<td width="50%" align="center"><a href="docs/assets/figures/validity_fpr_vs_alpha.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/figures/grid/false_alarms-dark-en.png"><img src="docs/assets/figures/grid/false_alarms-light-en.png" alt="Promised versus real false alarms on 15 healthy Ottawa bearings" width="100%"></picture></a><br><sub><b>Can you trust the alarms?</b></sub></td>
+</tr>
+</table>
 
 ## The problem
 
@@ -110,22 +112,13 @@ protocol.
 | Paderborn | the best detector was the envelope (SK band): AUROC 0.94 [0.80; 1.00] on real damage, with 0.00 false alarms per measurement |
 | Identification (Ottawa) | answers in 0.33 [0.13; 0.53] of faults, correct in 0.60 [0.00; 0.91] of those |
 
-<table><tr>
-<td><img src="docs/assets/figures/validity_fpr_vs_alpha.png" alt="Promised vs real false alarms on Ottawa"></td>
-<td><img src="docs/assets/figures/risk_coverage.png" alt="Risk-coverage curve of the identification with abstention"></td>
-</tr></table>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/figures/risk_coverage.png"><img src="docs/assets/figures/risk_coverage-light.png" alt="Risk-coverage: saying “I don't know” reduces wrong answers (Ottawa, 15 bearings)" width="480"></picture></p>
 
-<p align="center"><img src="docs/assets/figures/envelope_bpfo.png" width="760"
-alt="Envelope spectrum of CWRU OR021 with the outer-race lines (BPFO) 1-3x"></p>
-<p align="center"><img src="docs/assets/figures/ims_run_to_failure.png" width="760"
-alt="IMS run to failure: conformal p-value over time for the 4 failing bearings"></p>
-
-*Figures are in Spanish, the project's working language. The envelope spectrum uses CWRU, the development dataset.*
+*The grid figures above are in English and link to their full-size versions, which are in Spanish (the project's working language). The envelope spectrum uses CWRU, the development dataset.*
 
 ## How much healthy data does a new machine need?
 
-<p align="center"><img src="docs/assets/figures/s9_healthy_data.png" width="900"
-alt="False alarms vs healthy data used to learn, Ottawa, Paderborn and IMS"></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/figures/s9_healthy_data.png"><img src="docs/assets/figures/s9_healthy_data-light.png" alt="False alarms vs healthy data used to learn, Ottawa, Paderborn and IMS" width="900"></picture></p>
 
 - **Default detector (combined)**: at least **24 s** of healthy signal from that machine and condition, just to be
   *able* to alarm at α = 5 %. No rig with ≥ 10 machines had that much, so we cannot yet say how much it needs for

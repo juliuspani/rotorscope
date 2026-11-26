@@ -99,21 +99,14 @@ def ridges(sp: list[dict[str, Any]], x0: float, y0: float, w: float, h: float, p
     return "".join(parts)
 
 
-def lockup(pal: dict[str, str], variant: str, font: str, size: float, x: float, y: float) -> tuple[str, float]:
-    """Símbolo + wordmark; `size` = diámetro del símbolo; (x, y) = esquina superior izquierda. Devuelve (svg, ancho)."""
-    v = mb.VARIANTS[variant]
-    ring, notch = mb.ring_paths(mb.GRID / 2, mb.GRID / 2, v)
-    k_sym = size / (2 * v.r)
-    off = mb.GRID / 2 - v.r
-    sym = (f'<g transform="translate({x - off * k_sym:.2f} {y - off * k_sym:.2f}) scale({k_sym:.4f})">'
-           f'<path fill="{pal["text"]}" d="{ring}"/><path fill="{pal["brand"]}" d="{notch}"/></g>')
-    neutral, amber, w_wm, _h, xh, base = mb.wordmark_paths(font, mb.VARIANTS[variant])
-    k = 0.56 * size / xh
-    wx = x + size * 1.28
-    wy = y + size / 2 + xh * k / 2 - base * k  # el centro de la altura x, al centro del símbolo
-    wm = (f'<g transform="translate({wx:.2f} {wy:.2f}) scale({k:.5f})"><path fill="{pal["text"]}" d="{neutral}"/>'
-          f'<path fill="{pal["brand"]}" d="{amber}"/></g>')
-    return sym + wm, size * 1.28 + w_wm * k
+def lockup(pal: dict[str, str], size: float, x: float, y: float) -> tuple[str, float]:
+    """Logo final (reglas de BRAND.md) con el símbolo de `size` px de diámetro; (x, y) = esquina superior izquierda de
+    la caja de tinta. Por debajo de PLAIN_BELOW_PX, anillo liso. Devuelve (svg, ancho)."""
+    lk = mb.lockup_paths(size < mb.PLAIN_BELOW_PX)
+    sc = size / lk.sym_size
+    g = f'<g transform="translate({x:.2f} {y - lk.y0 * sc:.2f}) scale({sc:.5f})">'
+    return (f'{g}<g fill="{pal["text"]}">{lk.body}</g><g fill="{pal["brand"]}">{lk.amber}</g></g>',
+            lk.width * sc)
 
 
 def text_block(lines: list[str], font: str, px: float, x: float, y: float, color: str, lead: float = 1.45) -> str:
@@ -133,16 +126,16 @@ def canvas(w: int, h: int, pal: dict[str, str], body: str, title: str) -> str:
             f'<title>{title}</title><rect width="{w}" height="{h}" fill="{pal["bg"]}"/>{grid}{body}</svg>\n')
 
 
-def banner(sp: list[dict[str, Any]], pal: dict[str, str], variant: str, font: str) -> str:
+def banner(sp: list[dict[str, Any]], pal: dict[str, str], font: str = mb.FONT) -> str:
     w, h = 1280, 320
-    lk, _ = lockup(pal, variant, font, 64, 56, 70)
+    lk, _ = lockup(pal, 84, 56, 60)
     tag = text_block(TAGLINE, font, 17, 58, 196, pal["text2"])
-    return canvas(w, h, pal, ridges(sp, 640, 18, 600, h - 30, pal) + lk + tag, "Rotorscope")
+    return canvas(w, h, pal, ridges(sp, 740, 18, 500, h - 30, pal) + lk + tag, "Rotorscope")
 
 
-def social(sp: list[dict[str, Any]], pal: dict[str, str], variant: str, font: str) -> str:
+def social(sp: list[dict[str, Any]], pal: dict[str, str], font: str = mb.FONT) -> str:
     w, h = 1280, 640
-    lk, _ = lockup(pal, variant, font, 96, 80, 96)
+    lk, _ = lockup(pal, 120, 80, 80)
     tag = text_block(TAGLINE, font, 26, 82, 262, pal["text2"])
     return canvas(w, h, pal, ridges(sp, 80, 400, 1120, 230, pal) + lk + tag, "Rotorscope")
 
@@ -205,12 +198,12 @@ def preview(sp: list[dict[str, Any]], variant: str, font: str) -> None:
             y += wm.height + 30
         label(f"Banner del README (variante {variant}, {font})", y)
         y += 40
-        b = png(banner(sp, pal, variant, font), 1160)
+        b = png(banner(sp, pal), 1160)
         im.alpha_composite(b, (40, int(y)))
         y += b.height + 30
         label("Social preview (1280 × 640)", y)
         y += 40
-        so = png(social(sp, pal, variant, font), 580)
+        so = png(social(sp, pal), 580)
         im.alpha_composite(so, (40, int(y)))
         fig = Image.open(ROOT / "docs" / "assets" / "figures" /
                          f"validity_fpr_vs_alpha{'' if theme == 'dark' else '-light'}.png").convert("RGBA")
@@ -288,9 +281,9 @@ def main() -> None:
         return
     sp = spectra()
     for theme, pal in THEMES.items():
-        (OUT / f"banner-{theme}.svg").write_text(banner(sp, pal, a.symbol, a.font), encoding="utf-8")
-    png(social(sp, DARK, a.symbol, a.font), 1280).convert("RGB").save(OUT / "social-preview.png", optimize=True)
-    preview(sp, a.symbol, a.font)
+        (OUT / f"banner-{theme}.svg").write_text(banner(sp, pal), encoding="utf-8")
+    png(social(sp, DARK), 1280).convert("RGB").save(OUT / "social-preview.png", optimize=True)
+    # preview.png y preview-acabados.png son el registro de las elecciones de Julián: no se regeneran.
     for f in sorted(OUT.glob("*.*")):
         print(f"{f.name}: {f.stat().st_size / 1024:.0f} KB")
 

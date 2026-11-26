@@ -179,6 +179,60 @@ def finish_symbol(finish: str, theme: str, ink: str, amber: str, v: Variant | No
             f'aria-label="Rotorscope"><title>Rotorscope</title>{paths}</svg>\n')
 
 
+# ---------------------------------------------------------------------- símbolo FINAL (b + ranura, Paso 11)
+# Elección de Julián: anillo b + acabado "ranura mecanizada" + Space Grotesk. La muesca es una CHAVETA encajada en su
+# chavetero: lados paralelos y simétricos respecto al eje radial de la 1 en punto, cara exterior a ras del círculo
+# exterior (el mismo arco), fondo plano y esquinas vivas en todas partes. El chavetero es más ancho y profundo que la
+# chaveta por una holgura igual al hueco de la ranura, así se lee como una pieza encajada y no como un rectángulo
+# encima; la ranura y la banda exterior se interrumpen en los lados del chavetero.
+FINAL = VARIANTS["b"]
+CLEARANCE = GROOVE_GAP  # holgura chaveta–chavetero = hueco de la ranura (× D)
+PLAIN_BELOW_PX = 96  # por debajo, anillo liso. Julián pidió 48, pero a 48 px el hueco de la ranura mide 0,58 px y
+# se empasta en gris (review/final-check.png); el trazo mínimo llega a 1 px a 82 px → umbral redondo de 96 px.
+FONT = "space-grotesk"
+WM_KEY = Notch(1.15, 0.75)  # chaveta de la última "o", en múltiplos del asta de la "o" (corrección óptica, ver abajo)
+LOCKUP_GAP_K = 2.0  # separación símbolo–wordmark, en anchos de chaveta (k)
+CLEAR_SPACE_K = 2.0  # margen de protección alrededor del logo, en k
+
+
+def key_path(cx: float, cy: float, r_o: float, h: float, y_b: float) -> str:
+    """Chaveta: |x| ≤ h, de y_b (fondo plano) al círculo exterior (cara a ras, mismo arco)."""
+    u = (math.sin(ANGLE), -math.cos(ANGLE))
+    t = (math.cos(ANGLE), math.sin(ANGLE))
+
+    def p(x: float, y: float) -> str:
+        return f"{f(cx + x * t[0] + y * u[0])} {f(cy + x * t[1] + y * u[1])}"
+
+    y_o = math.sqrt(r_o**2 - h**2)
+    return f"M{p(-h, y_o)}A{f(r_o)} {f(r_o)} 0 0 1 {p(h, y_o)}L{p(h, y_b)}L{p(-h, y_b)}Z"
+
+
+def final_paths(plain: bool = False) -> tuple[str, str]:
+    """(cuerpo, chaveta) del símbolo final en la rejilla de 64. plain=True: anillo liso para < 48 px."""
+    c, v = GRID / 2, FINAL
+    r_o, r_i, d = v.r, v.r - v.t, 2 * v.r
+    h, y_b = v.notch.w / 2, v.r - v.notch.depth
+    if plain:
+        return band_path(c, c, r_i, r_o, h, y_b), key_path(c, c, r_o, h, y_b)
+    g = CLEARANCE * d
+    h_s, y_s = h + g, y_b - g  # chavetero = chaveta + holgura en los lados y en el fondo
+    r_g2 = r_o - GROOVE_BAND * d
+    r_g1 = r_g2 - GROOVE_GAP * d
+    body = band_path(c, c, r_g2, r_o, h_s, y_s) + band_path(c, c, r_i, r_g1, h_s, y_s)
+    return body, key_path(c, c, r_o, h, y_b)
+
+
+def min_feature_px(size_px: float) -> float:
+    """Trazo o hueco más fino del símbolo final (ranura, banda exterior, holgura) a `size_px` de lado."""
+    d = 2 * FINAL.r
+    return min(GROOVE_GAP * d, GROOVE_BAND * d, CLEARANCE * d) * size_px / GRID
+
+
+def final_symbol(ink: str, amber: str, plain: bool = False) -> str:
+    body, key = final_paths(plain)
+    return svg(GRID, GRID, ink, amber, body, key)
+
+
 # ------------------------------------------------------------------------------------------------- wordmark
 @cache
 def _font(key: str, weight: int = WEIGHT) -> tuple[bytes, Any]:
@@ -241,8 +295,14 @@ def wordmark(key: str, notch_variant: Variant, ink: str, amber: str) -> tuple[st
     return svg(width, height, ink, amber, neutral, amber_d), width, height, x_height
 
 
-def wordmark_paths(key: str, notch_variant: Variant) -> tuple[str, str, float, float, float, float]:
-    """(trazado neutro, trazado ámbar, ancho, alto, altura x, línea base) del wordmark en unidades de la fuente."""
+def wordmark_paths(key: str, notch_variant: Variant, optical: bool = False,
+                   ) -> tuple[str, str, float, float, float, float]:
+    """(trazado neutro, trazado ámbar, ancho, alto, altura x, línea base) del wordmark en unidades de la fuente.
+
+    optical=True (wordmark final): la chaveta de la última "o" NO es el chavetero del símbolo escalado (0,82 × 0,55
+    asta), sino WM_KEY = 1,15 × 0,75 asta: con la "o" a 24–32 px de altura x el asta mide unos 4–5 px, y la chaveta
+    escalada se quedaría en ~2 px de profundidad (se empasta); agrandada se lee como en el símbolo. Sin holgura: a ese
+    tamaño sería subpíxel."""
     from fontTools.pens.svgPathPen import SVGPathPen
     from fontTools.pens.transformPen import TransformPen
 
@@ -270,8 +330,10 @@ def wordmark_paths(key: str, notch_variant: Variant) -> tuple[str, str, float, f
         if ch == "o":
             r = d_o / 2
             cx, cy = x + lsb + r, baseline - (oy0 + r)
-            v = Variant("o", r, stroke, Notch(notch_variant.notch.w * stroke / notch_variant.t,
-                                               notch_variant.notch.depth * stroke / notch_variant.t))
+            notch = (Notch(WM_KEY.w * stroke, WM_KEY.depth * stroke) if optical else
+                     Notch(notch_variant.notch.w * stroke / notch_variant.t,
+                           notch_variant.notch.depth * stroke / notch_variant.t))
+            v = Variant("o", r, stroke, notch)
             ring, nd = ring_paths(cx, cy, v, notched=(i == last_o))
             neutral.append(ring)
             amber_d = nd or amber_d
@@ -288,21 +350,161 @@ def wordmark_paths(key: str, notch_variant: Variant) -> tuple[str, str, float, f
     return "".join(neutral), amber_d, width, height, float(x_height), baseline
 
 
+# ------------------------------------------------------------------------------------------------- lockup
+@dataclass(frozen=True)
+class Lockup:
+    """Logo final en unidades de la fuente: símbolo + wordmark con las reglas de BRAND.md."""
+
+    body: str  # cuerpo del símbolo + letras (neutro)
+    amber: str  # chaveta del símbolo + chaveta de la última "o"
+    width: float
+    y0: float  # caja de tinta: y mínima…
+    y1: float  # …y máxima
+    k: float  # ancho de la chaveta del símbolo (unidad de las reglas)
+    baseline: float
+    x_height: float
+    sym_size: float  # diámetro exterior del símbolo
+
+
+def lockup_paths(plain_symbol: bool = False) -> Lockup:
+    """Reglas del lockup (BRAND.md):
+    1. alineación óptica: el AGUJERO del anillo mide lo mismo que la "o" del wordmark (altura x + desbordamiento) y
+       comparte su centro, así el anillo apoya en la línea base y la altura x como una "o" grande;
+    2. separación símbolo–primera letra (tinta) = LOCKUP_GAP_K · k, con k = ancho de la chaveta del símbolo;
+    3. margen de protección = CLEAR_SPACE_K · k alrededor de la caja de tinta (lo dibuja BRAND.md)."""
+    _, font = _font(FONT)
+    gs, cmap = font.getGlyphSet(), font.getBestCmap()
+    (_ox0, oy0, _ox1, oy1), *_ = _contour_boxes(gs, cmap[ord("o")])
+    r_lsb = _contour_boxes(gs, cmap[ord("r")])[0][0]
+    neutral, amber, w_wm, h_wm, xh, base = wordmark_paths(FONT, FINAL, optical=True)
+    d_o = oy1 - oy0
+    s = (d_o / 2) / (FINAL.r - FINAL.t)  # rejilla → unidades de la fuente
+    cy = base - (oy0 + d_o / 2)  # centro de la "o" (y hacia abajo)
+    k = FINAL.notch.w * s
+    size = 2 * FINAL.r * s
+    off = (GRID / 2 - FINAL.r) * s  # margen de la rejilla alrededor del anillo
+    body_s, key_s = final_paths(plain_symbol)
+    g_sym = f'<g transform="translate({f(-off)} {f(cy - GRID / 2 * s)}) scale({s:.5f})">'
+    x_wm = size + LOCKUP_GAP_K * k - r_lsb
+    y0, y1 = min(0.0, cy - size / 2), max(h_wm, cy + size / 2)
+    body = (f'{g_sym}<path d="{body_s}"/></g><g transform="translate({f(x_wm)} 0)"><path d="{neutral}"/></g>')
+    amb = f'{g_sym}<path d="{key_s}"/></g><g transform="translate({f(x_wm)} 0)"><path d="{amber}"/></g>'
+    return Lockup(body, amb, x_wm + w_wm, y0, y1, k, base, float(xh), size)
+
+
+def logo_svg(ink: str, amber: str, plain: bool = False) -> str:
+    """Logo final; plain=True para usarlo con el símbolo por debajo de PLAIN_BELOW_PX."""
+    lk = lockup_paths(plain)
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 {f(lk.y0)} {f(lk.width)} {f(lk.y1 - lk.y0)}" '
+            f'role="img" aria-label="Rotorscope"><title>Rotorscope</title><g fill="{ink}">{lk.body}</g>'
+            f'<g fill="{amber}">{lk.amber}</g></svg>\n')
+
+
+def rules_svg() -> str:
+    """Diagrama de las tres reglas del lockup (fondo claro), para BRAND.md."""
+    from rotorscope.palette import LIGHT as P
+
+    lk = lockup_paths()
+    k, m = lk.k, CLEAR_SPACE_K * lk.k
+    pad = 2.6 * k  # sitio para las etiquetas fuera del margen de protección
+    x0, y0 = -m - pad * 0.3, lk.y0 - m - pad
+    w, h = lk.width + 2 * m + pad * 0.3 + 6 * k, (lk.y1 - lk.y0) + 2 * m + pad + 4.6 * k
+    sw = k * 0.06
+
+    def label(txt: str, x: float, y: float, size: float = 0.9) -> str:
+        d, _w, upem = text_paths(FONT, txt, 400)
+        sc = size * k / upem
+        return f'<g transform="translate({f(x)} {f(y)}) scale({sc:.5f})"><path fill="{P["text2"]}" d="{d}"/></g>'
+
+    def line(xa: float, ya: float, xb: float, yb: float, color: str, dash: bool = True) -> str:
+        da = f' stroke-dasharray="{f(k * 0.3)} {f(k * 0.2)}"' if dash else ""
+        return (f'<path d="M{f(xa)} {f(ya)}L{f(xb)} {f(yb)}" stroke="{color}" stroke-width="{f(sw)}" '
+                f'fill="none"{da}/>')
+
+    base, top_x = lk.baseline, lk.baseline - lk.x_height
+    sym_r = lk.sym_size
+    first_ink = lk.sym_size + LOCKUP_GAP_K * k
+    g = [f'<rect x="{f(x0)}" y="{f(y0)}" width="{f(w)}" height="{f(h)}" fill="{P["bg"]}"/>',
+         # 3. margen de protección
+         f'<rect x="{f(-m)}" y="{f(lk.y0 - m)}" width="{f(lk.width + 2 * m)}" height="{f(lk.y1 - lk.y0 + 2 * m)}" '
+         f'fill="none" stroke="{P["text2"]}" stroke-width="{f(sw)}" stroke-dasharray="{f(k * 0.3)} {f(k * 0.2)}"/>',
+         label(f"3 · margen de protección = {CLEAR_SPACE_K:g}k", -m, lk.y0 - m - 0.5 * k),
+         # 1. alineación: línea base y altura x
+         line(-m, base, lk.width + m, base, P["text"]), line(-m, top_x, lk.width + m, top_x, P["text"]),
+         label("línea base", lk.width + m + 0.3 * k, base + 0.3 * k, 0.75),
+         label("altura x", lk.width + m + 0.3 * k, top_x + 0.3 * k, 0.75),
+         f'<g fill="{P["text"]}">{lk.body}</g><g fill="{P["brand"]}">{lk.amber}</g>',
+         # 2. separación símbolo–wordmark
+         line(sym_r, lk.y1 + 0.7 * k, first_ink, lk.y1 + 0.7 * k, P["text"], dash=False),
+         line(sym_r, lk.y1 + 0.3 * k, sym_r, lk.y1 + 1.1 * k, P["text"], dash=False),
+         line(first_ink, lk.y1 + 0.3 * k, first_ink, lk.y1 + 1.1 * k, P["text"], dash=False),
+         label(f"2 · separación = {LOCKUP_GAP_K:g}k", first_ink + 0.4 * k, lk.y1 + 1.0 * k, 0.75),
+         # unidad k: ancho de la chaveta
+         f'<rect x="{f(-m)}" y="{f(lk.y1 + m + 1.0 * k)}" width="{f(k)}" height="{f(k * 0.5)}" fill="{P["brand"]}"/>',
+         label("k = ancho de la chaveta del símbolo", -m + 1.4 * k, lk.y1 + m + 1.55 * k),
+         label("1 · el agujero del anillo = la «o»: apoya en la línea base y llega a la altura x",
+               first_ink, lk.y0 - m - 1.6 * k)]
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{f(x0)} {f(y0)} {f(w)} {f(h)}" role="img" '
+            f'aria-label="Reglas del logo de Rotorscope"><title>Reglas del logo de Rotorscope</title>'
+            f'{"".join(g)}</svg>\n')
+
+
+def favicon_svg() -> str:
+    """Favicon: versión small (anillo liso, rejilla de 16), con colores para pestaña clara y oscura."""
+    from rotorscope.palette import DARK, LIGHT
+
+    ring, key = ring_paths(8, 8, SMALL)
+    css = (f".b{{fill:{LIGHT['text']}}}.k{{fill:{LIGHT['brand']}}}"
+           f"@media (prefers-color-scheme:dark){{.b{{fill:{DARK['text']}}}.k{{fill:{DARK['brand']}}}}}")
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><style>{css}</style>'
+            f'<path class="b" d="{ring}"/><path class="k" d="{key}"/></svg>\n')
+
+
+def write_favicons() -> None:
+    import resvg_py
+    from PIL import Image
+
+    from rotorscope.palette import DARK, LIGHT
+
+    (OUT / "favicon.svg").write_text(favicon_svg(), encoding="utf-8")
+    small = symbol(SMALL, LIGHT["text"], LIGHT["brand"], 16.0)  # pestañas claras (lo más común)
+
+    def render(s: str, px: int) -> Any:
+        return Image.open(io.BytesIO(bytes(resvg_py.svg_to_bytes(svg_string=s, width=px)))).convert("RGBA")
+
+    for px in (16, 32):
+        render(small, px).save(OUT / f"favicon-{px}.png")
+    render(small, 48).save(OUT / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
+    touch = Image.new("RGBA", (180, 180), DARK["bg"])  # iOS: icono sobre grafito, símbolo con ranura (≥ 48 px)
+    touch.alpha_composite(render(final_symbol(DARK["text"], DARK["brand"]), 132), (24, 24))
+    touch.convert("RGB").save(OUT / "apple-touch-icon.png")
+
+
 def main() -> None:
     from rotorscope.palette import DARK, LIGHT
 
     OUT.mkdir(parents=True, exist_ok=True)
-    for old in [*OUT.glob("logo-*.svg"), *OUT.glob("mark-*.svg")]:  # identidad anterior (descartada)
+    obsolete = [*OUT.glob("symbol-[abc]-*.svg"), *OUT.glob("wordmark-*-*.svg")]  # variantes ya decididas
+    for old in obsolete:
         old.unlink()
+    assert min_feature_px(128) >= 1.0, f"a 128 px un trazo de la ranura mide {min_feature_px(128):.2f} px"
     for theme, pal in (("dark", DARK), ("light", LIGHT)):
-        for k, v in VARIANTS.items():
-            (OUT / f"symbol-{k}-{theme}.svg").write_text(symbol(v, pal["text"], pal["brand"]), encoding="utf-8")
+        (OUT / f"symbol-{theme}.svg").write_text(final_symbol(pal["text"], pal["brand"]), encoding="utf-8")
+        (OUT / f"symbol-plain-{theme}.svg").write_text(final_symbol(pal["text"], pal["brand"], plain=True),
+                                                       encoding="utf-8")
         (OUT / f"symbol-small-{theme}.svg").write_text(symbol(SMALL, pal["text"], pal["brand"], 16.0),
                                                        encoding="utf-8")
-        for key in FONT_FILES:
-            s, *_ = wordmark(key, VARIANTS["b"], pal["text"], pal["brand"])  # muesca de la variante elegida (b)
-            (OUT / f"wordmark-{key}-{theme}.svg").write_text(s, encoding="utf-8")
-    print("\n".join(sorted(p.name for p in OUT.glob("*.svg"))))
+        neutral, amber, w, h, *_ = wordmark_paths(FONT, FINAL, optical=True)
+        (OUT / f"wordmark-{theme}.svg").write_text(svg(w, h, pal["text"], pal["brand"], neutral, amber),
+                                                   encoding="utf-8")
+        (OUT / f"logo-{theme}.svg").write_text(logo_svg(pal["text"], pal["brand"]), encoding="utf-8")
+        (OUT / f"logo-plain-{theme}.svg").write_text(logo_svg(pal["text"], pal["brand"], plain=True), encoding="utf-8")
+    write_favicons()
+    (OUT / "lockup-rules.svg").write_text(rules_svg(), encoding="utf-8")
+    assert min_feature_px(PLAIN_BELOW_PX) >= 1.0
+    print(f"trazo mínimo de la ranura: {min_feature_px(128):.2f} px a 128 px, {min_feature_px(PLAIN_BELOW_PX):.2f} px "
+          f"a {PLAIN_BELOW_PX} px (umbral), {min_feature_px(48):.2f} px a 48 px (por eso, liso)")
+    print("\n".join(sorted(p.name for p in OUT.iterdir() if p.is_file())))
 
 
 if __name__ == "__main__":

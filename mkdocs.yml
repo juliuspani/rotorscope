@@ -7,9 +7,12 @@ docs_dir: docs
 strict: true
 exclude_docs: |
   assets/ASSETS.md
+  assets/brand/BRAND.md
   README.es.md
 theme:
   name: material
+  logo: assets/brand/symbol-plain-dark.svg
+  favicon: assets/brand/favicon.svg
   language: es
   features:
     - navigation.sections

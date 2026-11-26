@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = [ROOT / "README.md", ROOT / "docs" / "README.es.md"]
-LINK = re.compile(r"""(?:\]\(|src=")([^)"#\s]+)""")
+LINK = re.compile(r"""(?:\]\(|src="|srcset="|href=")([^)"#\s]+)""")
 NUM = re.compile(r"(?<![\w.,/-])\d+[.,]\d+(?![\w.,/])")
 # Cifras que no son resultados: versiones, intervalos de ventana y configuración (con su motivo).
 NOT_RESULTS = {"3.11", "3.12", "0.1", "0,1", "1.2.0"}
@@ -23,7 +23,7 @@ def prose(text: str) -> str:
     text = re.sub(r"```.*?```", "", text, flags=re.S)
     text = re.sub(r"`[^`]*`", "", text)
     text = re.sub(r"https?://\S+", "", text)
-    return re.sub(r"\]\([^)]*\)|src=\"[^\"]*\"", "", text)
+    return re.sub(r"\]\([^)]*\)|(?:src|srcset|href)=\"[^\"]*\"", "", text)  # el texto alternativo sí se comprueba
 
 
 def main() -> None:

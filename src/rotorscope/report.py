@@ -24,7 +24,7 @@ from rotorscope.api import Diagnosis  # noqa: E402
 
 # Paleta clara (rotorscope.palette). Regla de color: ámbar = frecuencias de fallo; rojo = alarma; gris = abstención.
 _P = palette.LIGHT
-BRAND, RED, INK, GREY, LINE = _P["brand"], _P["alarm"], _P["text"], _P["text2"], _P["line"]
+BRAND, RED, INK, GREY, LINE = _P["brand_line"], _P["alarm"], _P["text"], _P["text2"], _P["line"]
 DEFECT_STYLES = {"outer": "--", "inner": "-.", "ball": ":", "cage": (0, (6, 2, 1, 2, 1, 2))}  # todas en ámbar
 DEFECT_KEY = {"outer": "BPFO", "inner": "BPFI", "ball": "BSF", "cage": "FTF"}
 LANGS = ("en", "es")
