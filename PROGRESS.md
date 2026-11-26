@@ -41,7 +41,7 @@ limitaciones, drones, hoja de ruta, contribuir/licencia/cita/documentación.
 
 **Calidad**: ruff, mypy --strict y 111 tests en verde; `mkdocs build --strict` y `scripts/check_readme.py` en verde.
 
-**CI**: CI_PLACEHOLDER
+**CI**: `gh run list --limit 3` → CI en verde (run 45826999403), con ejemplos, documentación y comprobador del README; Docs se salta (repo privado).
 
 **Decisiones pendientes para Julián**
 1. Umbral del anillo liso: 96 px en vez de 48 px (motivo arriba). ¿De acuerdo?
