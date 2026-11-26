@@ -5,6 +5,36 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 
 ---
 
+## 2026-11-26 · Paso 11, acabados del anillo b · **REVISAR** (Julián elige acabado)
+
+Elección de Julián: **símbolo b (anillo medio, muesca de chavetero) + wordmark Space Grotesk**. Pide un acabado de
+pieza mecanizada, solo con formas planas (sin degradados, sombras ni brillos).
+
+- `scripts/make_brand.py`: `band_path` (corona circular exacta menos la ranura del chavetero: la atraviesa, le hace
+  una muesca de fondo plano o no la toca) y `finish_symbol` con tres acabados, grosores en fracción del diámetro D:
+  1. **ranura**: banda exterior de 0,06·D, hueco de 0,013·D y cuerpo; el chavetero corta la ranura;
+  2. **chaflán**: banda exterior de 0,035·D en otro tono (#B9C0C8 en oscuro, #48515C en claro); el chavetero la corta;
+  3. **doble filo**: filos de 0,02·D en los bordes exterior e interior en ese tono; el chavetero corta el exterior
+     (el interior queda por debajo del fondo del chavetero).
+- Por debajo de 48 px se usa el **anillo liso**. La versión small pasa a chavetero como b (rejilla de 16, anillo liso).
+- El wordmark lleva ahora la muesca de b; sus "o" siguen lisas.
+- Validación con resvg a 512, 128, 48 (con detalle) y 32 px (liso), en fondo oscuro y claro, más un recorte ×4 de la
+  muesca renderizado en vectorial a 2048 px: **`docs/assets/brand/preview-acabados.png`**.
+- No se ha tocado el README ni se ha cerrado el logo (banner y social preview siguen con la variante a hasta cerrar).
+
+**Calidad**: ruff, mypy --strict y 110 tests en verde.
+
+**CI**: CI_PLACEHOLDER
+
+**Decisiones pendientes para Julián**
+1. Acabado: ranura, chaflán o doble filo.
+2. Con eso: lockup final, favicon (anillo liso), banner y social preview con b + Space Grotesk, y el README con
+   `<picture>`.
+
+**Siguiente paso**: cerrar el logo con el acabado elegido y ponerlo en el README; después, Paso 12.
+
+---
+
 ## 2026-11-25 · Paso 11, identidad "keyphasor" (sustituye al logo cian) · **REVISAR** (Julián elige variante y fuente)
 
 Julián descartó el logo cian (rotor + onda) por demasiado literal. Encargo nuevo: una sola idea (la marca de

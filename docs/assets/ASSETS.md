@@ -35,6 +35,7 @@ marcadores de la marca y frecuencias de fallo; rojo = alarma; gris = abstención
 | `brand/wordmark-{geist,inter-tight,space-grotesk}-{dark,light}.svg` | `scripts/make_brand.py` | — | peso 500, a trazados, "o" construidas, muesca en la última; fuentes OFL en `brand/fonts/` |
 | `brand/banner-{dark,light}.svg`, `brand/social-preview.png` | `scripts/make_brand_art.py` | CWRU (desarrollo) + recorte de Ottawa de `examples/data` | espectros de envolvente reales; picos de avería en ámbar |
 | `brand/preview.png` | `scripts/make_brand_art.py` | — | hoja para elegir variante y fuente, en fondo oscuro y claro |
+| `brand/preview-acabados.png` | `scripts/make_brand_art.py --finishes` (geometría: `make_brand.finish_symbol`) | — | elección de Julián: variante b + Space Grotesk. 3 acabados del anillo b (ranura, chaflán, doble filo) a 512/128/48 px, anillo liso a 32 px, recorte ×4 de la muesca y wordmark; oscuro y claro |
 | `figures/*.png` (oscuras) y `figures/*-light.png` (claras) | `scripts/make_figures.py` | S2, S3, S5, S9 y dev (como abajo) | mismas figuras, paleta nueva |
 | `candidates/*.png` | copias de `results/*/fig_*.png` tras `bench.final --replot`, `--step s7 --replot`, `--step s9 --replot` y `bench.dev --replot` | los de cada paso (abajo) | paleta nueva; metrics.json y report.md sin cambios (comprobado por el replot) |
 | `candidates/report.png`, `candidates/report_es.png`, `demo/*` | `scripts/make_demo.py --report` / Edge sin interfaz sobre el ejemplo 01 | ejemplo 01 | informe y demo con la paleta nueva |

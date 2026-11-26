@@ -60,7 +60,7 @@ VARIANTS = {
     "b": Variant("b · anillo medio, muesca de chavetero", 30.0, 11.0, Notch(9.0, 6.0)),
     "c": Variant("c · anillo grueso, muesca pasante estrecha", 30.0, 14.0, Notch(7.0, 14.0)),
 }
-SMALL = Variant("small · 16–32 px", 7.5, 3.5, Notch(4.25, 3.5))  # rejilla de 16
+SMALL = Variant("small · 16–32 px", 7.5, 3.5, Notch(3.25, 2.0))  # rejilla de 16; chavetero como b, anillo liso
 
 
 def f(x: float) -> str:
@@ -109,6 +109,74 @@ def svg(w: float, h: float, ink: str, amber: str, neutral_d: str, amber_d: str, 
 def symbol(v: Variant, ink: str, amber: str, grid: float = GRID) -> str:
     ring, notch = ring_paths(grid / 2, grid / 2, v)
     return svg(grid, grid, ink, amber, ring, notch)
+
+
+# ------------------------------------------------------------------------- acabados del anillo b (Paso 11)
+# Solo formas planas: bandas concéntricas exactas, todas cortadas por el mismo chavetero. Grosores en fracción del
+# diámetro (D = 2R), así escalan con el símbolo. Por debajo de 48 px se usa el anillo liso (el detalle no se lee).
+FINISHES = {
+    "ranura": "ranura mecanizada: línea concéntrica fina separada por un hueco",
+    "chaflan": "chaflán: banda exterior fina en otro tono",
+    "doble-filo": "doble filo: filos finos en el borde exterior e interior, en otro tono",
+}
+GROOVE_BAND, GROOVE_GAP = 0.06, 0.013  # banda exterior (ranura) y hueco, × D
+CHAMFER = 0.035  # × D
+EDGE = 0.02  # × D
+TONE = {"dark": "#B9C0C8", "light": "#48515C"}  # tono "algo distinto" del cuerpo (#E8EBEF / #111418)
+
+
+def band_path(cx: float, cy: float, r1: float, r2: float, h: float, y_b: float) -> str:
+    """Corona circular [r1, r2] menos la ranura del chavetero (|x| ≤ h, y ≥ y_b en el marco de la muesca).
+
+    Tres casos exactos: la ranura atraviesa la corona (queda en C), le hace una muesca de fondo plano, o no la toca."""
+    u = (math.sin(ANGLE), -math.cos(ANGLE))
+    t = (math.cos(ANGLE), math.sin(ANGLE))
+
+    def p(x: float, y: float) -> str:
+        return f"{f(cx + x * t[0] + y * u[0])} {f(cy + x * t[1] + y * u[1])}"
+
+    def circle(r: float, sweep: int) -> str:
+        return (f"M{f(cx + r)} {f(cy)}A{f(r)} {f(r)} 0 1 {sweep} {f(cx - r)} {f(cy)}"
+                f"A{f(r)} {f(r)} 0 1 {sweep} {f(cx + r)} {f(cy)}Z")
+
+    y_o2 = math.sqrt(r2**2 - h**2)
+    y_o1 = math.sqrt(r1**2 - h**2)
+    if y_b >= y_o2:  # la ranura no llega a esta corona
+        return circle(r2, 1) + circle(r1, 0)
+    if y_b <= y_o1:  # la atraviesa: corona en C
+        return (f"M{p(h, y_o2)}A{f(r2)} {f(r2)} 0 1 1 {p(-h, y_o2)}L{p(-h, y_o1)}"
+                f"A{f(r1)} {f(r1)} 0 1 0 {p(h, y_o1)}Z")
+    return f"M{p(h, y_o2)}A{f(r2)} {f(r2)} 0 1 1 {p(-h, y_o2)}L{p(-h, y_b)}L{p(h, y_b)}Z" + circle(r1, 0)
+
+
+def finish_symbol(finish: str, theme: str, ink: str, amber: str, v: Variant | None = None) -> str:
+    """Símbolo b con el acabado `finish` (o liso si finish == "liso"): trazado del cuerpo, del tono y de la muesca."""
+    v = v or VARIANTS["b"]
+    c = GRID / 2
+    r_o, r_i, d = v.r, v.r - v.t, 2 * v.r
+    h, y_b = v.notch.w / 2, v.r - v.notch.depth
+    _, notch = ring_paths(c, c, v)
+    body, tone = "", ""
+    if finish == "liso":
+        body = band_path(c, c, r_i, r_o, h, y_b)
+    elif finish == "ranura":
+        r_g2 = r_o - GROOVE_BAND * d
+        r_g1 = r_g2 - GROOVE_GAP * d
+        body = band_path(c, c, r_g2, r_o, h, y_b) + band_path(c, c, r_i, r_g1, h, y_b)
+    elif finish == "chaflan":
+        r_c = r_o - CHAMFER * d
+        tone = band_path(c, c, r_c, r_o, h, y_b)
+        body = band_path(c, c, r_i, r_c, h, y_b)
+    elif finish == "doble-filo":
+        e = EDGE * d
+        tone = band_path(c, c, r_o - e, r_o, h, y_b) + band_path(c, c, r_i, r_i + e, h, y_b)
+        body = band_path(c, c, r_i + e, r_o - e, h, y_b)
+    else:
+        raise ValueError(finish)
+    paths = f'<path fill="{ink}" d="{body}"/>' + (f'<path fill="{TONE[theme]}" d="{tone}"/>' if tone else "")
+    paths += f'<path fill="{amber}" d="{notch}"/>'
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {f(GRID)} {f(GRID)}" role="img" '
+            f'aria-label="Rotorscope"><title>Rotorscope</title>{paths}</svg>\n')
 
 
 # ------------------------------------------------------------------------------------------------- wordmark
@@ -232,7 +300,7 @@ def main() -> None:
         (OUT / f"symbol-small-{theme}.svg").write_text(symbol(SMALL, pal["text"], pal["brand"], 16.0),
                                                        encoding="utf-8")
         for key in FONT_FILES:
-            s, *_ = wordmark(key, VARIANTS["a"], pal["text"], pal["brand"])
+            s, *_ = wordmark(key, VARIANTS["b"], pal["text"], pal["brand"])  # muesca de la variante elegida (b)
             (OUT / f"wordmark-{key}-{theme}.svg").write_text(s, encoding="utf-8")
     print("\n".join(sorted(p.name for p in OUT.glob("*.svg"))))
 

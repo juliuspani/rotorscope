@@ -227,11 +227,65 @@ def preview(sp: list[dict[str, Any]], variant: str, font: str) -> None:
     sheet.save(OUT / "preview.png", optimize=True)
 
 
+def preview_finishes(font: str) -> None:
+    """Hoja de acabados del anillo b: cada acabado a 512 y 128 px, la validación a 48 px (con detalle) y 32 px (anillo
+    liso), un recorte ×4 de la muesca (render vectorial a 2048 px) y el wordmark; en fondo oscuro y claro."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    font_bytes, _ = mb._font("space-grotesk", 400)
+
+    def lf(px: int) -> Any:
+        return ImageFont.truetype(io.BytesIO(font_bytes), px)
+
+    # zona de la muesca: centro a r = 27 sobre la dirección de la 1 en punto (rejilla de 64) → ×32 a 2048 px
+    cx = (mb.GRID / 2 + 27 * np.sin(mb.ANGLE)) * 32
+    cy = (mb.GRID / 2 - 27 * np.cos(mb.ANGLE)) * 32
+    box = (int(cx) - 256, int(cy) - 256, int(cx) + 256, int(cy) + 256)
+    width, row_h = 1900, 600
+    blocks = []
+    for theme in ("dark", "light"):
+        pal = THEMES[theme]
+        im = Image.new("RGBA", (width, 80 + row_h * len(mb.FINISHES)), pal["bg"])
+        d = ImageDraw.Draw(im)
+        d.text((30, 24), f"Acabados del anillo b · fondo {'oscuro' if theme == 'dark' else 'claro'} · wordmark {font}",
+               font=lf(28), fill=pal["text"])
+        plain = mb.finish_symbol("liso", theme, pal["text"], pal["brand"])
+        wm_svg, *_ = mb.wordmark(font, mb.VARIANTS["b"], pal["text"], pal["brand"])
+        wm = png(wm_svg, 520)
+        for i, (key, desc) in enumerate(mb.FINISHES.items()):
+            y = 80 + i * row_h
+            s = mb.finish_symbol(key, theme, pal["text"], pal["brand"])
+            d.text((30, y), f"{i + 1}. {desc}", font=lf(22), fill=pal["text"])
+            im.alpha_composite(png(s, 512), (30, y + 40))
+            im.alpha_composite(png(s, 128), (575, y + 40))
+            im.alpha_composite(png(s, 48), (575, y + 200))
+            im.alpha_composite(png(plain, 32), (640, y + 208))
+            for txt, yy in (("128 px", y + 172), ("48 px (con detalle)", y + 255), ("32 px (liso)", y + 275)):
+                d.text((575, yy), txt, font=lf(15), fill=pal["text2"])
+            zoom = png(s, 2048).crop(box)
+            im.alpha_composite(zoom, (790, y + 40))
+            d.rectangle((790, y + 40, 1301, y + 551), outline=pal["line"])
+            d.text((790, y + 558), "muesca ×4 (render vectorial a 2048 px)", font=lf(15), fill=pal["text2"])
+            im.alpha_composite(wm, (1350, int(y + 40 + 256 - wm.height / 2)))
+        blocks.append(im)
+    sheet = Image.new("RGB", (width, sum(b.height for b in blocks)))
+    yy = 0
+    for b in blocks:
+        sheet.paste(b, (0, yy))
+        yy += b.height
+    sheet.save(OUT / "preview-acabados.png", optimize=True)
+    print(f"preview-acabados.png: {(OUT / 'preview-acabados.png').stat().st_size / 1024:.0f} KB")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--symbol", default="a", choices=list(mb.VARIANTS))
+    ap.add_argument("--symbol", default="b", choices=list(mb.VARIANTS))
     ap.add_argument("--font", default="space-grotesk", choices=list(mb.FONT_FILES))
+    ap.add_argument("--finishes", action="store_true", help="Solo la hoja de acabados del anillo b.")
     a = ap.parse_args()
+    if a.finishes:
+        preview_finishes(a.font)
+        return
     sp = spectra()
     for theme, pal in THEMES.items():
         (OUT / f"banner-{theme}.svg").write_text(banner(sp, pal, a.symbol, a.font), encoding="utf-8")
