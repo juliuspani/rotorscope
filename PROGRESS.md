@@ -28,8 +28,9 @@ afecta a una cifra, así que ISSUES.md no tiene discrepancias de reproducción.
   sueltas), en inglés y español. `results/` rehechas con `--replot` (metrics.json y report.md sin cambios).
 - Capturas finales: `docs/assets/review/readme{,-es}-{390,1012}-*.png`, `informe-{pantalla,impresion}.png`.
 
-**Calidad**: ruff, mypy --strict, pytest (ver CI), `mkdocs build --strict`, `check_readme.py` y los tres ejemplos en
-verde.
+**Calidad**: ruff, mypy --strict, 118 tests, `mkdocs build --strict`, `check_readme.py` y los tres ejemplos en verde.
+
+**CI**: `gh run list --limit 3` → CI en verde (run 46018388627, commit 7d0f911); Docs se salta (repo privado).
 
 **Decisiones pendientes para Julián**
 1. Enviar `REVIEWER_PACKAGE.md` a 5–10 revisores y guardar las respuestas en `feedback/` (sin datos personales).
