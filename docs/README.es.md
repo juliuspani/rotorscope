@@ -101,13 +101,13 @@ veredicto original con su protocolo.
 | Paderborn | el mejor detector fue la envolvente (banda por SK): AUROC 0,94 [0,80; 1,00] en daño real, con 0,00 falsas alarmas por medición |
 | Identificación (Ottawa) | contesta en 0,33 [0,13; 0,53] de las averías y acierta en 0,60 [0,00; 0,91] de esas |
 
-<p align="center"><img src="assets/figures/risk_coverage.png" alt="Riesgo-cobertura: decir «no lo sé» reduce las respuestas equivocadas (Ottawa, 15 rodamientos)" width="480"></p>
+<p align="center"><img src="assets/figures/risk_coverage-es.png" alt="Riesgo-cobertura: decir «no lo sé» reduce las respuestas equivocadas (Ottawa, 15 rodamientos)" width="640"></p>
 
-*El espectro de envolvente usa CWRU, el conjunto de desarrollo; las figuras de la cuadrícula enlazan a su versión completa.*
+*El espectro de envolvente (vista C) usa CWRU, el conjunto de desarrollo. La documentación, la CLI y el informe están en inglés por defecto (el informe en español, con `--lang es`); los registros científicos (protocolos, tablas del benchmark y auditorías de datos) están en español.*
 
 ## ¿Cuántos datos sanos necesita una máquina nueva?
 
-<p align="center"><img src="assets/figures/s9_healthy_data.png" alt="Falsas alarmas frente a datos sanos de aprendizaje, Ottawa, Paderborn e IMS" width="900"></p>
+<p align="center"><img src="assets/figures/s9_healthy_data-es.png" alt="Falsas alarmas frente a datos sanos de aprendizaje, Ottawa, Paderborn e IMS" width="900"></p>
 
 - **Detector por defecto (combinado)**: al menos **24 s** de señal sana de esa máquina y condición, solo para
   *poder* alarmar con α = 5 %. Ningún banco con ≥ 10 máquinas tenía tanto, así que aún no sabemos cuánto necesita
@@ -185,4 +185,4 @@ plantilla de issue "Aportar datos".
   (CC BY 4.0). Paderborn es CC BY-NC 4.0: sus resultados no pueden apoyar un uso comercial sin permiso de sus autores
   ([DATA.md](../DATA.md)).
 - Cita: [CITATION.cff](../CITATION.cff).
-- Documentación (mkdocs-material): [docs/](index.md) — `uv sync --group docs && uv run mkdocs serve`.
+- Documentación (mkdocs-material, en inglés): [docs/](index.md) — `uv sync --group docs && uv run mkdocs serve`.

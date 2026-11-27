@@ -426,7 +426,7 @@ h2{break-after:avoid}
 def render_html(d: Diagnosis, lang: str = "en") -> str:
     """Informe HTML autocontenido (figuras embebidas en base64; sin recursos externos)."""
     if lang not in LANGS:
-        raise ValueError(f"Idioma '{lang}' no soportado: {', '.join(LANGS)}")
+        raise ValueError(f"Language '{lang}' not supported: {', '.join(LANGS)}")
     t = T[lang]
     today = dt.date.today().isoformat()
     alarm_txt = f'<span class="big {"yes" if d.alarm else "no"}">{t["yes"] if d.alarm else t["no"]}</span>'

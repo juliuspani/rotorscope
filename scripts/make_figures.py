@@ -1,14 +1,16 @@
-"""Figuras finales del README y la documentación (docs/assets/figures/), con la identidad visual de Rotorscope.
+"""Figuras sueltas del README y la documentación (docs/assets/figures/), dentro de la hoja de ensayo.
 
-Solo dibuja datos ya calculados en results/ (no reevalúa nada), salvo el espectro de envolvente, que se calcula con
-el mismo código de la API sobre el fichero de DESARROLLO de CWRU que ya usa results/dev (OR021, 0 HP). Normas de
-figuras de CLAUDE.md: título-pregunta, subtítulo con el contexto, ejes "nombre claro (técnico, %)", coma decimal.
+Solo dibujan datos ya calculados en results/ (no reevalúan nada). Cada figura va en su hoja (marco, letra con la
+chaveta, pregunta a la izquierda, línea de contexto y cajetín con logo: scripts/make_sheet.framed), en inglés (README
+y documentación) y en español (README.es). Normas de CLAUDE.md: pregunta, contexto y "cómo leerla"; ejes "nombre claro
+(técnico, %)"; leyenda en una línea sin caja fuera del área de datos. Las vistas B, C y D sueltas y la lámina A–D las
+dibuja make_sheet.main().
 
-Estilo "hoja de ensayo" (rotorscope.sheet): la misma hoja grafito en los dos temas de GitHub (una sola versión).
-Regla de color: ámbar = frecuencias de fallo; rojo = alarma; gris = abstención; el resto, neutros. La lámina A–D del
-README la dibuja scripts/make_sheet.py.
+- E · risk_coverage-{en,es}.png: riesgo-cobertura de la identificación con abstención (S2, Ottawa).
+- F · s9_healthy_data-{en,es}.png: falsas alarmas frente a datos sanos de aprendizaje (S9).
+- G · ims_run_to_failure-{en,es}.png: p-valor del combinado hasta el fallo, 4 rodamientos que fallan (S5).
 
-Uso: uv run python scripts/make_figures.py            (el espectro necesita data/cwru; si falta, se omite)
+Uso: uv run --group brand python scripts/make_figures.py
 """
 
 from __future__ import annotations
@@ -20,6 +22,7 @@ from typing import Any
 import matplotlib
 
 matplotlib.use("Agg")
+import make_sheet  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
@@ -29,166 +32,133 @@ from rotorscope import sheet  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "results"
-OUT = ROOT / "docs" / "assets" / "figures"
-_C = sheet.apply("dark")
-P: dict[str, str] = {"text": _C["ink"], "text2": _C["ink2"], "brand": _C["amber"], "alarm": _C["red"],
-                     "line": _C["dim"], "bg": _C["bg"]}
-plt.rcParams.update({"figure.dpi": 110, "savefig.dpi": 110})
+C = sheet.apply("dark")
+plt.rcParams.update({"figure.dpi": 110})
 
-
-def num(x: float, nd: int = 1) -> str:
-    return f"{x:.{nd}f}".replace(".", ",")
-
-
-PCT = FuncFormatter(lambda v, _p: f"{num(100 * v, 0)} %")
-
-
-def title(fig: Any, q: str, sub: str) -> None:
-    """Pregunta en rotulación técnica; subtítulo (contexto y cómo leerla) en monoespaciada."""
-    fig.text(0.012, 0.975, q, fontsize=15, va="top")
-    fig.text(0.012, 0.915, sub, fontsize=8.6, family=sheet.MONO, color=P["text2"], va="top", linespacing=1.4)
-
-
-def save(fig: Any, name: str) -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
-    fig.savefig(OUT / name)
-    plt.close(fig)
-    print(f"{name}: {(OUT / name).stat().st_size / 1024:.0f} KB")
+TX: dict[str, dict[str, Any]] = {
+    "en": {
+        "dec": ".", "pct": "%",
+        "rc_t": "Does saying “I don't know” reduce mistakes?",
+        "rc_l": "Ottawa, main analysis ({u} bearings, {r} faulty recordings) · S2\n"
+                "How to read it: lower = fewer mistakes; further right = answers more often",
+        "rc_curve": "Asking for more or less evidence", "rc_rule": "Rotorscope's rule", "rc_always": "Always answer",
+        "rc_x": "Faults where it dares to name the part (coverage, %)", "rc_y": "Wrong answers (risk, %)",
+        "s9_t": "How much healthy data does a new machine need?",
+        "s9_l": "First healthy data of each machine, 95% CI per machine · × = the detector cannot alarm with "
+                "that much\n"
+                "How to read it: near or below the line = keeps the promise; with < 10 machines there is no power to "
+                "claim it",
+        "s9_banks": {"Ottawa-I": "Ottawa (15 machines)", "Paderborn-C": "Paderborn (6 machines)",
+                     "IMS": "IMS (8 machines)"},
+        "s9_combo": "Combined (default)", "s9_rms": "RMS", "s9_cant": "Cannot alarm with so little data",
+        "s9_prom": "The promise (α = 5%)", "s9_x": "Healthy data used to learn ({u})", "s": "seconds", "h": "hours",
+        "s9_y": "Real false alarms on\nhealthy machines (FPR, %)",
+        "ims_t": "Does it warn before the failure?",
+        "ims_l": "IMS, 4 bearings that fail · combined detector, baseline = first 10% of each bearing · S5\n"
+                 "How to read it: below the dashed line = alarm",
+        "ims_cases": ["Test 1 · bearing 3 (inner race)", "Test 1 · bearing 4 (roller; first warning ambiguous)",
+                      "Test 2 · bearing 1 (outer race)", "Test 3 · bearing 3 (outer race)"],
+        "ims_warn": "Warning (≥ 3 of 5 below the limit)", "ims_limit": "Alarm limit (α = 5%)",
+        "ims_x": "Hours before the end of the test", "ims_y": "Similarity to the healthy machine (conformal p-value)",
+    },
+    "es": {
+        "dec": ",", "pct": " %",
+        "rc_t": "¿Decir «no lo sé» reduce los errores?",
+        "rc_l": "Ottawa, análisis principal ({u} rodamientos, {r} grabaciones con avería) · S2\n"
+                "Cómo leerla: más abajo = menos errores; más a la derecha = contesta más veces",
+        "rc_curve": "Exigiendo más o menos evidencia", "rc_rule": "Regla de Rotorscope",
+        "rc_always": "Contestar siempre", "rc_x": "Averías en las que se atreve a decir la pieza (cobertura, %)",
+        "rc_y": "Respuestas equivocadas (riesgo, %)",
+        "s9_t": "¿Cuántos datos sanos necesita una máquina nueva?",
+        "s9_l": "Primeros datos sanos de cada máquina, IC 95 % por máquina · × = el detector no puede dar alarma\n"
+                "Cómo leerla: cerca o por debajo de la línea = cumple lo prometido; con < 10 máquinas no hay potencia "
+                "para afirmarlo",
+        "s9_banks": {"Ottawa-I": "Ottawa (15 máquinas)", "Paderborn-C": "Paderborn (6 máquinas)",
+                     "IMS": "IMS (8 máquinas)"},
+        "s9_combo": "Combinado (por defecto)", "s9_rms": "RMS", "s9_cant": "No puede alarmar con tan pocos datos",
+        "s9_prom": "Lo prometido (α = 5 %)", "s9_x": "Datos sanos usados para aprender ({u})", "s": "segundos",
+        "h": "horas", "s9_y": "Falsas alarmas reales en\nmáquinas sanas (FPR, %)",
+        "ims_t": "¿Avisa antes del fallo?",
+        "ims_l": "IMS, 4 rodamientos que fallan · detector combinado, línea base = primer 10 % de cada rodamiento "
+                 "· S5\n"
+                 "Cómo leerla: por debajo de la línea discontinua = alarma",
+        "ims_cases": ["Ensayo 1 · rodamiento 3 (pista interior)",
+                      "Ensayo 1 · rodamiento 4 (rodillo; primer aviso ambiguo)",
+                      "Ensayo 2 · rodamiento 1 (pista exterior)", "Ensayo 3 · rodamiento 3 (pista exterior)"],
+        "ims_warn": "Aviso (≥ 3 de 5 por debajo del límite)", "ims_limit": "Límite de alarma (α = 5 %)",
+        "ims_x": "Horas que faltan para el final del ensayo",
+        "ims_y": "Parecido a la máquina sana (p-valor conformal)",
+    },
+}
 
 
 def load(step: str) -> dict[str, Any]:
     return json.loads((RES / step / "metrics.json").read_text(encoding="utf-8"))  # type: ignore[no-any-return]
 
 
-# ---------------------------------------------------------------------------------------------------- figuras
-def envelope() -> None:
-    """Espectro de envolvente con BPFO 1–3× (CWRU OR021, 0 HP: datos de desarrollo, geometría verificada)."""
-    from rotorscope.dsp import envelope_spectrum, max_sk_band
-    from rotorscope.io import cwru
-
-    root = ROOT / "data" / "cwru"
-    if not root.exists():
-        print("envelope: falta data/cwru (scripts/get_data.py); se omite")
-        return
-    rec = next(r for r in cwru.load_all(root) if r.meta["bearing_id"] == "cwru-OR021-0hp")
-    f_sh = float(rec.meta["rpm"]) / 60.0  # type: ignore[arg-type]
-    band = max_sk_band(rec.signal, rec.fs)
-    f, a = envelope_spectrum(rec.signal, rec.fs, band)
-    f_max = 360.0
-    sel = (f > 1) & (f <= f_max)
-    fig, ax = plt.subplots(figsize=(9, 4.4))
-    fig.subplots_adjust(top=0.80, bottom=0.13, left=0.08, right=0.98)
-    for k in range(1, int(f_max / f_sh) + 1):
-        ax.axvline(k * f_sh, color=P["text2"], ls=":", lw=0.8, zorder=1, label="Giro del eje" if k == 1 else None)
-    bpfo = cwru.DEFECT_MULTIPLES["BPFO"] * f_sh
-    for k in (1, 2, 3):
-        ax.axvline(k * bpfo, color=P["brand"], ls="--", lw=1, alpha=0.6, zorder=1,
-                   label="Huella de la pista exterior (BPFO), 1–3×" if k == 1 else None)
-    ax.plot(f[sel], a[sel], color=P["text"], lw=0.7, zorder=2)
-    for k in (1, 2, 3):  # pico más alto a ±2 % de k·BPFO (la misma tolerancia que la identificación)
-        w = (f > k * bpfo * 0.98) & (f < k * bpfo * 1.02)
-        i = np.flatnonzero(w)[np.argmax(a[w])]
-        ax.plot(f[i], a[i], "o", color=P["brand"], ms=7, zorder=3, label="Pico encontrado" if k == 1 else None)
-    ax.set_xlabel("Repeticiones por segundo (frecuencia de la envolvente, Hz)")
-    ax.set_ylabel("Fuerza de la repetición (amplitud)")
-    ax.legend(loc="upper right", fontsize=9)
-    title(fig, "¿Qué pieza falla? Rodamiento CWRU OR021, pista exterior",
-          f"Datos de desarrollo (CWRU, 0 HP, geometría verificada) · banda {num(band[0] / 1000)}–{num(band[1] / 1000)} "
-          f"kHz · el eje gira {num(f_sh)} veces por segundo\n"
-          "Cómo leerla: los picos que caen en las líneas discontinuas son la huella de la pista exterior")
-    save(fig, "envelope_bpfo.png")
+def pct(lang: str, nd: int = 0) -> FuncFormatter:
+    t = TX[lang]
+    return FuncFormatter(lambda v, _p: f"{100 * v:.{nd}f}".replace(".", t["dec"]) + t["pct"])
 
 
-def validity() -> None:
-    """Falsas alarmas prometidas frente a reales (S3, Ottawa, mismo rodamiento, n = 15)."""
-    det = load("s3")["detection_main"]["I"]["methods"]
-    names = {"rotorscope": "Mahalanobis", "rms": "RMS"}
-    fig, ax = plt.subplots(figsize=(6.6, 5.4))
-    fig.subplots_adjust(top=0.80, bottom=0.13, left=0.15, right=0.97)
-    ax.plot([0, 0.11], [0, 0.11], color=P["text2"], ls="--", lw=1, label="Real = prometido")
-    for (m, lab), col, dx in zip(names.items(), (P["text"], P["text2"]), (-0.0012, 0.0012), strict=True):
-        pts = [(float(a), v["validity"]) for a, v in det[m]["by_alpha"].items() if v["validity"]["attainable"]]
-        x = np.array([p[0] for p in pts]) + dx
-        y = np.array([p[1]["mean"] for p in pts])
-        err = [y - np.array([p[1]["lo"] for p in pts]), np.array([p[1]["hi"] for p in pts]) - y]
-        ax.errorbar(x, y, yerr=err, fmt="o", color=col, capsize=3, ms=6, label=lab)
-    ax.set_xlim(0, 0.11)
-    ax.set_ylim(0, 0.11)
-    ax.xaxis.set_major_formatter(PCT)
-    ax.yaxis.set_major_formatter(PCT)
-    ax.set_xlabel("Falsas alarmas prometidas, máximo (α, %)")
-    ax.set_ylabel("Falsas alarmas reales en máquinas sanas (FPR, %)")
-    ax.legend(loc="upper left", fontsize=9)
-    title(fig, "¿Cumple lo prometido en máquinas sanas?",
-          "Ottawa, mismo rodamiento (15 rodamientos), por ventana, IC 95 % por rodamiento\n"
-          "Cómo leerla: por debajo de la línea = menos falsas alarmas de las prometidas")
-    save(fig, "validity_fpr_vs_alpha.png")
-
-
-def risk_coverage() -> None:
-    """Riesgo-cobertura de la identificación con abstención (S2, Ottawa, análisis principal)."""
-    m = load("s2")["main"]
+def risk_coverage(lang: str) -> None:
+    """E · Riesgo-cobertura de la identificación con abstención (S2, Ottawa, análisis principal)."""
+    t, m = TX[lang], load("s2")["main"]
     sw = [s for s in m["risk_coverage"] if s["risk"] is not None and np.isfinite(s["risk"])]
-    fig, ax = plt.subplots(figsize=(6.6, 5.4))
-    fig.subplots_adjust(top=0.80, bottom=0.13, left=0.15, right=0.97)
-    ax.plot([s["coverage"] for s in sw], [s["risk"] for s in sw], color=P["text2"], lw=1, marker=".", ms=3,
-            label="Exigiendo más o menos evidencia")
-    ax.plot([m["coverage"]["point"]], [1 - m["precision"]["point"]], "o", color=P["brand"], ms=9,
-            label="Regla de Rotorscope")
-    ax.plot([1.0], [1 - m["always_precision"]["point"]], "s", color=P["text"], ms=8, mfc="none",
-            label="Contestar siempre")
+    fig, ax = plt.subplots(figsize=(7.2, 5.2))
+    sheet.data_axes(ax)
+    ax.plot([s["coverage"] for s in sw], [s["risk"] for s in sw], color=C["ink2"], lw=1, marker=".", ms=3,
+            label=t["rc_curve"])
+    ax.plot([m["coverage"]["point"]], [1 - m["precision"]["point"]], "o", color=C["amber"], ms=9, label=t["rc_rule"])
+    ax.plot([1.0], [1 - m["always_precision"]["point"]], "s", color=C["ink"], ms=8, mfc="none", label=t["rc_always"])
     ax.set_xlim(0, 1.05)
     ax.set_ylim(0, 1.05)
-    ax.xaxis.set_major_formatter(PCT)
-    ax.yaxis.set_major_formatter(PCT)
-    ax.set_xlabel("Averías en las que se atreve a decir la pieza (cobertura, %)")
-    ax.set_ylabel("Respuestas equivocadas (riesgo, %)")
-    ax.legend(loc="lower right", fontsize=9)
-    title(fig, "¿Decir «no lo sé» reduce los errores?",
-          f"Ottawa, análisis principal ({m['n_units']} rodamientos, {m['n_recordings']} grabaciones con avería)\n"
-          "Cómo leerla: más abajo = menos errores; más a la derecha = contesta más veces")
-    save(fig, "risk_coverage.png")
+    ax.xaxis.set_major_formatter(pct(lang))
+    ax.yaxis.set_major_formatter(pct(lang))
+    ax.set_xlabel(t["rc_x"])
+    ax.set_ylabel(t["rc_y"])
+    sheet.legend_line(ax, 3)
+    make_sheet.framed(fig, f"risk_coverage-{lang}", "E", t["rc_t"],
+                      t["rc_l"].format(u=m["n_units"], r=m["n_recordings"]), lang, "2")
 
 
-def ims() -> None:
-    """IMS hasta el fallo: p-valor del combinado por snapshot, 4 rodamientos que fallan (S5)."""
+def ims(lang: str) -> None:
+    """G · IMS hasta el fallo: p-valor del combinado por snapshot, 4 rodamientos que fallan (S5)."""
+    t = TX[lang]
     d = pd.read_parquet(RES / "s5" / "per_snapshot.parquet")
     d = d[d.method == "combo3"]
-    cases = [("1st_test", 3, "Ensayo 1 · rodamiento 3 (pista interior)"), ("1st_test", 4, "Ensayo 1 · rodamiento 4 "
-             "(rodillo; primer aviso ambiguo)"), ("2nd_test", 1, "Ensayo 2 · rodamiento 1 (pista exterior)"),
-             ("3rd_test", 3, "Ensayo 3 · rodamiento 3 (pista exterior)")]
+    cases = [("1st_test", 3), ("1st_test", 4), ("2nd_test", 1), ("3rd_test", 3)]
     fig, axes = plt.subplots(4, 1, figsize=(9, 8.2), sharey=True)
-    fig.subplots_adjust(top=0.87, bottom=0.07, left=0.11, right=0.98, hspace=0.55)
-    for ax, (test, b, lab) in zip(axes, cases, strict=True):
+    fig.subplots_adjust(top=0.9, bottom=0.07, left=0.12, right=0.98, hspace=0.55)
+    for ax, (test, b), lab in zip(axes, cases, t["ims_cases"], strict=True):
+        sheet.data_axes(ax)
         s = d[(d.test == test) & (d.bearing == b)].sort_values("hours_before_end")
-        ax.plot(s.hours_before_end, s.p.clip(lower=1e-3), color=P["text"], lw=0.5, alpha=0.8)
+        ax.plot(s.hours_before_end, s.p.clip(lower=1e-3), color=C["ink"], lw=0.5, alpha=0.85)
         ev = s[s.event]
-        ax.plot(ev.hours_before_end, ev.p.clip(lower=1e-3), "o", color=P["alarm"], ms=3.5,
-                label="Aviso (≥ 3 de 5 por debajo del límite)")
-        ax.axhline(0.05, color=P["alarm"], ls="--", lw=0.9, label="Límite de alarma (α = 5 %)")
+        ax.plot(ev.hours_before_end, ev.p.clip(lower=1e-3), "x", color=C["red"], ms=4, mew=1.1, label=t["ims_warn"])
+        ax.axhline(0.05, color=C["red"], ls=(0, (4, 3)), lw=0.9, label=t["ims_limit"])
         ax.set_yscale("log")
+        sheet.data_axes(ax)
         ax.set_ylim(1e-3, 1.5)
         ax.invert_xaxis()
-        ax.set_title(lab, fontsize=9.5, loc="left", color=P["text"])
-        ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _p: f"{num(100 * v, 1 if v < 0.01 else 0)} %"))
-    axes[0].legend(loc="lower left", fontsize=8.5)
-    axes[-1].set_xlabel("Horas que faltan para el final del ensayo")
-    fig.text(0.015, 0.47, "Parecido a la máquina sana (p-valor conformal)", rotation=90, va="center", fontsize=10)
-    title(fig, "¿Avisa antes del fallo? IMS, 4 rodamientos que fallan",
-          "Detector combinado, línea base = primer 10 % de cada rodamiento · por debajo de la línea = alarma")
-    save(fig, "ims_run_to_failure.png")
+        ax.set_title(lab, fontsize=9.5, loc="left")
+        ax.yaxis.set_major_formatter(FuncFormatter(
+            lambda v, _p: f"{100 * v:.{1 if v < 0.01 else 0}f}".replace(".", t["dec"]) + t["pct"]))
+    axes[0].legend(loc="lower left", bbox_to_anchor=(0.0, 1.35), ncol=2, frameon=False, fontsize=9)
+    axes[-1].set_xlabel(t["ims_x"])
+    fig.text(0.015, 0.47, t["ims_y"], rotation=90, va="center", fontsize=10)
+    make_sheet.framed(fig, f"ims_run_to_failure-{lang}", "G", t["ims_t"], t["ims_l"], lang, "4")
 
 
-def s9() -> None:
-    """Datos sanos necesarios (S9): FPR por decisión frente a datos de aprendizaje, combinado y RMS."""
-    fa = load("s9")["false_alarms"]
-    banks = [("Ottawa-I", "s", "Ottawa (15 máquinas)"), ("Paderborn-C", "s", "Paderborn (6 máquinas)"),
-             ("IMS", "h", "IMS (8 máquinas)")]
+def s9(lang: str) -> None:
+    """F · Datos sanos necesarios (S9): FPR por decisión frente a datos de aprendizaje, combinado y RMS."""
+    t, fa = TX[lang], load("s9")["false_alarms"]
+    banks = [("Ottawa-I", "s"), ("Paderborn-C", "s"), ("IMS", "h")]
     fig, axes = plt.subplots(1, 3, figsize=(11, 4.4))
-    fig.subplots_adjust(top=0.76, bottom=0.15, left=0.07, right=0.99, wspace=0.28)
-    for ax, (bank, unit, lab) in zip(axes, banks, strict=True):
-        for det, col, name, dx in (("combo", P["text"], "Combinado (por defecto)", -0.02),
-                                    ("rms", P["text2"], "RMS", 0.02)):
+    fig.subplots_adjust(top=0.82, bottom=0.15, left=0.08, right=0.99, wspace=0.28)
+    for ax, (bank, unit) in zip(axes, banks, strict=True):
+        sheet.data_axes(ax)
+        for det, col, name, dx in (("combo", C["ink"], t["s9_combo"], -0.02), ("rms", C["grey"], t["s9_rms"], 0.02)):
             pts = sorted((float(g), v) for g, v in fa[bank][det].items())
             ok = [(g, v) for g, v in pts if v["verdict"] != "no alcanzable"]
             if ok:
@@ -198,39 +168,34 @@ def s9() -> None:
                 ax.errorbar(g, y, yerr=err, fmt="o-", color=col, capsize=3, ms=5, lw=1, label=name)
             nx = [p[0] for p in pts if p[1]["verdict"] == "no alcanzable"]
             ax.plot(np.array(nx) * (1 + dx), [-0.03] * len(nx), "x", color=col, ms=6, mew=1.5,
-                    label="No puede alarmar con tan pocos datos" if bank == "Ottawa-I" and det == "combo" else None)
-        ax.axhline(0.05, color=P["text2"], ls="--", lw=1,
-                   label="Lo prometido (α = 5 %)" if bank == "Ottawa-I" else None)
+                    label=t["s9_cant"] if bank == "Ottawa-I" and det == "combo" else None)
+        ax.axhline(0.05, color=C["ink2"], ls=(0, (4, 3)), lw=1, label=t["s9_prom"] if bank == "Ottawa-I" else None)
         ax.set_xscale("log")
+        sheet.data_axes(ax)
         ax.set_ylim(-0.06, 1.0)
-        ax.yaxis.set_major_formatter(PCT)
+        ax.yaxis.set_major_formatter(pct(lang))
         ticks = sorted({float(g) for g in fa[bank]["combo"]})
-        ax.set_xticks(ticks, [num(t, 0) for t in ticks], fontsize=8)
-        ax.minorticks_off()
-        ax.set_title(lab, fontsize=10, loc="left")
-        ax.set_xlabel(f"Datos sanos usados para aprender ({'segundos' if unit == 's' else 'horas'})")
-    axes[0].set_ylabel("Falsas alarmas reales en máquinas sanas (FPR, %)")
+        ax.set_xticks(ticks, [f"{v:g}" for v in ticks], fontsize=8)
+        ax.set_title(t["s9_banks"][bank], fontsize=10, loc="left")
+        ax.set_xlabel(t["s9_x"].format(u=t[unit]))
+    axes[0].set_ylabel(t["s9_y"])
     handles, labels = [], []
     for ax in axes:
         for h, lb in zip(*ax.get_legend_handles_labels(), strict=True):
             if lb not in labels:
                 handles.append(h)
                 labels.append(lb)
-    axes[2].legend(handles, labels, loc="upper right", fontsize=8.5)
-    title(fig, "¿Cuántos datos sanos necesita una máquina nueva?",
-          "Primeros datos sanos de cada máquina, IC 95 % por máquina · las × marcan cantidades con las que el detector "
-          "no puede dar alarma\n"
-          "Cómo leerla: cerca o por debajo de la línea = cumple lo prometido; con < 10 máquinas no hay potencia para "
-          "afirmarlo")
-    save(fig, "s9_healthy_data.png")
+    # leyenda en UNA línea, sin caja, encima de las tres gráficas (fuera del área de datos)
+    fig.legend(handles, labels, loc="lower left", bbox_to_anchor=(0.08, 0.9), ncol=len(labels), frameon=False,
+               fontsize=9)
+    make_sheet.framed(fig, f"s9_healthy_data-{lang}", "F", t["s9_t"], t["s9_l"], lang, "3")
 
 
 def main() -> None:
-    envelope()
-    validity()
-    risk_coverage()
-    ims()
-    s9()
+    for lang in TX:
+        risk_coverage(lang)
+        s9(lang)
+        ims(lang)
 
 
 if __name__ == "__main__":

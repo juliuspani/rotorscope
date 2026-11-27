@@ -307,28 +307,33 @@ def per_unit(speed: list[dict[str, Any]], ids: list[dict[str, Any]]) -> pd.DataF
 
 
 def figure(speed: list[dict[str, Any]], out: Path) -> None:
+    """Error relativo de la velocidad estimada por banco: caja (mediana y cuartiles) con los atípicos en puntos
+    pequeños y transparentes (Paderborn tiene 2559 grabaciones: una nube de puntos no se leería)."""
     import matplotlib.pyplot as plt
     from matplotlib.ticker import FuncFormatter
 
+    from rotorscope import sheet
     from rotorscope.viz import GREY, INK, _save
 
-    fig, ax = plt.subplots(figsize=(8, 4.4))
-    rng = np.random.default_rng(0)
-    for i, s in enumerate(SOURCES):
-        rel = np.array([max(r["rel_err"], 1e-5) for r in speed if r["source"] == s]) * 100
-        if len(rel):
-            ax.scatter(i + rng.uniform(-0.18, 0.18, len(rel)), rel, s=8, alpha=0.45, color=GREY)
-            ax.hlines(np.median(rel), i - 0.3, i + 0.3, color=INK, lw=2,
-                      label="Mediana" if i == 0 else "_nolegend_")
+    fig, ax = plt.subplots(figsize=(8, 4.6))
+    data = [np.array([max(r["rel_err"], 1e-5) for r in speed if r["source"] == s]) * 100 for s in SOURCES]
+    keep = [i for i, d in enumerate(data) if len(d)]
+    ax.boxplot([data[i] for i in keep], positions=keep, widths=0.45, whis=1.5,
+               medianprops={"color": INK, "lw": 2}, boxprops={"color": GREY}, whiskerprops={"color": GREY},
+               capprops={"color": GREY},
+               flierprops={"marker": "o", "ms": 2, "mfc": GREY, "mec": "none", "alpha": 0.35})
+    ax.plot([], [], color=INK, lw=2, label="Mediana (caja: 50 % central; puntos: atípicos)")
     ax.axhline(CONFIG["large_rel"] * 100, color=INK, ls="--", lw=1.2, label="Error grande (1 %)")
     ax.set_yscale("log")
+    sheet.data_axes(ax)
     ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _p=None: f"{v:g}".replace(".", ",") + " %"))
-    ax.set_xticks(range(len(SOURCES)), [f"{s}\n({TRUTH_ES[s]})" for s in SOURCES], fontsize=8.5)
-    ax.set_ylabel("Error de la velocidad estimada\n(|f̂ − f real| / f real, %)")
+    ax.set_xticks(range(len(SOURCES)), [f"{s} (n = {len(data[i])})\n({TRUTH_ES[s]})" for i, s in enumerate(SOURCES)],
+                  fontsize=9, fontfamily=sheet.ISO)  # nombres, no números: rotulación técnica (más estrecha)
+    ax.set_ylabel("Error de la velocidad estimada\n(|f_est − f_real| / f_real, %)")
     ax.set_xlabel("Banco (velocidad de referencia)")
-    ax.set_title("¿Acierta la velocidad estimada a partir de la nominal?\nCada punto = una grabación · búsqueda en "
-                 "±5 % de la velocidad de placa\npor encima de la línea discontinua = error grande", fontsize=10)
-    ax.legend(frameon=False, fontsize=8.5, loc="upper right")
+    ax.set_title("¿Acierta la velocidad estimada a partir de la nominal?\nBúsqueda en ±5 % de la velocidad de placa "
+                 "· por encima de la línea discontinua = error grande", fontsize=10, pad=30)
+    sheet.legend_line(ax, 2, 8.5)
     _save(fig, out)
 
 

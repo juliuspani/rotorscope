@@ -76,14 +76,14 @@ class FalseAlarmCI:
 
 def false_alarm_ci(rates: Sequence[float], decisions: Sequence[int], n_boot: int = 2000, seed: int = 0,
                    conf: float = 0.95) -> FalseAlarmCI:
-    """IC por unidad del FPR (PROTOCOL_v8 a).
+    """Per-unit CI of the FPR (PROTOCOL_v8 a).
 
-    rates: FPR de cada unidad sana (proporción de sus decisiones sanas con alarma); decisions: nº de decisiones de cada
-    unidad. Bootstrap de unidades por defecto; Clopper-Pearson sobre unidades (k = unidades con al menos una falsa
-    alarma) si cada unidad aporta ≤ 1 decisión o si el bootstrap sale degenerado (lo = hi)."""
+    rates: FPR of each healthy unit (share of its healthy decisions with an alarm); decisions: number of decisions of
+    each unit. Bootstrap over units by default; Clopper-Pearson over units (k = units with at least one false alarm)
+    if each unit contributes ≤ 1 decision or if the bootstrap is degenerate (lo = hi)."""
     r = [float(v) for v in rates]
     if len(r) != len(decisions) or not r:
-        raise ValueError("rates y decisions deben tener la misma longitud (> 0).")
+        raise ValueError("rates and decisions must have the same length (> 0).")
     n = len(r)
     point = float(np.mean(r))
     k = sum(v > 0 for v in r)
@@ -98,9 +98,10 @@ def false_alarm_ci(rates: Sequence[float], decisions: Sequence[int], n_boot: int
 
 
 def false_alarm_verdict(point: float, lo: float, hi: float, n_units: int, alpha: float) -> str:
-    """Regla 10 en cinco niveles (PROTOCOL_v8 a y su adenda), en este orden: violación (lo > α); potencia
-    insuficiente (< 10 unidades); no cumple (sin significación) (punto > 2α); cumple (hi ≤ 2α); compatible con lo
-    prometido (hi > 2α)."""
+    """Rule 10 in five levels (PROTOCOL_v8 a and its addendum), in this order: violation (lo > α); insufficient power
+    (< 10 units); does not meet, not significant (point > 2α); meets (hi ≤ 2α); compatible with the promise
+    (hi > 2α). Returns the Spanish label used in the scientific records ("violación", "potencia insuficiente",
+    "no cumple (sin significación)", "cumple", "compatible con lo prometido")."""
     if lo > alpha:
         return VIOLATION
     if n_units < MIN_UNITS:

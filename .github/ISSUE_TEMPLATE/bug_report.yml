@@ -1,29 +1,29 @@
-name: Error
-description: Algo no funciona como dice la documentación.
-title: "[error] "
+name: Bug
+description: Something does not work as the documentation says.
+title: "[bug] "
 labels: [bug]
 body:
   - type: textarea
     id: what
     attributes:
-      label: Qué pasa
-      description: Qué esperabas y qué ocurrió.
+      label: What happens
+      description: What you expected and what happened.
     validations: {required: true}
   - type: textarea
     id: repro
     attributes:
-      label: Cómo reproducirlo
-      description: Comandos o código mínimo. Si hacen falta datos, usa los sintéticos o el recorte de examples/.
+      label: How to reproduce it
+      description: Commands or minimal code. If data are needed, use the synthetic ones or the excerpt in examples/.
       render: shell
     validations: {required: true}
   - type: textarea
     id: output
     attributes:
-      label: Salida o error completo
+      label: Full output or error
       render: text
   - type: input
     id: version
     attributes:
-      label: Versión y sistema
+      label: Version and system
       placeholder: "rotorscope 0.1.0, Python 3.12, Windows 11"
     validations: {required: true}

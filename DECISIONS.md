@@ -412,3 +412,21 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
   chaveta. Fuentes y logo incrustados: el informe sigue sin cargar nada de fuera (≈ 750 KB en lugar de ≈ 240 KB).
 - Figuras de `results/` rehechas con `--replot` (metrics.json y report.md sin cambios, comprobado por el propio
   `--replot`). Se borran las variantes `-light` y la cuadrícula 2×2 del README.
+
+### 2026-11-27 · Paso 12 · Idioma público, extra `[bench]` y `bench` fuera del clon (decisiones de Julián, ISSUES 9–11)
+
+- **Idioma (ISSUES 9)**: todo lo público en inglés por defecto (API, CLI, mensajes de error, informe, documentación
+  mkdocs, fichas, CONTRIBUTING, código de conducta, plantillas de GitHub, ejemplos y figuras del README); español solo
+  con `--lang es` y en `docs/README.es.md`. Sin mezclas dentro de un mismo texto. Los registros científicos
+  (`PROTOCOL.md`, `BENCHMARK.md`, `DECISIONS.md`, `DATA*.md`, `results/`) y el código del benchmark siguen en español:
+  se escribieron antes de cada evaluación y traducirlos no cambia nada. La sugerencia del detector reducido citada en
+  PROTOCOL_v8 b) se traduce ("with this data you can use --detector rms (limited evidence: see BENCHMARK §S9)"):
+  mismo contenido, solo idioma; no es un cambio de protocolo.
+- **Dependencias (ISSUES 11)**: xgboost, pyarrow, pyyaml, requests y rich pasan al extra `rotorscope[bench]`. El
+  paquete base instala ≈ 440 MB (antes ≈ 675 MB) y el quickstart funciona sin ellas (entorno limpio, Python 3.11).
+- **`rotorscope bench` (ISSUES 10)**: no se soporta desde el wheel; sin el repositorio o sin el extra da un mensaje
+  claro que remite a REPRO.md.
+- **Figuras sueltas**: las del README y la documentación van dentro de la hoja (marco, letra con chaveta, cajetín con
+  logo); títulos a la izquierda en todas; leyendas fuera del área de datos; la figura de velocidad de S7 pasa a cajas
+  con atípicos (Paderborn, 2559 puntos, era una mancha). Solo presentación: `--replot` comprobó que metrics.json y
+  report.md no cambian.

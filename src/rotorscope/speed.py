@@ -33,7 +33,7 @@ def _segment_power(x: Array, fs: float, seg_s: float) -> tuple[Array, Array]:
     n = int(round(seg_s * fs))
     k = len(x) // n
     if k < 1:
-        raise ValueError("señal más corta que un segmento")
+        raise ValueError("signal shorter than one segment")
     segs = x[: k * n].reshape(k, n)
     segs = segs - segs.mean(axis=1, keepdims=True)
     w = np.hanning(n)

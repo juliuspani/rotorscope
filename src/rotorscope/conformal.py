@@ -29,7 +29,7 @@ def time_blocks(n_windows: int, win_s: float, blocks: dict[str, tuple[float, flo
     for name, (a, b) in blocks.items():
         i0, i1 = int(round(a / win_s)), int(round(b / win_s))
         if i1 > n_windows:
-            raise ValueError(f"Bloque {name} [{a}, {b}) s excede la grabación ({n_windows} ventanas)")
+            raise ValueError(f"Block {name} [{a}, {b}) s exceeds the recording ({n_windows} windows)")
         out[name] = slice(i0, i1)
     return out
 

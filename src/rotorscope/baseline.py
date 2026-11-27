@@ -18,7 +18,7 @@ class RobustBaseline:
     @classmethod
     def fit(cls, X: Array, seed: int = 0) -> RobustBaseline:
         if X.shape[0] <= 2 * X.shape[1]:
-            raise ValueError(f"Línea base insuficiente: {X.shape[0]} ventanas para {X.shape[1]} features")
+            raise ValueError(f"Baseline too small: {X.shape[0]} windows for {X.shape[1]} features")
         mcd = MinCovDet(random_state=seed).fit(X)
         return cls(np.asarray(mcd.location_), np.asarray(mcd.get_precision()))
 

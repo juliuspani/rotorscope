@@ -101,13 +101,13 @@ protocol.
 | Paderborn | the best detector was the envelope (SK band): AUROC 0.94 [0.80; 1.00] on real damage, with 0.00 false alarms per measurement |
 | Identification (Ottawa) | answers in 0.33 [0.13; 0.53] of faults, correct in 0.60 [0.00; 0.91] of those |
 
-<p align="center"><img src="docs/assets/figures/risk_coverage.png" alt="Risk-coverage: saying “I don't know” reduces wrong answers (Ottawa, 15 bearings)" width="480"></p>
+<p align="center"><img src="docs/assets/figures/risk_coverage-en.png" alt="Risk-coverage: saying “I don't know” reduces wrong answers (Ottawa, 15 bearings)" width="640"></p>
 
-*The grid figures above are in English and link to their full-size versions, which are in Spanish (the project's working language). The envelope spectrum uses CWRU, the development dataset.*
+*Everything public (API, CLI, report, documentation and these figures) is in English; the scientific records (protocols, benchmark tables, data audits and `results/`) are kept in Spanish, the language they were written in before each evaluation. The envelope spectrum (view C) uses CWRU, the development dataset.*
 
 ## How much healthy data does a new machine need?
 
-<p align="center"><img src="docs/assets/figures/s9_healthy_data.png" alt="False alarms vs healthy data used to learn, Ottawa, Paderborn and IMS" width="900"></p>
+<p align="center"><img src="docs/assets/figures/s9_healthy_data-en.png" alt="False alarms vs healthy data used to learn, Ottawa, Paderborn and IMS" width="900"></p>
 
 - **Default detector (combined)**: at least **24 s** of healthy signal from that machine and condition, just to be
   *able* to alarm at α = 5 %. No rig with ≥ 10 machines had that much, so we cannot yet say how much it needs for
@@ -185,4 +185,4 @@ The loaders (`rotorscope.io.drones`) and the protocol ([PROTOCOL_DRONES.md](PROT
   Paderborn is CC BY-NC 4.0: its results cannot support commercial use without its authors' permission
   ([DATA.md](DATA.md)).
 - Citation: [CITATION.cff](CITATION.cff).
-- Documentation (mkdocs-material, Spanish): [docs/](docs/index.md) — `uv sync --group docs && uv run mkdocs serve`.
+- Documentation (mkdocs-material): [docs/](docs/index.md) — `uv sync --group docs && uv run mkdocs serve`.

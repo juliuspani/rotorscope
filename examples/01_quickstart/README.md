@@ -1,27 +1,29 @@
-# 01 · Quickstart: de un fichero de Ottawa a un informe
+# 01 · Quickstart: from an Ottawa file to a report
 
 ```bash
-uv run python examples/01_quickstart/run.py          # salidas en examples/01_quickstart/out/
+uv run python examples/01_quickstart/run.py          # outputs in examples/01_quickstart/out/
 ```
 
-Usa un recorte del rodamiento 1 de Ottawa (CC BY 4.0, ver [`../data/ATTRIBUTION.md`](../data/ATTRIBUTION.md)): 10 s
-sanos para la línea base y 2 s del mismo rodamiento con fallo en la pista interior. Hace tres cosas, cada una con la
-CLI `rotorscope`:
+It uses an excerpt of Ottawa bearing 1 (CC BY 4.0, see [`../data/ATTRIBUTION.md`](../data/ATTRIBUTION.md)): 10 s of
+healthy signal for the baseline and 2 s of the same bearing with an inner-race fault. It does three things, each with
+the `rotorscope` CLI:
 
-1. **`fit-baseline`** con los 10 s sanos. Salen 100 ventanas de 0,1 s: la mitad ajusta y la otra mitad (50) calibra.
-   El detector por defecto (`combo`, tres detectores combinados) necesita 120 ventanas de calibración (24 s sanos)
-   para poder dar alarma con α = 5 %, así que la CLI avisa y **sugiere** `--detector rms`.
-2. **`diagnose`** con el detector por defecto: **se niega** (código 2) y explica el mínimo. Rotorscope nunca cambia de
-   detector por su cuenta.
-3. **`diagnose --detector rms --html informe.html --lang es`**: alarma (p-valor conformal ≈ 3,9 %) y estado "no lo
-   sé" (ABSTAIN). Con las geometrías de Ottawa casi todas las frecuencias de defecto coinciden con armónicos del eje
-   (`shaft_harmonic_overlap`) y ninguna pieza deja una huella fuerte (`weak_evidence`). El informe muestra el
-   detector usado y el aviso de **detector reducido**: con un solo detector bastaron 8 s sanos en Ottawa, pero es un
-   solo banco y 0 falsas alarmas en 15 máquinas no descartan hasta un 22 % (BENCHMARK §S9).
+1. **`fit-baseline`** with the 10 healthy seconds. That gives 100 windows of 0.1 s: half fit and the other half (50)
+   calibrate. The default detector (`combo`, three combined detectors) needs 120 calibration windows (24 s of healthy
+   signal) to be able to alarm with α = 5%, so the CLI warns and **suggests** `--detector rms`.
+2. **`diagnose`** with the default detector: it **refuses** (exit code 2) and explains the minimum. Rotorscope never
+   switches detector on its own.
+3. **`diagnose --detector rms --html report.html`**: alarm (conformal p-value ≈ 3.9%) and state "I don't know"
+   (ABSTAIN). With the Ottawa geometries almost every defect frequency coincides with a shaft harmonic
+   (`shaft_harmonic_overlap`) and no part leaves a strong fingerprint (`weak_evidence`). The report shows the detector
+   used and the **reduced detector** warning: with a single detector, 8 s of healthy signal were enough on Ottawa,
+   but it is a single rig and 0 false alarms on 15 machines do not rule out up to 22% (BENCHMARK §S9). Add
+   `--lang es` for the report in Spanish.
 
-Cómo leerlo:
-- El p-valor **no es una probabilidad de fallo**: dice cuánto se parece la medición a la máquina sana, y solo está
-  calibrado si la línea base es de la misma máquina y la misma condición (aquí lo es: `validity: verified`).
-- "No lo sé" es la respuesta esperada en Ottawa: es mejor abstenerse que nombrar una pieza sin evidencia.
+How to read it:
+- The p-value **is not a probability of failure**: it says how much the measurement looks like the healthy machine,
+  and it is calibrated only if the baseline is from the same machine and the same condition (here it is:
+  `validity: verified`).
+- "I don't know" is the expected answer on Ottawa: abstaining is better than naming a part without evidence.
 
-Versión en inglés, con más detalle sobre la velocidad de giro: [`../quickstart.md`](../quickstart.md).
+More detail on the shaft speed: [`../quickstart.md`](../quickstart.md).

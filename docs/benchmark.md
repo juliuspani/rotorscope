@@ -1,26 +1,39 @@
 # Benchmark
 
-Resumen visual y el benchmark completo. **Todas las cifras se generan desde `results/`** con
-`scripts/make_benchmark.py`; ninguna se escribe a mano. La ficha resumida está en
-[Ficha del benchmark](benchmark_card.md).
+A visual summary. **Every number is generated from `results/`** by `scripts/make_benchmark.py`; none is written by
+hand. The short version is the [benchmark card](benchmark_card.md). The full tables, verdict by verdict with their
+protocol, are in [BENCHMARK.md](https://github.com/juliuspani/rotorscope/blob/main/BENCHMARK.md), kept in Spanish as
+the scientific record together with `PROTOCOL.md` and `DECISIONS.md`. A from-scratch run reproduced every number
+([REPRO.md](https://github.com/juliuspani/rotorscope/blob/main/REPRO.md)).
 
-![¿Cuántos datos sanos necesita una máquina nueva?](assets/figures/s9_healthy_data.png)
+![How much healthy data does a new machine need?](assets/figures/s9_healthy_data-en.png)
 
-*Paso 9: falsas alarmas reales en máquinas sanas frente a los datos sanos usados para aprender, por banco. La línea
-marca lo prometido (α = 5 %).*
+*Step 9: real false alarms on healthy machines against the healthy data used to learn, per rig. The dashed line marks
+the promise (α = 5%).*
 
-![¿Funciona la calibración en la misma máquina y entre máquinas? Paderborn](assets/candidates/s4_validity_ABC.png)
+![Does it warn before the failure? IMS](assets/figures/ims_run_to_failure-en.png)
 
-*Paso 4 (Paderborn): la calibración vale en el mismo rodamiento (C) y falla entre rodamientos o condiciones (A, B).*
+*Step 5 (IMS): similarity to the healthy machine over time until the end of the test, 4 bearings that fail.*
 
-![¿Con cuánta antelación avisa? IMS](assets/figures/ims_run_to_failure.png)
+![Does saying “I don't know” reduce mistakes? Ottawa](assets/figures/risk_coverage-en.png)
 
-*Paso 5 (IMS): parecido a la máquina sana en el tiempo hasta el final del ensayo, 4 rodamientos que fallan.*
+*Step 2 (Ottawa): Rotorscope's rule against always answering.*
 
-![¿Decir «no lo sé» reduce los errores? Ottawa](assets/figures/risk_coverage.png)
+## Calibration on another rig (Step 4, Paderborn)
 
-*Paso 2 (Ottawa): la regla de Rotorscope frente a contestar siempre.*
+The calibration holds on the same bearing and condition (scenario C, no violations) and fails across bearings or
+conditions (scenario A: 98% false alarms on new healthy bearings; scenario B: all 12 condition pairs violate). That is
+why the cross-machine mode is not recommended. Figures: `results/s4/fig_validity_ABC.png` and
+`results/s4/report.md` in the repository.
 
----
+## Main numbers
 
---8<-- "BENCHMARK.md"
+| question | result |
+|---|---|
+| False alarms, same bearing (Ottawa-I, 15) | per window at α = 5%: 0.03 [0.01; 0.05] Mahalanobis, 0.03 [0.01; 0.06] RMS — "meets" |
+| False alarms, new bearing (Ottawa-II, 15) | combined, per recording: 1/15 [0.00; 0.32] — "compatible with the promise" |
+| False alarms over time (IMS, 8 that do not fail) | 0.22 per 100 h [0.05; 0.64] |
+| Warning before failure (IMS, 4 that fail) | 3 of 4; 74.7 h before the end on test 2, bearing 1 |
+| Cross-machine (Paderborn-A) | 98% false alarms [93; 100]: violation |
+| Identification (Ottawa, Paderborn, known speed) | coverage 0.30 and 0.09; conditional precision 0.67 and 1.00, wide CIs |
+| Minimum healthy data (S9) | combined ≥ 24 s; single detector 8 s on Ottawa (0/15, CI up to 21.8%: "compatible with the promise") |

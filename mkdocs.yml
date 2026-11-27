@@ -1,5 +1,5 @@
 site_name: Rotorscope
-site_description: Diagnóstico de maquinaria rotativa por vibración con alarmas calibradas, evidencia física y abstención.
+site_description: Rotating-machinery vibration diagnostics with calibrated alarms, physical evidence and abstention.
 repo_url: https://github.com/juliuspani/rotorscope
 repo_name: juliuspani/rotorscope
 edit_uri: ""
@@ -13,7 +13,7 @@ theme:
   name: material
   logo: assets/brand/symbol-plain-dark.svg
   favicon: assets/brand/favicon.svg
-  language: es
+  language: en
   features:
     - navigation.sections
     - content.code.copy
@@ -21,23 +21,23 @@ theme:
     - scheme: default
       primary: custom
       accent: custom
-      toggle: {icon: material/weather-night, name: Modo oscuro}
+      toggle: {icon: material/weather-night, name: Dark mode}
     - scheme: slate
       primary: custom
       accent: custom
-      toggle: {icon: material/weather-sunny, name: Modo claro}
+      toggle: {icon: material/weather-sunny, name: Light mode}
 nav:
-  - Inicio: index.md
-  - Concepto: concepto.md
-  - Hipótesis estadísticas: hipotesis.md
-  - Cómo leer el resultado: interpretacion.md
-  - Ejemplos: ejemplos.md
+  - Home: index.md
+  - Concept: concepto.md
+  - Statistical assumptions: hipotesis.md
+  - Reading the result: interpretacion.md
+  - Examples: ejemplos.md
   - Benchmark: benchmark.md
-  - Preguntas frecuentes: faq.md
-  - Fichas:
-      - Ficha del modelo: model_card.md
-      - Ficha del benchmark: benchmark_card.md
-  - Referencia de la API: api.md
+  - FAQ: faq.md
+  - Cards:
+      - Model card: model_card.md
+      - Benchmark card: benchmark_card.md
+  - API reference: api.md
 extra_css:
   - stylesheets/extra.css
 markdown_extensions:

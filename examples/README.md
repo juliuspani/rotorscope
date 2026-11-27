@@ -1,19 +1,20 @@
-# Ejemplos
+# Examples
 
-Cada ejemplo se ejecuta en la CI con datos pequeños (sintéticos o un recorte de Ottawa, CC BY 4.0). Las salidas van a
-`examples/<ejemplo>/out/` (ignorada por git) o a la carpeta que indiques con `--out`.
+Each example runs in CI with small data (synthetic or an excerpt of Ottawa, CC BY 4.0). Outputs go to
+`examples/<example>/out/` (ignored by git) or to the folder given with `--out`.
 
-| ejemplo | qué enseña | datos |
+| example | what it shows | data |
 |---|---|---|
-| [01_quickstart](01_quickstart/README.md) | de un fichero de Ottawa a un informe HTML, con abstención | recorte de Ottawa ([atribución](data/ATTRIBUTION.md)) |
-| [02_new_machine](02_new_machine/README.md) | línea base con tus CSV; cuántos datos sanos hacen falta y cuándo usar `--detector rms` | sintéticos, con semilla |
-| [03_reproduce_benchmark](03_reproduce_benchmark/README.md) | regenerar BENCHMARK.md desde `results/` y recalcular una cifra | `results/` del repositorio |
+| [01_quickstart](01_quickstart/README.md) | from an Ottawa file to an HTML report, with abstention | Ottawa excerpt ([attribution](data/ATTRIBUTION.md)) |
+| [02_new_machine](02_new_machine/README.md) | a baseline from your CSV files; how much healthy data is needed and when to use `--detector rms` | synthetic, seeded |
+| [03_reproduce_benchmark](03_reproduce_benchmark/README.md) | regenerate BENCHMARK.md from `results/` and recompute one number | the repository's `results/` |
 
-No hay ejemplo de drones: el Paso 8 fue solo una auditoría de datos (`DATA_DRONES.md`).
+There is no drone example: Step 8 was a data audit only (`DATA_DRONES.md`).
 
 ```bash
 uv sync
 uv run python examples/01_quickstart/run.py
 uv run python examples/02_new_machine/run.py
+uv sync --extra bench          # example 03 reads parquet tables
 uv run python examples/03_reproduce_benchmark/run.py
 ```

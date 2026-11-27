@@ -1,59 +1,69 @@
-# Cómo contribuir a Rotorscope
+# Contributing to Rotorscope
 
-¡Gracias! Rotorscope vive de dos cosas: código cuidadoso y **datos reales** con los que probarlo. Toda contribución
-sigue el [código de conducta](CODE_OF_CONDUCT.md).
+Thank you! Rotorscope lives on two things: careful code and **real data** to test it on. Every contribution follows
+the [code of conduct](CODE_OF_CONDUCT.md).
 
-## Formas de ayudar
+## Ways to help
 
-- **Aportar datos** (lo que más falta): máquinas industriales reales o drones. Abre un issue con la plantilla
-  "Aportar datos". Buscamos sobre todo ≥ 10 máquinas (o vuelos) sanas por tipo, con la velocidad de giro medida y
-  fs ≥ 1 kHz (drones) o ≥ 2 kHz (rodamientos). Indica siempre la licencia: sin licencia clara no podemos usarlos.
-- **Informar de errores** (plantilla "Error") con un ejemplo mínimo reproducible.
-- **Mejorar la documentación o los ejemplos.**
-- **Código**: abre antes un issue para hablar del cambio si toca la API, la estadística o los protocolos.
+- **Contribute data** (what is most missing): real industrial machines or drones. Open an issue with the "Contribute
+  data" template. We are looking above all for ≥ 10 healthy machines (or flights) per type, with measured shaft speed
+  and fs ≥ 1 kHz (drones) or ≥ 2 kHz (bearings). Always state the licence: without a clear licence we cannot use it.
+- **Report bugs** ("Bug" template) with a minimal reproducible example.
+- **Improve the documentation or the examples.**
+- **Code**: first open an issue to discuss the change if it touches the API, the statistics or the protocols. The
+  project is in a **feature freeze** until v0.1.0: only fixes are accepted; feature requests go to the roadmap.
 
-## Preparar el entorno
+## Setting up the environment
 
 ```bash
 git clone https://github.com/juliuspani/rotorscope.git
 cd rotorscope
-uv sync --all-groups
+uv sync --all-groups --all-extras
 uv run ruff check .
 uv run mypy src
 uv run pytest
 uv run mkdocs build --strict
 ```
 
-## Reglas del proyecto (no negociables)
+The `bench` extra (`pyarrow`, `pyyaml`, `requests`, `rich`, `xgboost`) is only needed to reproduce the benchmark; see
+[REPRO.md](REPRO.md).
 
-Son las de `CLAUDE.md`, resumidas:
+## Project rules (non-negotiable)
 
-1. **La unidad independiente es el rodamiento, la grabación o el vuelo, nunca la ventana.** Los IC se calculan por
-   unidad.
-2. **Protocolo antes del test.** Una evaluación nueva necesita su sección en `PROTOCOL.md` guardada en git ANTES de
-   cargar los datos de test (con `rotorscope.bench.final`). Prohibido cambiar el protocolo, los umbrales o los tests
-   después de ver el resultado: los cambios se declaran como `PROTOCOL_vN`, sin efecto retroactivo.
-3. **Las puntuaciones no son probabilidades.** Solo "p-valor conformal" (con sus hipótesis) y "score".
-4. **Nunca se inventan geometrías ni metadatos**: cada uno lleva su fuente o queda `verified=false` (→ ABSTAIN).
-5. **Ningún número sin un script reejecutable con semilla.** BENCHMARK.md se genera desde `results/`.
-6. **Código mínimo**: nada de abstracciones sin un segundo uso real. Tipado (`mypy --strict`) y tests en todo lo que
-   va en `src/`.
-7. **Figuras** con título en forma de pregunta, ejes con el nombre claro primero y el técnico entre paréntesis, en
-   porcentaje con coma decimal cuando aplique (ver la sección "Figuras" de `CLAUDE.md`).
+They are those of `CLAUDE.md`, in short:
 
-## Datos y licencias
+1. **The independent unit is the bearing, the recording or the flight, never the window.** CIs are computed per
+   unit.
+2. **Protocol before the test.** A new evaluation needs its section in `PROTOCOL.md` committed to git BEFORE the test
+   data are loaded (with `rotorscope.bench.final`). Changing the protocol, the thresholds or the tests after seeing the
+   result is forbidden: changes are declared as `PROTOCOL_vN`, with no retroactive effect.
+3. **Scores are not probabilities.** Only "conformal p-value" (with its assumptions) and "score".
+4. **Geometries and metadata are never invented**: each carries its source or stays `verified=false` (→ ABSTAIN).
+5. **No number without a re-runnable script with a seed.** BENCHMARK.md is generated from `results/`.
+6. **Minimal code**: no abstraction without a second real use. Typing (`mypy --strict`) and tests for everything in
+   `src/`.
+7. **Figures** in the "test sheet" style (`rotorscope.sheet`), with a question as the title and axes with the plain
+   name first and the technical one in brackets.
 
-- **No subas datos al repositorio**, salvo recortes pequeños con licencia que lo permita y su atribución (como
-  `examples/data/`, CC BY 4.0). Paderborn (CC BY-NC 4.0) y PADRE (sin licencia) **nunca**.
-- Los datos se descargan de su fuente oficial con los scripts de `scripts/` y se comprueban con hashes.
-- Nada de secretos, claves ni rutas personales en el repositorio.
+## Languages
+
+Everything public is in English by default (API, CLI, messages, report, documentation, cards and README figures);
+Spanish only with `--lang es` and in `docs/README.es.md`. The scientific records (`PROTOCOL.md`, `BENCHMARK.md`,
+`DECISIONS.md`, `DATA*.md`, `results/`) are kept in Spanish, as they were written before each evaluation.
+
+## Data and licences
+
+- **Do not commit data to the repository**, except small excerpts whose licence allows it, with attribution (like
+  `examples/data/`, CC BY 4.0). Paderborn (CC BY-NC 4.0) and PADRE (no licence) **never**.
+- Data are downloaded from their official source with the scripts in `scripts/` and checked against hashes.
+- No secrets, keys or personal paths in the repository.
 
 ## Pull requests
 
-- Una cosa por PR, con tests. La CI (ruff, mypy, pytest, ejemplos y documentación) debe pasar.
-- Si cambias resultados o protocolos, explica en el PR qué paso afecta y enlaza la entrada de `DECISIONS.md`.
-- Rellena la plantilla del PR: incluye la casilla "no cambia protocolos ni resultados después de ver el test".
+- One thing per PR, with tests. CI (ruff, mypy, pytest, examples and documentation) must pass.
+- If you change results or protocols, explain in the PR which step it affects and link the `DECISIONS.md` entry.
+- Fill in the PR template: it includes the box "does not change protocols or results after seeing the test".
 
-## Licencia
+## Licence
 
-Al contribuir aceptas que tu código se publique bajo la licencia MIT del proyecto.
+By contributing you agree that your code is published under the project's MIT licence.

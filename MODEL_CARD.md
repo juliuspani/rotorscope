@@ -1,92 +1,94 @@
-# Ficha del modelo — Rotorscope 0.1.0
+# Model card — Rotorscope 0.1.0
 
-Rotorscope no es un modelo entrenado una vez para todas las máquinas: es un **procedimiento** que se ajusta con la
-historia sana de cada máquina. Esta ficha describe ese procedimiento, dónde se probó y sus límites. Las cifras salen
-de `BENCHMARK.md` (generado desde `results/`).
+Rotorscope is not a model trained once for every machine: it is a **procedure** fitted on each machine's own healthy
+history. This card describes that procedure, where it was tested and its limits. The numbers come from `BENCHMARK.md`
+(generated from `results/`; the scientific records are kept in Spanish).
 
-## Qué hace
+## What it does
 
-- **Entrada**: vibración de una máquina rotativa (acelerómetro; CSV, WAV, MAT o NPY), fs ≥ 2 kHz. Opcional: velocidad
-  medida (`rpm`) o nominal (`rpm_nominal`, experimental), carga, identificador de máquina y geometría del rodamiento
-  con fuente.
-- **Salida**: alarma sí/no con su **p-valor conformal**; estado `healthy` / `fault` / `unknown`; pieza (pista
-  exterior, pista interior, bola, jaula) o **ABSTAIN** con motivos; avisos de validez; informe HTML.
-- **Detectores**: `combo` (por defecto; Bonferroni de RMS, Mahalanobis y energía de la envolvente en la banda de
-  máxima curtosis espectral), o uno solo (`rms`, `mahalanobis`, `env_sk`). Ventanas de 0,1 s; p de la medición =
-  min(1, 2·mediana de los p por ventana) (Rüger).
-- **Identificación**: evidencia en el espectro de la envolvente en 1×–3× de cada frecuencia de defecto; reglas con
-  umbrales fijados en CWRU (z ≥ 25, margen ≥ 5) y abstención explícita.
+- **Input**: vibration from a rotating machine (accelerometer; CSV, WAV, MAT or NPY), fs ≥ 2 kHz. Optional: measured
+  speed (`rpm`) or nominal speed (`rpm_nominal`, experimental), load, machine identifier and a bearing geometry with a
+  source.
+- **Output**: alarm yes/no with its **conformal p-value**; state `healthy` / `fault` / `unknown`; part (outer race,
+  inner race, ball, cage) or **ABSTAIN** with reasons; validity warnings; HTML report.
+- **Detectors**: `combo` (default; Bonferroni of RMS, Mahalanobis and envelope energy in the band of maximum spectral
+  kurtosis), or a single one (`rms`, `mahalanobis`, `env_sk`). Windows of 0.1 s; measurement p = min(1, 2·median of
+  the window p-values) (Rüger).
+- **Identification**: evidence in the envelope spectrum at 1×–3× of each defect frequency; rules with thresholds fixed
+  on CWRU (z ≥ 25, margin ≥ 5) and explicit abstention.
 
-## Uso previsto
+## Intended use
 
-- Vigilar **una máquina frente a su propia historia sana, en la misma condición** (modo principal).
-- Investigación y docencia sobre alarmas calibradas y abstención.
+- Monitoring **one machine against its own healthy history, in the same operating condition** (main mode).
+- Research and teaching on calibrated alarms and abstention.
 
-## Usos no previstos / no recomendados
+## Out-of-scope / not recommended uses
 
-- Calibrar con **otras máquinas o condiciones** (modo entre máquinas): falló en Paderborn (98 % de falsas alarmas en
-  rodamientos sanos nuevos). La API avisa.
-- Leer el p-valor o el score como **probabilidad de fallo**.
-- Decisiones de seguridad sin supervisión humana: **no validado en equipos industriales reales**.
-- Drones: solo hay una auditoría de datos (ningún conjunto público basta).
+- Calibrating with **other machines or conditions** (cross-machine mode): it failed on Paderborn (98% false alarms on
+  new healthy bearings). The API warns.
+- Reading the p-value or the score as a **probability of failure**.
+- Safety decisions without human supervision: **not validated on real industrial equipment**.
+- Drones: there is only a data audit (no public dataset is enough).
 
-## Datos con los que se probó
+## Data it was tested on
 
-| fuente | rol | unidades independientes | licencia |
+| source | role | independent units | licence |
 |---|---|---|---|
-| CWRU | desarrollo (umbrales, estimador de velocidad) | 38 grabaciones | sin licencia explícita |
-| Ottawa UORED-VAFCLS | test (S1–S3, S7, S9) | 20 rodamientos; análisis principal n = 15 | CC BY 4.0 |
-| Paderborn KAt | test independiente (S4, S9) | 32 rodamientos (6 sanos, 12 daño artificial, 14 real), 4 condiciones | CC BY-NC 4.0 |
-| IMS (NASA PCoE) | test hasta el fallo (S5, S9) | 12 rodamientos en 3 ensayos (4 fallan) | sin licencia explícita; se pide citar |
-| UAV-FD, PADRE, DronePropB | solo auditoría (Paso 8) | ≤ 9 vuelos sanos por vehículo | CC BY 4.0 / **sin licencia** / CC BY 4.0 |
+| CWRU | development (thresholds, speed estimator) | 38 recordings | no explicit licence |
+| Ottawa UORED-VAFCLS | test (S1–S3, S7, S9) | 20 bearings; main analysis n = 15 | CC BY 4.0 |
+| Paderborn KAt | independent test (S4, S9) | 32 bearings (6 healthy, 12 artificial damage, 14 real), 4 conditions | CC BY-NC 4.0 |
+| IMS (NASA PCoE) | run-to-failure test (S5, S9) | 12 bearings in 3 tests (4 fail) | no explicit licence; citation requested |
+| UAV-FD, PADRE, DronePropB | audit only (Step 8) | ≤ 9 healthy flights per vehicle | CC BY 4.0 / **no licence** / CC BY 4.0 |
 
-La unidad independiente es el rodamiento, la grabación o el vuelo; los IC se calculan por unidad.
+The independent unit is the bearing, the recording or the flight; confidence intervals are computed per unit.
 
-## Resultados principales (modo principal)
+## Main results (main mode)
 
-- **Falsas alarmas**: Ottawa-I (mismo rodamiento, 15): FPR por ventana con α = 5 % de 0,03 [0,01; 0,05]
-  (Mahalanobis) y 0,03 [0,01; 0,06] (RMS); Paderborn-C (6 sanos): 0,05–0,09, sin violaciones; IMS (8 que no fallan):
-  0,22 falsas alarmas por 100 h [0,05; 0,64] con el combinado.
-- **Detección**: Ottawa-I, 15/15 en "fallo" con Mahalanobis o RMS; IMS (S5), el combinado avisa en 3 de 4
-  rodamientos que fallan (79 h y 75 h antes del final en los dos claros; el tercero, ~600 h antes, es ambiguo) y no
-  avisa en el del ensayo 3; Paderborn-A, el mejor detector fue `env_sk` (AUROC 0,94 [0,80; 1,00]).
-- **Identificación**: con abstención; cobertura baja fuera de CWRU (Ottawa 0,30 y Paderborn 0,09 con velocidad
-  conocida, S7) y precisión condicionada de 0,67 (Ottawa) y 1,00 (Paderborn), con IC muy anchos.
-- **Datos sanos mínimos** (S9): `combo` necesita ≥ 24 s para poder alarmar; un detector solo, ≥ 8 s (Ottawa: 0/15
-  falsas alarmas, "compatible con lo prometido" con la regla v8).
+- **False alarms**: Ottawa-I (same bearing, 15): per-window FPR at α = 5% of 0.03 [0.01; 0.05] (Mahalanobis) and
+  0.03 [0.01; 0.06] (RMS); Paderborn-C (6 healthy): 0.05–0.09, no violations; IMS (8 that do not fail): 0.22 false
+  alarms per 100 h [0.05; 0.64] with the combined detector.
+- **Detection**: Ottawa-I, 15/15 on "faulty" with Mahalanobis or RMS; IMS (S5), the combined detector warns on 3 of
+  the 4 bearings that fail (79 h and 75 h before the end on the two clear ones; the third, ~600 h before, is ambiguous)
+  and does not warn on the one in test 3; Paderborn-A, the best detector was `env_sk` (AUROC 0.94 [0.80; 1.00]).
+- **Identification**: with abstention; low coverage outside CWRU (Ottawa 0.30 and Paderborn 0.09 with known speed,
+  S7) and conditional precision of 0.67 (Ottawa) and 1.00 (Paderborn), with very wide intervals.
+- **Minimum healthy data** (S9): `combo` needs ≥ 24 s to be able to alarm; a single detector, ≥ 8 s (Ottawa: 0/15
+  false alarms, "compatible with the promise" under rule v8).
 
-## Hipótesis y límites
+## Assumptions and limits
 
-- La garantía P(p ≤ α) ≤ α es **marginal, por ventana** y solo bajo **intercambiabilidad** entre las ventanas sanas de
-  calibración y las nuevas. No implica nada por máquina, por grabación, por hora ni bajo cambio de condiciones.
-- Validación de **niveles 1 y 2** (laboratorio, mismo banco y bancos distintos). **El nivel 3 (equipos industriales
-  reales) no está demostrado.**
-- Pocas unidades por banco (6–15 sanas): IC anchos; en Paderborn e IMS las falsas alarmas tienen "potencia
-  insuficiente".
-- Las geometrías nunca se inventan: sin fuente, `verified = false` y la identificación se abstiene.
+- The guarantee P(p ≤ α) ≤ α is **marginal, per window**, and holds only under **exchangeability** between the healthy
+  calibration windows and the new ones. It implies nothing per machine, per recording, per hour or under a change of
+  conditions.
+- Validation at **levels 1 and 2** (lab, same rig and different rigs). **Level 3 (real industrial equipment) is not
+  shown.**
+- Few units per rig (6–15 healthy): wide intervals; on Paderborn and IMS the false-alarm verdict is "insufficient
+  power".
+- Geometries are never invented: without a source, `verified = false` and identification abstains.
 
-## Qué NO está validado
+## What is NOT validated
 
-- Equipos industriales reales (nivel 3) y fallos naturales fuera de IMS.
-- El modo entre máquinas o entre condiciones (falló en Paderborn).
-- `--rpm-nominal`: validado solo en CWRU; en Ottawa 44 de 60 grabaciones con error > 1 %.
-- La regla post-hoc del 10 % exterior de la ventana de velocidad (declarada después de ver S7).
-- El "arranque en frío" con el combinado: ningún banco con ≥ 10 máquinas tenía ≥ 24 s sanos por máquina.
-- **Ottawa, velocidad registrada**: en 18 de 60 ficheros (rodamientos 6–8 y 11–15) la velocidad del fichero no tiene
-  soporte en el espectro ("referencia dudosa"). Desde PROTOCOL_v7 se excluyen de toda métrica que use esa velocidad
-  (identificación); siguen en detección. Los resultados anteriores a v7 no cambian.
-- Severidad: el p-valor se satura y no ordena "en desarrollo" frente a "fallo".
-- Drones: nada (solo auditoría).
+- Real industrial equipment (level 3) and natural faults outside IMS.
+- Cross-machine or cross-condition mode (it failed on Paderborn).
+- `--rpm-nominal`: validated only on CWRU; on Ottawa 44 of 60 recordings have an error > 1%.
+- The post-hoc rule of the outer 10% of the speed window (declared after seeing S7).
+- The combined detector's "cold start": no rig with ≥ 10 machines had ≥ 24 s of healthy signal per machine.
+- **Ottawa, recorded speed**: in 18 of 60 files (bearings 6–8 and 11–15) the file's speed has no support in the
+  spectrum ("doubtful reference"). Since PROTOCOL_v7 they are excluded from every metric that uses that speed
+  (identification); they stay in detection. Results before v7 do not change.
+- Severity: the p-value saturates and does not order "developing" against "faulty".
+- Drones: nothing (audit only).
 
-## Licencias
+## Licences
 
-- Código: MIT.
-- Datos: no se redistribuyen, salvo un recorte de dos ficheros de Ottawa (CC BY 4.0, con atribución en
-  `examples/data/ATTRIBUTION.md`). **Paderborn es CC BY-NC 4.0**: sus resultados no pueden apoyar un uso comercial
-  sin permiso de sus autores. PADRE no declara licencia: no se redistribuye nada. CWRU: consultar a su fuente antes de
-  un uso comercial.
+- Code: MIT. Fonts packaged for figures and reports: osifont (LGPL-3 with the font exception) and IBM Plex Mono (OFL).
+- Data: not redistributed, except an excerpt of two Ottawa files (CC BY 4.0, attribution in
+  `examples/data/ATTRIBUTION.md`). **Paderborn is CC BY-NC 4.0**: its results cannot support a commercial use without
+  its authors' permission. PADRE declares no licence: nothing is redistributed. CWRU: ask its source before a
+  commercial use.
 
-## Reproducibilidad
+## Reproducibility
 
-Cada número tiene un script reejecutable con semilla (`results/<paso>/config.yaml` y `git_hash.txt`). Los protocolos
-se guardan en git antes de evaluar (`PROTOCOL.md`, hashes en `DECISIONS.md`).
+Every number has a re-runnable script with a seed (`results/<step>/config.yaml` and `git_hash.txt`). The protocols are
+committed to git before evaluating (`PROTOCOL.md`, hashes in `DECISIONS.md`). From-scratch reproduction:
+[REPRO.md](https://github.com/juliuspani/rotorscope/blob/main/REPRO.md).

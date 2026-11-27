@@ -401,7 +401,7 @@ def s5_timeline_figure(failing: list[dict[str, Any]], snaps: Any, alpha: float, 
     fig.suptitle("¿Avisa antes del fallo? IMS (NASA), 4 rodamientos que fallan al final de su ensayo\n"
                  "Línea base = primer 10 % de cada rodamiento (no se dibuja) · izquierda: score · derecha: Rotorscope "
                  "v5 (RMS + Mahalanobis + envolvente)\nPor debajo de la línea discontinua = snapshot en alarma · "
-                 "triángulos = eventos de alarma · línea roja = final del ensayo", fontsize=10)
+                 "triángulos = eventos de alarma · línea roja = final del ensayo", fontsize=10, x=0.01, ha="left")
     _save(fig, out)
 
 

@@ -1,20 +1,20 @@
-name: Propuesta
-description: Una mejora o funcionalidad nueva.
-title: "[propuesta] "
+name: Proposal
+description: An improvement or a new feature (the project is in a feature freeze until v0.1.0; proposals go to the roadmap).
+title: "[proposal] "
 labels: [enhancement]
 body:
   - type: textarea
     id: problem
     attributes:
-      label: Qué problema resuelve
+      label: What problem it solves
     validations: {required: true}
   - type: textarea
     id: proposal
     attributes:
-      label: Propuesta
+      label: Proposal
   - type: checkboxes
     id: rules
     attributes:
-      label: Reglas del proyecto
+      label: Project rules
       options:
-        - label: Si cambia una evaluación, entiendo que necesita un protocolo guardado antes de ver el test (PROTOCOL_vN, no retroactivo).
+        - label: If it changes an evaluation, I understand it needs a protocol committed before seeing the test (PROTOCOL_vN, not retroactive).

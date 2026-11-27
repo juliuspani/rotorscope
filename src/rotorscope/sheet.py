@@ -59,7 +59,7 @@ def apply(theme: str = "dark") -> dict[str, str]:
         "legend.frameon": False, "legend.fontsize": 9, "svg.fonttype": "path", "axes.spines.top": False,
         "axes.spines.right": False, "axes.grid": True, "grid.color": c["grid"], "grid.linewidth": 0.6,
         "axes.axisbelow": True, "xtick.major.size": 3, "ytick.major.size": 3, "xtick.minor.visible": False,
-        "ytick.minor.visible": False, "axes.labelsize": 10.5, "axes.titlesize": 12,
+        "ytick.minor.visible": False, "axes.labelsize": 10.5, "axes.titlesize": 12, "axes.titlelocation": "left",
     })
     return c
 

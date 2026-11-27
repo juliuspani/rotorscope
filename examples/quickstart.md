@@ -35,7 +35,7 @@ Baseline: 50 fit windows + 50 calibration windows of 0.1 s · envelope band 1660
   rms          α = 0.05: OK
   mahalanobis  α = 0.05: OK
   env_sk       α = 0.05: OK
-Note: the default detector 'combo' cannot alarm with this baseline; con estos datos puedes usar --detector rms (evidencia limitada: ver BENCHMARK §S9). The detector is never switched automatically.
+Note: the default detector 'combo' cannot alarm with this baseline; with this data you can use --detector rms (limited evidence: see BENCHMARK §S9). The detector is never switched automatically.
 ```
 
 10 s of healthy signal give 100 windows: half fit the detectors, half calibrate them. The default detector (`combo`)

@@ -1,73 +1,73 @@
-# Ficha del benchmark — Rotorscope
+# Benchmark card — Rotorscope
 
-Resumen de cómo se evalúa Rotorscope. El detalle, con todas las cifras, está en `BENCHMARK.md` (generado desde
-`results/` por `scripts/make_benchmark.py`). Los protocolos, en `PROTOCOL.md` (v1–v8; hashes en `DECISIONS.md`).
+How Rotorscope is evaluated, in short. The details, with every number, are in `BENCHMARK.md` (generated from
+`results/` by `scripts/make_benchmark.py`; the scientific records are kept in Spanish). The protocols are in
+`PROTOCOL.md` (v1–v8; hashes in `DECISIONS.md`).
 
-## Reglas de la evaluación
+## Evaluation rules
 
-- **Unidad independiente**: el rodamiento, la grabación o el vuelo; nunca la ventana. IC 95 % por unidad (bootstrap
-  de unidades o Clopper-Pearson).
-- **Protocolo antes del test**: cada protocolo se guarda en git antes de cargar los datos de test; los datos de test
-  solo se cargan con `rotorscope.bench.final`, que exige el protocolo sin cambios pendientes y registra el commit.
-  Nada se cambia después de ver el test: los cambios se declaran como una versión nueva (PROTOCOL_vN), no
-  retroactiva.
-- **Validez de las falsas alarmas** (regla vigente: PROTOCOL_v8 y su adenda), cinco niveles: violación /
-  potencia insuficiente (< 10 unidades) / no cumple (sin significación) (≥ 10 unidades y punto > 2α) / cumple
-  (punto ≤ 2α, ≥ 10 unidades y límite superior ≤ 2α) / compatible con lo prometido (límite superior > 2α). Los
-  veredictos anteriores no cambian; `BENCHMARK.md` anota cómo quedarían. Esta ficha usa la regla vigente.
-- Ningún número sin un script reejecutable con semilla.
+- **Independent unit**: the bearing, the recording or the flight; never the window. 95% CIs per unit (bootstrap over
+  units or Clopper-Pearson).
+- **Protocol before the test**: each protocol is committed to git before the test data are loaded; test data are
+  loaded only by `rotorscope.bench.final`, which requires the protocol without pending changes and records the commit.
+  Nothing changes after seeing the test: changes are declared as a new version (PROTOCOL_vN), not retroactive.
+- **False-alarm validity** (current rule: PROTOCOL_v8 and its addendum), five levels: violation / insufficient power
+  (< 10 units) / does not meet (not significant) (≥ 10 units and point > 2α) / meets (point ≤ 2α, ≥ 10 units and upper
+  bound ≤ 2α) / compatible with the promise (upper bound > 2α). Earlier verdicts do not change; `BENCHMARK.md` notes how
+  they would read. This card uses the current rule.
+- No number without a re-runnable script with a seed.
 
-## Datos, unidades y escenarios
+## Data, units and scenarios
 
-| fuente | rol | unidades | escenarios |
+| source | role | units | scenarios |
 |---|---|---|---|
-| CWRU | desarrollo: umbrales de identificación, estimador de velocidad | 38 grabaciones | — |
-| Ottawa UORED-VAFCLS (42 kHz, 10 s por grabación) | test | 20 rodamientos × (sano, en desarrollo, fallo); análisis principal n = 15 (los de bola 11–15 tienen la carga confundida con el fallo) | I: mismo rodamiento; II: rodamiento nuevo, calibrado con los demás |
-| Paderborn KAt (64 kHz, mediciones de 4 s) | test independiente | 32 rodamientos 6203 (6 sanos, 12 daño artificial, 14 real), 4 condiciones, 20 mediciones por rodamiento y condición | A: otros rodamientos, misma condición; B: otra condición; C: mismo rodamiento y condición |
-| IMS (NASA PCoE, snapshots de 1 s cada ~10 min) | test hasta el fallo | 3 ensayos, 12 rodamientos (4 fallan, 8 no) | modo principal: primer 10 % de cada rodamiento como línea base |
-| UAV-FD, PADRE, DronePropB | auditoría (Paso 8), sin evaluación | ≤ 9 vuelos sanos por vehículo | — |
+| CWRU | development: identification thresholds, speed estimator | 38 recordings | — |
+| Ottawa UORED-VAFCLS (42 kHz, 10 s per recording) | test | 20 bearings × (healthy, developing, faulty); main analysis n = 15 (ball bearings 11–15 have the load confounded with the fault) | I: same bearing; II: new bearing, calibrated on the others |
+| Paderborn KAt (64 kHz, 4 s measurements) | independent test | 32 bearings 6203 (6 healthy, 12 artificial damage, 14 real), 4 conditions, 20 measurements per bearing and condition | A: other bearings, same condition; B: other condition; C: same bearing and condition |
+| IMS (NASA PCoE, 1 s snapshots every ~10 min) | run-to-failure test | 3 tests, 12 bearings (4 fail, 8 do not) | main mode: first 10% of each bearing as baseline |
+| UAV-FD, PADRE, DronePropB | audit (Step 8), no evaluation | ≤ 9 healthy flights per vehicle | — |
 
-## Pasos evaluados
+## Evaluated steps
 
-| paso | pregunta | resultado (resumen) |
+| step | question | result (summary) |
 |---|---|---|
-| S1–S3 (Ottawa) | ¿alarma calibrada y detección? | I: Mahalanobis por ventana "cumple" (0,03 [0,01; 0,05], 15 rodamientos); II: combinado por grabación "compatible con lo prometido" (1/15, IC 0,00–0,32) (S3: GO con su protocolo) |
-| S2 (Ottawa) | ¿identificación con abstención? | REVISAR: la geometría hace coincidir defectos con armónicos del eje |
-| S4 (Paderborn) | ¿generaliza a otro banco? | C válido; A y B violan (modo entre máquinas no recomendado); identificación REVISAR |
-| S5 (IMS) | ¿antelación y falsas alarmas en el tiempo? | aviso en 3 de 4; 0,22 falsas alarmas por 100 h [0,05; 0,64] |
-| S7 (CWRU, Ottawa, Paderborn) | ¿velocidad a partir de la nominal? | bien en CWRU, mal en Ottawa, regular en Paderborn → EXPERIMENTAL |
-| S9 (Ottawa, Paderborn, IMS) | ¿cuántos datos sanos necesita una máquina nueva? | combinado ≥ 24 s (no alcanzable en Ottawa); un detector solo, 8 s en Ottawa ("compatible con lo prometido" con v8) |
+| S1–S3 (Ottawa) | calibrated alarm and detection? | I: Mahalanobis per window "meets" (0.03 [0.01; 0.05], 15 bearings); II: combined per recording "compatible with the promise" (1/15, CI 0.00–0.32) (S3: GO under its protocol) |
+| S2 (Ottawa) | identification with abstention? | REVIEW: the geometry makes defects coincide with shaft harmonics |
+| S4 (Paderborn) | does it generalise to another rig? | C valid; A and B violate (cross-machine mode not recommended); identification REVIEW |
+| S5 (IMS) | lead time and false alarms over time? | warns on 3 of 4; 0.22 false alarms per 100 h [0.05; 0.64] |
+| S7 (CWRU, Ottawa, Paderborn) | speed from the nominal value? | good on CWRU, poor on Ottawa, fair on Paderborn → EXPERIMENTAL |
+| S9 (Ottawa, Paderborn, IMS) | how much healthy data does a new machine need? | combined ≥ 24 s (not attainable on Ottawa); a single detector, 8 s on Ottawa ("compatible with the promise" under v8) |
 
-## Límites
+## Limits
 
-- Solo niveles de validación 1 (mismo banco) y 2 (bancos distintos). **Nivel 3 (equipos industriales reales): no.**
-- Pocas unidades (6–15 sanas por banco): IC anchos; varias condiciones dan "potencia insuficiente".
-- Fallos sembrados (Ottawa, Paderborn artificial) o acelerados (Paderborn real, IMS): no son fallos naturales de
-  planta.
-- IMS: snapshots discontinuos y dependencia temporal; "final del ensayo" no es el instante exacto del fallo.
-- Re-evaluaciones motivadas por un resultado (S2 con la regla C1, anexo S4_v5, adenda post-hoc de S7) **no son
-  independientes** y se marcan así.
+- Validation levels 1 (same rig) and 2 (different rigs) only. **Level 3 (real industrial equipment): no.**
+- Few units (6–15 healthy per rig): wide CIs; several conditions give "insufficient power".
+- Seeded faults (Ottawa, artificial Paderborn) or accelerated ones (real Paderborn, IMS): not natural plant faults.
+- IMS: discontinuous snapshots and temporal dependence; "end of the test" is not the exact moment of failure.
+- Re-evaluations motivated by a result (S2 with rule C1, the S4_v5 annex, the S7 post-hoc addendum) **are not
+  independent** and are marked as such.
 
-## Qué no está validado (y por qué)
+## What is not validated (and why)
 
-- **Ottawa, referencia de velocidad dudosa en 18 de 60 ficheros** (rodamientos 6–8 y 11–15): la velocidad registrada
-  no tiene soporte en el espectro. Excluidos de las métricas que usan esa velocidad desde PROTOCOL_v7; los resultados
-  anteriores (S1–S7) no cambian y la identificación de Ottawa de esos pasos debe leerse con esta nota.
-- El modo entre máquinas o entre condiciones, `--rpm-nominal` fuera de CWRU, el arranque en frío del combinado y
-  cualquier resultado en drones.
+- **Ottawa, doubtful speed reference in 18 of 60 files** (bearings 6–8 and 11–15): the recorded speed has no support
+  in the spectrum. Excluded from the metrics that use that speed since PROTOCOL_v7; earlier results (S1–S7) do not
+  change and Ottawa identification in those steps must be read with this note.
+- Cross-machine or cross-condition mode, `--rpm-nominal` outside CWRU, the combined detector's cold start and any
+  result on drones.
 
-## Licencias por fuente
+## Licences per source
 
-| fuente | licencia | qué implica |
+| source | licence | what it implies |
 |---|---|---|
-| Ottawa UORED-VAFCLS | CC BY 4.0 | uso comercial permitido con atribución; el repositorio incluye un recorte de 2 ficheros, con atribución |
-| Paderborn KAt | CC BY-NC 4.0 | solo uso no comercial; no se redistribuye |
-| CWRU | sin licencia explícita | consultar antes de un uso comercial; no se redistribuye |
-| IMS (NASA PCoE) | sin licencia explícita; se pide citar | consultar antes de un uso comercial; no se redistribuye |
-| UAV-FD, DronePropB | CC BY 4.0 | no se redistribuyen |
-| PADRE | **sin licencia declarada** en el repositorio | no se redistribuye nada; se descarga del original |
+| Ottawa UORED-VAFCLS | CC BY 4.0 | commercial use allowed with attribution; the repository includes an excerpt of 2 files, with attribution |
+| Paderborn KAt | CC BY-NC 4.0 | non-commercial use only; not redistributed |
+| CWRU | no explicit licence | ask before a commercial use; not redistributed |
+| IMS (NASA PCoE) | no explicit licence; citation requested | ask before a commercial use; not redistributed |
+| UAV-FD, DronePropB | CC BY 4.0 | not redistributed |
+| PADRE | **no licence declared** in the repository | nothing is redistributed; downloaded from the original |
 
-## Cómo reproducir
+## How to reproduce
 
-`examples/03_reproduce_benchmark/` regenera `BENCHMARK.md` desde `results/` sin descargar nada. Desde los datos
-brutos: `uv run python -m rotorscope.bench.final --step <paso>` (ver "Cómo reproducir" en `BENCHMARK.md`).
+`examples/03_reproduce_benchmark/` regenerates `BENCHMARK.md` from `results/` without downloading anything. From the
+raw data: [REPRO.md](https://github.com/juliuspani/rotorscope/blob/main/REPRO.md) (full sequence, requirements and
+real times; a from-scratch run on 2026-11-27 reproduced every number).

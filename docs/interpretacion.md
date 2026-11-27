@@ -1,63 +1,63 @@
-# Cómo leer el resultado
+# Reading the result
 
-`rotorscope diagnose` escribe un JSON y, con `--html`, un informe autocontenido (en inglés o, con `--lang es`, en
-español).
+`rotorscope diagnose` writes a JSON file and, with `--html`, a self-contained report (in English or, with `--lang es`,
+in Spanish).
 
-![Informe HTML de ejemplo (Ottawa, rodamiento 1)](assets/candidates/report_es.png)
+![Example HTML report (Ottawa, bearing 1)](assets/candidates/report.png)
 
-## El p-valor conformal
+## The conformal p-value
 
-En los informes y figuras se llama **"Parecido a la máquina sana (p-valor conformal)"**.
+In reports and figures it is called **"Similarity to the healthy machine (conformal p-value)"**.
 
-- **Qué es**: la fracción (ajustada) del comportamiento sano de esta máquina que es al menos tan raro como la
-  medición. p alto = se parece a la máquina sana; p bajo = se aparta.
-- **Qué no es**: no es la probabilidad de que la máquina falle, ni la de que esté sana.
-- **Alarma** si p < α. Con α = 5 %, en una máquina sana y en las condiciones de la línea base, como mucho ~5 % de las
-  ventanas darían alarma (garantía marginal, ver [Hipótesis](hipotesis.md)).
-- **p mínimo**: con pocas ventanas de calibración el p-valor no puede bajar mucho. Por eso `diagnose` exige un
-  mínimo (combinado: 120 ventanas; detector solo: 40) y avisa con `low_calibration` si va justo.
+- **What it is**: the (adjusted) fraction of this machine's healthy behaviour that is at least as unusual as the
+  measurement. High p = looks like the healthy machine; low p = departs from it.
+- **What it is not**: it is not the probability that the machine fails, nor that it is healthy.
+- **Alarm** if p < α. With α = 5%, on a healthy machine and in the baseline's conditions, at most ~5% of the windows
+  would raise an alarm (marginal guarantee, see [Assumptions](hipotesis.md)).
+- **Minimum p**: with few calibration windows the p-value cannot go very low. That is why `diagnose` requires a
+  minimum (combined: 120 windows; single detector: 40) and warns with `low_calibration` when it is tight.
 
-El gráfico "¿Hay alarma?" muestra un punto por ventana; **por debajo de la línea roja = alarma**.
+The "Is there an alarm?" chart shows one point per window; **below the red line = alarm**.
 
-## Estado
+## State
 
-| estado | significa |
+| state | means |
 |---|---|
-| `healthy` | sin alarma |
-| `fault` | alarma y una pieza identificada con evidencia fuerte y clara |
-| `unknown` | alarma, pero **ABSTAIN**: no se puede decir qué pieza |
+| `healthy` | no alarm |
+| `fault` | alarm and a part identified with strong and clear evidence |
+| `unknown` | alarm, but **ABSTAIN**: it cannot say which part |
 
-## ABSTAIN ("no lo sé")
+## ABSTAIN ("I don't know")
 
-Abstenerse es una respuesta legítima: es mejor que nombrar una pieza sin evidencia. Motivos posibles:
+Abstaining is a legitimate answer: it is better than naming a part without evidence. Possible reasons:
 
-| código | qué significa |
+| code | what it means |
 |---|---|
-| `no_alarm` | no hay alarma: no se busca la pieza |
-| `rpm_missing` | no hay velocidad (ni `--rpm` ni `--rpm-nominal`) |
-| `rpm_uncertain` | la velocidad es demasiado incierta para separar las frecuencias de las piezas |
-| `geometry_unverified` | falta la geometría del rodamiento o no tiene fuente (nunca se inventa) |
-| `geometry_ambiguous` | los modelos posibles de rodamiento (varios `--bearing`) no coinciden |
-| `fs_insufficient` | la frecuencia de muestreo no basta para ver las frecuencias de las piezas |
-| `clipping` | la señal está saturada |
-| `shaft_harmonic_overlap` | las frecuencias de las piezas coinciden con armónicos del giro del eje |
-| `weak_evidence` | ninguna pieza deja una huella suficientemente fuerte |
-| `ambiguous` | dos piezas dejan huellas parecidas |
+| `no_alarm` | there is no alarm: the part is not searched for |
+| `rpm_missing` | there is no speed (neither `--rpm` nor `--rpm-nominal`) |
+| `rpm_uncertain` | the speed is too uncertain to separate the parts' frequencies |
+| `geometry_unverified` | the bearing geometry is missing or has no source (it is never invented) |
+| `geometry_ambiguous` | the possible bearing models (several `--bearing`) disagree |
+| `fs_insufficient` | the sampling rate is not enough to see the parts' frequencies |
+| `clipping` | the signal is saturated |
+| `shaft_harmonic_overlap` | the parts' frequencies coincide with harmonics of the shaft rotation |
+| `weak_evidence` | no part leaves a strong enough fingerprint |
+| `ambiguous` | two parts leave similar fingerprints |
 
-El informe explica cada motivo en lenguaje sencillo.
+The report explains each reason in plain language.
 
-## Avisos
+## Warnings
 
-| aviso | qué hacer |
+| warning | what to do |
 |---|---|
-| modo entre máquinas (`cross_machine`) | la línea base es de otra máquina o condición: la alarma no está calibrada. Crea una línea base de esta máquina y condición |
-| validez no verificable | falta `--asset-id` o la velocidad: no se puede comprobar |
-| `single_detector` (detector reducido) | usas un solo detector porque no hay 24 s sanos: evidencia limitada (BENCHMARK §S9) |
-| `low_calibration` | pocas ventanas de calibración: la alarma es poco sensible. Alarga la línea base |
-| `rpm_nominal_experimental` | velocidad estimada a partir de la nominal: validado solo en CWRU |
+| cross-machine mode (`cross_machine`) | the baseline is from another machine or condition: the alarm is not calibrated. Fit a baseline for this machine and condition |
+| validity not verifiable | `--asset-id` or the speed is missing: it cannot be checked |
+| `single_detector` (reduced detector) | a single detector is used because there are not 24 s of healthy signal: limited evidence (BENCHMARK §S9) |
+| `low_calibration` | few calibration windows: the alarm is not very sensitive. Lengthen the baseline |
+| `rpm_nominal_experimental` | speed estimated from the nominal value: validated on CWRU only |
 
-## Evidencia de cada pieza
+## Evidence for each part
 
-La tabla "Evidencia de cada pieza" da el **score de evidencia (z)**: la altura media de los picos de la pieza sobre
-el ruido de su entorno. Tampoco es una probabilidad. Una pieza se nombra si su score es ≥ 25 y supera al segundo
-por ≥ 5 (umbrales fijados en desarrollo con CWRU).
+The "Evidence for each part" table gives the **evidence score (z)**: the mean height of the part's peaks above its
+surrounding noise. It is not a probability either. A part is named if its score is ≥ 25 and beats the second by ≥ 5
+(thresholds fixed in development on CWRU).

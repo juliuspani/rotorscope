@@ -29,31 +29,31 @@ class Config:
 
     def __post_init__(self) -> None:
         if not 0 < self.alpha < 1:
-            raise RotorscopeError(f"alpha = {self.alpha}: debe estar entre 0 y 1 (p. ej. 0.05).")
+            raise RotorscopeError(f"alpha = {self.alpha}: it must be between 0 and 1 (e.g. 0.05).")
         if not 0 < self.window_s <= 10:
-            raise RotorscopeError(f"window_s = {self.window_s}: debe estar entre 0 y 10 s (p. ej. 0.1).")
+            raise RotorscopeError(f"window_s = {self.window_s}: it must be between 0 and 10 s (e.g. 0.1).")
         if self.z_min <= 0 or self.m_min < 0:
-            raise RotorscopeError(f"z_min = {self.z_min} y m_min = {self.m_min}: z_min > 0 y m_min ≥ 0.")
+            raise RotorscopeError(f"z_min = {self.z_min} and m_min = {self.m_min}: need z_min > 0, m_min ≥ 0.")
         if self.detector not in DETECTORS:
-            raise RotorscopeError(f"detector = '{self.detector}': opciones {', '.join(DETECTORS)}.")
+            raise RotorscopeError(f"detector = '{self.detector}': options {', '.join(DETECTORS)}.")
 
     @classmethod
     def from_toml(cls, path: str | Path) -> Config:
         p = Path(path)
         if not p.exists():
-            raise RotorscopeError(f"No existe el fichero de configuración '{p}'.")
+            raise RotorscopeError(f"The configuration file '{p}' does not exist.")
         try:
             data = tomllib.loads(p.read_text(encoding="utf-8"))
         except tomllib.TOMLDecodeError as e:
-            raise RotorscopeError(f"{p}: TOML no válido ({e}).") from e
+            raise RotorscopeError(f"{p}: invalid TOML ({e}).") from e
         table = data.get("rotorscope", data)
         allowed = {f.name: f.type for f in fields(cls)}
         unknown = set(table) - set(allowed)
         if unknown:
-            raise RotorscopeError(f"{p}: claves desconocidas {sorted(unknown)}; válidas: {sorted(allowed)}.")
+            raise RotorscopeError(f"{p}: unknown keys {sorted(unknown)}; valid: {sorted(allowed)}.")
         for k, v in table.items():
             ok = isinstance(v, str) if k == "detector" else isinstance(v, int | float) and not isinstance(v, bool)
             if not ok:
-                raise RotorscopeError(f"{p}: '{k}' tiene un tipo no válido ({v!r}).")
+                raise RotorscopeError(f"{p}: '{k}' has an invalid type ({v!r}).")
         kw = {k: (v if k == "detector" else float(v)) for k, v in table.items()}
         return cls(**kw)  # type: ignore[arg-type]

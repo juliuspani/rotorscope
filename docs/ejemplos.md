@@ -1,36 +1,38 @@
-# Ejemplos
+# Examples
 
-Tres ejemplos ejecutables, con datos pequeños incluidos o sintéticos. La CI los ejecuta en cada cambio.
+Three runnable examples, with small included or synthetic data. CI runs them on every change.
 
 ```bash
 uv sync
 uv run python examples/01_quickstart/run.py
 uv run python examples/02_new_machine/run.py
+uv sync --extra bench    # example 03 reads parquet tables from results/
 uv run python examples/03_reproduce_benchmark/run.py
 ```
 
-| ejemplo | qué enseña | datos |
+| example | what it shows | data |
 |---|---|---|
-| [01_quickstart](https://github.com/juliuspani/rotorscope/tree/main/examples/01_quickstart) | de un fichero de Ottawa a un informe HTML, con abstención | recorte de Ottawa (CC BY 4.0, con atribución) |
-| [02_new_machine](https://github.com/juliuspani/rotorscope/tree/main/examples/02_new_machine) | línea base con tus CSV; cuántos datos sanos hacen falta; cuándo usar `--detector rms` | sintéticos, con semilla |
-| [03_reproduce_benchmark](https://github.com/juliuspani/rotorscope/tree/main/examples/03_reproduce_benchmark) | regenerar BENCHMARK.md desde `results/` y recalcular una cifra | `results/` del repositorio |
+| [01_quickstart](https://github.com/juliuspani/rotorscope/tree/main/examples/01_quickstart) | from an Ottawa file to an HTML report, with abstention | Ottawa excerpt (CC BY 4.0, with attribution) |
+| [02_new_machine](https://github.com/juliuspani/rotorscope/tree/main/examples/02_new_machine) | a baseline from your CSV files; how much healthy data is needed; when to use `--detector rms` | synthetic, seeded |
+| [03_reproduce_benchmark](https://github.com/juliuspani/rotorscope/tree/main/examples/03_reproduce_benchmark) | regenerate BENCHMARK.md from `results/` and recompute one number | the repository's `results/` |
 
-No hay ejemplo de drones: el Paso 8 fue solo una auditoría de datos.
+There is no drone example: Step 8 was a data audit only.
 
 ## 01 · Quickstart
 
-Línea base con 10 s sanos del rodamiento 1 de Ottawa → el detector por defecto no puede alarmar (necesita 24 s) y
-la CLI sugiere `--detector rms` → con RMS: alarma (p-valor conformal ≈ 3,9 %) y "no lo sé"
-(`shaft_harmonic_overlap`, `weak_evidence`), con el aviso de detector reducido en el informe.
+Baseline from 10 s of healthy signal of Ottawa bearing 1 → the default detector cannot alarm (it needs 24 s) and the
+CLI suggests `--detector rms` → with RMS: alarm (conformal p-value ≈ 3.9%) and "I don't know"
+(`shaft_harmonic_overlap`, `weak_evidence`), with the reduced-detector warning in the report.
 
-## 02 · Máquina nueva
+## 02 · New machine
 
-Dos caminos con una "bomba" sintética: con 10 s sanos (solo `--detector rms`, con aviso) y con 30 s (detector por
-defecto: la medición sana no da alarma y la de fallo sí, pista exterior). Incluye la tabla de cuántos datos sanos
-hacen falta según el Paso 9 ([FAQ](faq.md#cuantos-datos-sanos-necesito)).
+Two paths with a synthetic "pump": with 10 s of healthy signal (only `--detector rms`, with a warning) and with 30 s
+(default detector: the healthy measurement raises no alarm and the faulty one does, outer race). It includes the table
+of how much healthy data is needed according to Step 9 ([FAQ](faq.md#how-much-healthy-data-do-i-need)).
 
-## 03 · Reproducir el benchmark
+## 03 · Reproduce the benchmark
 
-Comprueba que BENCHMARK.md coincide con lo que se genera desde `results/` y recalcula la fila "Ottawa-I, RMS, 8 s"
-del Paso 9: 0 falsas alarmas en 15 máquinas → "compatible con lo prometido" con la regla vigente (el protocolo de
-entonces, v7, decía "cumple"; BENCHMARK conserva ese veredicto).
+Checks that BENCHMARK.md matches what is generated from `results/` and recomputes the "Ottawa-I, RMS, 8 s" row of
+Step 9: 0 false alarms on 15 machines → "compatible with the promise" under the current rule (the protocol of the
+time, v7, said "meets"; BENCHMARK keeps that verdict). The full from-scratch reproduction is in
+[REPRO.md](https://github.com/juliuspani/rotorscope/blob/main/REPRO.md).

@@ -63,23 +63,23 @@ CLIP_FRACTION = 1e-4
 
 
 class RotorscopeError(ValueError):
-    """Error de uso con un mensaje accionable: qué falta y cómo arreglarlo."""
+    """Usage error with an actionable message: what is missing and how to fix it."""
 
 
 def n_cal_required(detector: str, alpha: float) -> int:
-    """Mínimo de ventanas de calibración para que `detector` pueda dar alarma con `alpha`.
+    """Minimum number of calibration windows for `detector` to be able to alarm with `alpha`.
 
-    El p-valor mínimo de la medición es 2·k/(n_cal + 1) (k = detectores combinados); hace falta que sea < α."""
+    The measurement's minimum p-value is 2·k/(n_cal + 1) (k = combined detectors); it must be < α."""
     k = len(DETECTORS[detector])
     return math.floor(RECORDING_FACTOR * k / alpha + 1e-9)
 
 
-REDUCED_HINT = "con estos datos puedes usar --detector rms (evidencia limitada: ver BENCHMARK §S9)"
+REDUCED_HINT = "with this data you can use --detector rms (limited evidence: see BENCHMARK §S9)"
 
 
 def reduced_hint(baseline: Baseline, detector: str, alpha: float) -> str | None:
-    """Sugerencia de PROTOCOL_v8 b: si `detector` no llega a su mínimo de calibración pero RMS sí. Solo se sugiere;
-    nunca se cambia de detector automáticamente."""
+    """Hint from PROTOCOL_v8 b: when `detector` does not reach its calibration minimum but RMS does. It is only a
+    suggestion; the detector is never switched automatically."""
     if (detector != "rms" and baseline.n_cal < n_cal_required(detector, alpha)
             and "rms" in baseline.detectors and baseline.n_cal >= n_cal_required("rms", alpha)):
         return REDUCED_HINT
@@ -91,13 +91,13 @@ def n_cal_message(baseline: Baseline, detector: str, alpha: float) -> str:
     need = n_cal_required(detector, alpha)
     hint = reduced_hint(baseline, detector, alpha)
     alt = [d for d in baseline.detectors if n_cal_required(d, alpha) <= baseline.n_cal]
-    msg = (f"La línea base tiene {baseline.n_cal} ventanas de calibración y el detector '{detector}' con "
-           f"α = {alpha:g} necesita al menos {need} para poder dar alarma (p-valor mínimo = {RECORDING_FACTOR:g}·"
-           f"{len(DETECTORS[detector])}/(n_cal + 1)). Soluciones: crea la línea base con al menos "
-           f"{2 * need * baseline.win_s:g} s de señal sana (la mitad de las ventanas calibra) o usa un α mayor.")
+    msg = (f"The baseline has {baseline.n_cal} calibration windows and detector '{detector}' with "
+           f"α = {alpha:g} needs at least {need} to be able to alarm (minimum p-value = {RECORDING_FACTOR:g}·"
+           f"{len(DETECTORS[detector])}/(n_cal + 1)). Fixes: fit the baseline on at least "
+           f"{2 * need * baseline.win_s:g} s of healthy signal (half of the windows calibrate) or use a larger α.")
     if hint:
-        return msg + f" O bien: {hint}; en Python, detector=\"rms\"."
-    return msg + (f" Detectores que sí pueden con esta línea base: {', '.join(alt)}." if alt else "")
+        return msg + f" Or: {hint}; in Python, detector=\"rms\"."
+    return msg + (f" Detectors that can alarm with this baseline: {', '.join(alt)}." if alt else "")
 
 
 def recording_p(window_p: Array) -> float:
@@ -120,7 +120,7 @@ def _as_signals(signals: Array | Sequence[Array]) -> list[Array]:
         return [np.asarray(signals, dtype=np.float64)]
     out = [np.asarray(s, dtype=np.float64).ravel() for s in signals]
     if not out:
-        raise RotorscopeError("No hay señales: pasa al menos una grabación sana para la línea base.")
+        raise RotorscopeError("No signals: pass at least one healthy recording for the baseline.")
     return out
 
 
@@ -129,14 +129,14 @@ def _per_signal(value: float | Sequence[float] | None, n: int, name: str) -> tup
         return ()
     vals = (float(value),) * n if isinstance(value, int | float) else tuple(float(v) for v in value)
     if len(vals) != n or not all(np.isfinite(vals)) or min(vals) <= 0:
-        raise RotorscopeError(f"'{name}' debe ser un número positivo o uno por señal ({n}); recibido {value!r}.")
+        raise RotorscopeError(f"'{name}' must be a positive number, or one per signal ({n}); got {value!r}.")
     return vals
 
 
 def _check_fs(fs: float) -> None:
     if not np.isfinite(fs) or fs < 2000.0:
-        raise RotorscopeError(f"Frecuencia de muestreo fs = {fs} Hz no válida: hace falta fs ≥ 2000 Hz (las bandas de "
-                              "la envolvente van de 500 Hz a 0,9·fs/2). Indica la fs real del sensor.")
+        raise RotorscopeError(f"Invalid sampling rate fs = {fs} Hz: fs ≥ 2000 Hz is required (the envelope bands go "
+                              "from 500 Hz to 0.9·fs/2). Give the sensor's real fs.")
 
 
 def _stats(x: Array, fs: float, f_shaft: float, win_s: float) -> WindowStats:
@@ -146,7 +146,7 @@ def _stats(x: Array, fs: float, f_shaft: float, win_s: float) -> WindowStats:
 
 @dataclass(frozen=True)
 class Baseline:
-    """Línea base sana de UNA máquina en UNA condición (modo principal, validado en Ottawa-I, Paderborn-C e IMS)."""
+    """Healthy baseline of ONE machine in ONE operating condition (main mode; validated on Ottawa, Paderborn, IMS)."""
 
     fs: float
     win_s: float
@@ -172,7 +172,7 @@ class Baseline:
 
     @property
     def detectors(self) -> list[str]:
-        """Detectores disponibles con esta línea base (Mahalanobis y el combinado necesitan la velocidad)."""
+        """Detectors available with this baseline (Mahalanobis and the combined one need the speed)."""
         return [d for d, parts in DETECTORS.items() if all(p in self.cal_scores for p in parts)]
 
     @classmethod
@@ -180,10 +180,10 @@ class Baseline:
             load: float | Sequence[float] | None = None, asset_id: str | None = None,
             meta: dict[str, str] | None = None, win_s: float = 0.1, seed: int = 0,
             interference: Sequence[tuple[float, float]] = ()) -> Baseline:
-        """Ajusta la línea base con grabaciones SANAS de la máquina, en orden temporal.
+        """Fit the baseline on HEALTHY recordings of the machine, in time order.
 
-        rpm / load: velocidad (rpm) y carga de cada grabación (o un valor para todas); se usan para comprobar la
-        validez y, la velocidad, para la feature de armónicos del eje de Mahalanobis."""
+        rpm / load: speed (rpm) and load of each recording (or one value for all); used to check validity and, the
+        speed, for Mahalanobis' shaft-harmonics feature."""
         _check_fs(fs)
         xs = _as_signals(signals)
         rpms = _per_signal(rpm, len(xs), "rpm")
@@ -192,7 +192,7 @@ class Baseline:
         parts = []
         for x, fsh in zip(xs, f_shafts, strict=True):
             if len(x) < int(round(win_s * fs)):
-                raise RotorscopeError(f"Una señal de la línea base dura {len(x) / fs:.3f} s: menos que una ventana "
+                raise RotorscopeError(f"A baseline signal lasts {len(x) / fs:.3f} s: less than one window "
                                       f"({win_s} s).")
             parts.append(_stats(x, fs, fsh, win_s))
         return cls.from_stats(parts, fs, rpms=rpms, loads=loads, asset_id=asset_id, meta=meta, win_s=win_s, seed=seed,
@@ -203,15 +203,15 @@ class Baseline:
                    loads: tuple[float, ...] = (), asset_id: str | None = None, meta: dict[str, str] | None = None,
                    win_s: float = 0.1, seed: int = 0, interference: Sequence[tuple[float, float]] = (),
                    data_sha256: str = "") -> Baseline:
-        """Igual que `fit`, a partir de los estadísticos por ventana ya calculados de cada señal (en orden temporal).
-        Lo usa `fit` y la evaluación S9 (que calcula las ventanas una vez y prueba varias longitudes de línea base)."""
+        """Like `fit`, from the per-window statistics already computed for each signal (in time order).
+        Used by `fit` and by the S9 evaluation (which computes the windows once and tries several baseline lengths)."""
         stats = concat(list(parts))
         n = len(stats.rms)
         n_fit = n // 2
         min_fit = 2 * 6 + 1 if rpms else 1  # MinCovDet necesita más ventanas que 2 × nº de features (6)
         if n_fit < min_fit:
-            raise RotorscopeError(f"La línea base tiene {n} ventanas de {win_s} s; hacen falta al menos {2 * min_fit} "
-                                  f"(≥ {2 * min_fit * win_s:.1f} s de señal sana).")
+            raise RotorscopeError(f"The baseline has {n} windows of {win_s} s; at least {2 * min_fit} are needed "
+                                  f"(≥ {2 * min_fit * win_s:.1f} s of healthy signal).")
         fit, cal = subset(stats, slice(0, n_fit)), subset(stats, slice(n_fit, n))
         allowed = allowed_bands(fs, list(interference)) if interference else None
         band_index = select_band(fit, allowed)
@@ -229,7 +229,7 @@ class Baseline:
                    data_sha256=data_sha256, meta=dict(meta or {}))
 
     def scores(self, stats: WindowStats) -> dict[str, Array]:
-        """Score por ventana de cada detector base disponible (score alto = anómalo)."""
+        """Per-window score of each available base detector (high score = anomalous)."""
         out = {"rms": stats.rms, "env_sk": stats.band_env[:, self.band_index]}
         if self.location is not None and self.precision is not None:
             out["mahalanobis"] = RobustBaseline(self.location, self.precision).score(
@@ -238,7 +238,7 @@ class Baseline:
 
     # ------------------------------------------------------------------------------------------- serialización
     def save(self, path: str | Path) -> tuple[Path, Path]:
-        """Guarda `path`.npz (arrays) y `path`.json (versión, configuración, metadatos y hash de los datos)."""
+        """Save `path`.npz (arrays) and `path`.json (version, configuration, metadata and a hash of the data)."""
         p = Path(path)
         npz, js = p.with_suffix(".npz"), p.with_suffix(".json")
         arrays = {f"cal_{k}": v for k, v in self.cal_scores.items()}
@@ -256,12 +256,12 @@ class Baseline:
         p = Path(path)
         npz, js = p.with_suffix(".npz"), p.with_suffix(".json")
         if not npz.exists() or not js.exists():
-            raise RotorscopeError(f"No encuentro la línea base '{p}': hacen falta {npz.name} y {js.name} (créalas con "
+            raise RotorscopeError(f"Baseline '{p}' not found: {npz.name} and {js.name} are needed (create them with "
                                   "`rotorscope fit-baseline`).")
         info = json.loads(js.read_text(encoding="utf-8"))
         if info.get("format_version") != FORMAT_VERSION:
-            raise RotorscopeError(f"{js.name} tiene formato {info.get('format_version')}; esta versión lee el "
-                                  f"{FORMAT_VERSION}. Vuelve a crear la línea base.")
+            raise RotorscopeError(f"{js.name} has format {info.get('format_version')}; this version reads "
+                                  f"{FORMAT_VERSION}. Fit the baseline again.")
         with np.load(npz) as z:
             arr = {k: np.asarray(z[k], dtype=np.float64) for k in z.files}
         return cls(fs=float(info["fs"]), win_s=float(info["win_s"]), seed=int(info["seed"]),
@@ -276,10 +276,10 @@ class Baseline:
 # ------------------------------------------------------------------------------------------------------- validez
 @dataclass(frozen=True)
 class Validity:
-    """Validez de usar esta línea base con esta medición (definición de Julián, PROGRESS.md, Paso 6).
+    """Validity of using this baseline with this measurement.
 
-    status: "verified" (misma máquina y condición), "not_validated" (otra máquina o condición: modo entre
-    máquinas, no validado) o "unverifiable" (faltan datos para comprobarlo)."""
+    status: "verified" (same machine and condition), "not_validated" (another machine or condition: cross-machine
+    mode, not validated) or "unverifiable" (data missing to check it)."""
 
     status: str
     issues: tuple[str, ...]
@@ -291,11 +291,11 @@ def _outside(value: float, ref: tuple[float, ...]) -> bool:
 
 def check_validity(baseline: Baseline, fs: float, asset_id: str | None, rpm: float | None,
                    load: float | None) -> Validity:
-    """fs distinta = error; otra máquina o condición = "not_validated"; faltan datos = "unverifiable"."""
+    """Different fs = error; another machine or condition = "not_validated"; missing data = "unverifiable"."""
     if not math.isclose(fs, baseline.fs, rel_tol=1e-9):
-        raise RotorscopeError(f"La medición tiene fs = {fs:g} Hz y la línea base {baseline.fs:g} Hz. Con otra fs no "
-                              "se calcula nada: remuestrea la señal a la fs de la línea base o crea una línea base "
-                              "con esta fs.")
+        raise RotorscopeError(f"The measurement has fs = {fs:g} Hz and the baseline {baseline.fs:g} Hz. Nothing is "
+                              "computed with a different fs: resample the signal to the baseline's fs or fit a "
+                              "baseline at this fs.")
     mismatch: list[str] = []
     missing: list[str] = []
     if asset_id is None or baseline.asset_id is None:
@@ -319,7 +319,7 @@ def check_validity(baseline: Baseline, fs: float, asset_id: str | None, rpm: flo
 # ----------------------------------------------------------------------------------------------------- diagnosis
 @dataclass
 class Diagnosis:
-    """Resultado de `diagnose`. Códigos (no texto) para que el informe los traduzca; ver report.py."""
+    """Result of `diagnose`. It holds codes (not text) so that the report can translate them; see report.py."""
 
     alarm: bool
     p_value: float  # p-valor conformal de la medición (no es una probabilidad de fallo)
@@ -347,7 +347,7 @@ class Diagnosis:
 
     @property
     def state(self) -> str:
-        """"healthy" (sin alarma), "fault" (alarma con defecto identificado) o "unknown" (alarma y abstención)."""
+        """"healthy" (no alarm), "fault" (alarm with an identified defect) or "unknown" (alarm and abstention)."""
         if not self.alarm:
             return "healthy"
         return "unknown" if self.defect == ABSTAIN else "fault"
@@ -367,7 +367,7 @@ class Diagnosis:
         names = set(cls.__dataclass_fields__)
         unknown = set(d) - names
         if unknown:
-            raise RotorscopeError(f"{path} no parece un diagnóstico de Rotorscope (campos desconocidos: "
+            raise RotorscopeError(f"{path} does not look like a Rotorscope diagnosis (unknown fields: "
                                   f"{sorted(unknown)}).")
         d["window_p"] = [float("nan") if v is None else v for v in d["window_p"]]
         return cls(**d)
@@ -410,28 +410,29 @@ def diagnose(signal: Array, fs: float, baseline: Baseline, *, rpm: float | None 
              asset_id: str | None = None, bearing: BearingGeometry | Sequence[BearingGeometry] | None = None,
              detector: str = "combo", alpha: float = 0.05, z_min: float = 25.0, m_min: float = 5.0,
              rpm_nominal: float | None = None) -> Diagnosis:
-    """Compara una medición con la línea base sana: alarma calibrada y, si hay alarma, qué pieza falla o ABSTAIN.
+    """Compare a measurement with the healthy baseline: calibrated alarm and, if there is an alarm, which part fails
+    or ABSTAIN.
 
-    rpm: velocidad medida (tacómetro). rpm_nominal: velocidad de placa o consigna del variador; si no hay `rpm`, la
-    velocidad real se estima de la señal en ±5 % de ella (estimador de un pico, PROTOCOL_v6 a) con su incertidumbre.
-    EXPERIMENTAL: validado solo en CWRU; en Ottawa y Paderborn falló con frecuencia (BENCHMARK §S7). Si f̂ cae en el
-    10 % exterior de la ventana, la identificación se abstiene (rpm_uncertain; adenda POST-HOC de PROTOCOL_v6).
-    Sin ninguna de las dos no se identifica la pieza (rpm_missing)."""
+    rpm: measured speed (tachometer). rpm_nominal: nameplate speed or drive set point; without `rpm`, the real speed
+    is estimated from the signal within ±5% of it (single-peak estimator, PROTOCOL_v6 a) with its uncertainty.
+    EXPERIMENTAL: validated on CWRU only; on Ottawa and Paderborn it often failed (BENCHMARK §S7). If the estimate
+    falls in the outer 10% of the window, identification abstains (rpm_uncertain; POST-HOC addendum of PROTOCOL_v6).
+    With neither, the part is not identified (rpm_missing)."""
     if detector not in DETECTORS:
-        raise RotorscopeError(f"Detector '{detector}' desconocido. Opciones: {', '.join(DETECTORS)}.")
+        raise RotorscopeError(f"Unknown detector '{detector}'. Options: {', '.join(DETECTORS)}.")
     if not 0 < alpha < 1:
-        raise RotorscopeError(f"α = {alpha} no válido: debe estar entre 0 y 1 (p. ej. 0.05).")
+        raise RotorscopeError(f"Invalid α = {alpha}: it must be between 0 and 1 (e.g. 0.05).")
     if detector not in baseline.detectors:
-        raise RotorscopeError(f"El detector '{detector}' necesita Mahalanobis, y la línea base se creó sin velocidad "
-                              "de giro. Vuelve a crearla con --rpm, o usa --detector rms o env_sk.")
+        raise RotorscopeError(f"Detector '{detector}' needs Mahalanobis, and the baseline was fitted without shaft "
+                              "speed. Fit it again with --rpm, or use --detector rms or env_sk.")
     need = n_cal_required(detector, alpha)
     if baseline.n_cal < need:
         raise RotorscopeError(n_cal_message(baseline, detector, alpha))
     if rpm_nominal is not None and not (np.isfinite(rpm_nominal) and rpm_nominal > 0):
-        raise RotorscopeError(f"rpm_nominal = {rpm_nominal}: debe ser una velocidad positiva en rpm.")
+        raise RotorscopeError(f"rpm_nominal = {rpm_nominal}: it must be a positive speed in rpm.")
     x = np.asarray(signal, dtype=np.float64).ravel()
     if len(x) < MIN_SECONDS * fs:
-        raise RotorscopeError(f"La medición dura {len(x) / fs:.2f} s; hace falta al menos {MIN_SECONDS:g} s.")
+        raise RotorscopeError(f"The measurement lasts {len(x) / fs:.2f} s; at least {MIN_SECONDS:g} s is needed.")
     warnings: list[str] = []
     ref = rpm if rpm is not None else rpm_nominal  # referencia de la búsqueda de f̂ (±5 %)
     est = (estimate_shaft_frequency(x, fs, ref / 60.0, ID_SPEED_WINDOW, ID_SPEED_SEG_S, ID_SPEED_BOOT, baseline.seed)

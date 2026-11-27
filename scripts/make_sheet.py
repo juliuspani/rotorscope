@@ -1,6 +1,7 @@
 """Lámina "hoja de ensayo" del README (vistas A–D) y la vista C suelta, en inglés y español (Paso 12, aprobada).
 
-Escribe en docs/assets/figures/: hoja-ensayo-{en,es}.svg/.png y vista-c-{en,es}.svg/.png.
+Escribe en docs/assets/figures/: hoja-ensayo-{en,es}.svg/.png y vista-{b,c,d}-{en,es}.svg/.png (vistas sueltas).
+`framed()` pone cualquier figura de matplotlib dentro de la misma hoja (la usa scripts/make_figures.py).
 - Estilo: rotorscope.sheet (grafito, una rejilla muy tenue, leyendas en una línea sin caja encima de cada gráfica).
 - Composición: las 4 áreas de datos con el mismo tamaño y alineadas; letra de vista en un recuadro con la chaveta del
   logo a escala (esquina superior derecha); una línea monoespaciada de datos bajo cada título; cajetín de una fila con
@@ -13,6 +14,7 @@ Uso: uv run --group brand python scripts/make_sheet.py
 from __future__ import annotations
 
 import datetime as dt
+import io
 import json
 import re
 import subprocess
@@ -29,6 +31,7 @@ import pandas as pd  # noqa: E402
 import resvg_py  # noqa: E402
 from matplotlib.patches import Rectangle  # noqa: E402
 from matplotlib.ticker import FuncFormatter, NullLocator  # noqa: E402
+from PIL import Image  # noqa: E402
 
 from rotorscope import sheet  # noqa: E402
 from rotorscope.stats import false_alarm_verdict  # noqa: E402
@@ -351,18 +354,55 @@ def lamina(d: Any, lang: str) -> None:
     save(fig, f"hoja-ensayo-{lang}", logo)
 
 
-def vista_c(d: Any, lang: str) -> None:
+def vista(d: Any, lang: str, key: str) -> None:
+    """Una vista de la lámina, suelta (lámina 1B, 1C o 1D)."""
     W, H, m, pad = 10.0, 6.2, 0.3, 0.5
     fig = plt.figure(figsize=(W, H), dpi=DPI)
     frame(fig, m)
-    cell(fig, m + pad, H - m - pad, W - 2 * (m + pad), H - 2 * (m + pad) - 0.55, "C", view_lines(d, lang)["C"], d,
+    cell(fig, m + pad, H - m - pad, W - 2 * (m + pad), H - 2 * (m + pad) - 0.55, key, view_lines(d, lang)[key], d,
          lang)
-    logo = title_block(fig, W - m - 0.22, m + 0.22, lang, "1C")
-    save(fig, f"vista-c-{lang}", logo)
+    logo = title_block(fig, W - m - 0.22, m + 0.22, lang, f"1{key}")
+    save(fig, f"vista-{key.lower()}-{lang}", logo)
 
 
-def save(fig: Any, name: str, logo: tuple[float, float, float]) -> None:
-    """SVG de matplotlib + logo a trazados en el hueco del cajetín; el PNG se rasteriza desde ese SVG."""
+def _trim(img: np.ndarray, pad: int = 12) -> np.ndarray:
+    """Recorta el margen del color de fondo alrededor de una imagen (deja `pad` píxeles)."""
+    diff = np.abs(img.astype(int) - img[0, 0].astype(int)).sum(axis=2) > 24
+    rows, cols = np.flatnonzero(diff.any(axis=1)), np.flatnonzero(diff.any(axis=0))
+    return img[max(rows[0] - pad, 0):rows[-1] + pad, max(cols[0] - pad, 0):cols[-1] + pad]
+
+
+def framed(body: Any, name: str, key: str, title: str, line: str, lang: str, sheet_no: str) -> None:
+    """Hoja de una sola vista con una figura ya dibujada como cuerpo: marco, letra con chaveta, pregunta (`title`),
+    línea de datos (`line`, una o dos líneas) y cajetín con logo. El cuerpo se rasteriza a doble resolución."""
+    buf = io.BytesIO()
+    body.savefig(buf, format="png", dpi=2 * DPI)
+    plt.close(body)
+    img = _trim(np.asarray(Image.open(buf).convert("RGB")))
+    W, m, pad, s = 10.0, 0.3, 0.5, 0.32
+    n_lines = line.count("\n") + 1
+    head = s + 0.25 + 0.2 * n_lines
+    bw = W - 2 * (m + pad)
+    bh = bw * img.shape[0] / img.shape[1]
+    H = m + pad + head + bh + 0.3 + 0.32 + 0.22 + m
+    fig = plt.figure(figsize=(W, H), dpi=DPI)
+    frame(fig, m)
+    x, y = m + pad, H - m - pad
+    letter_box(fig, x, y, s, key)
+    inch_text(fig, x + s + 0.14, y - s / 2, title, ha="left", va="center", fontsize=14)
+    t = inch_text(fig, x + s + 0.14, y - s - 0.1, line, ha="left", va="top", fontsize=9.2, family=MONO,
+                  color=C["ink2"], linespacing=1.45)
+    fit_all(fig, [t], bw - s - 0.2)
+    ax = fig.add_axes((x / W, (y - head - bh) / H, bw / W, bh / H))
+    ax.imshow(img, interpolation="lanczos")
+    ax.axis("off")
+    logo = title_block(fig, W - m - 0.22, m + 0.22, lang, sheet_no)
+    save(fig, name, logo, keep_svg=False)
+
+
+def save(fig: Any, name: str, logo: tuple[float, float, float], keep_svg: bool = True) -> None:
+    """SVG de matplotlib + logo a trazados en el hueco del cajetín; el PNG se rasteriza desde ese SVG.
+    keep_svg=False: solo el PNG (hojas con un cuerpo ya rasterizado, ver framed())."""
     OUT.mkdir(parents=True, exist_ok=True)
     W, H = fig.get_size_inches()
     svg_p = OUT / f"{name}.svg"
@@ -378,14 +418,18 @@ def save(fig: Any, name: str, logo: tuple[float, float, float]) -> None:
     raster = re.sub(r'(width|height)="([\d.]+)pt"', r'\1="\2"', svg, count=2)  # resvg no acepta "pt"
     png = bytes(resvg_py.svg_to_bytes(svg_string=raster, width=int(W * DPI)))
     (OUT / f"{name}.png").write_bytes(png)
-    print(f"{name}: png {len(png) / 1024:.0f} KB · svg {svg_p.stat().st_size / 1024:.0f} KB")
+    if not keep_svg:
+        svg_p.unlink()
+    svg_kb = f" · svg {svg_p.stat().st_size / 1024:.0f} KB" if keep_svg else ""
+    print(f"{name}: png {len(png) / 1024:.0f} KB{svg_kb}")
 
 
 def main() -> None:
     d = example_diagnosis()
     for lang in TX:
         lamina(d, lang)
-        vista_c(d, lang)
+        for key in "BCD":
+            vista(d, lang, key)
 
 
 if __name__ == "__main__":

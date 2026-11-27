@@ -45,8 +45,8 @@ versión de cada figura (se borraron las `*-light.png` y la cuadrícula `figures
 | Archivo | Script que la genera | run_id | Notas |
 |---|---|---|---|
 | `figures/hoja-ensayo-{en,es}.{svg,png}` | `scripts/make_sheet.py` (`uv run --group brand`) | ejemplo 01; S5 · 4dbe1e1; dev (CWRU OR021); S3 · e7550a6 | lámina del README: vistas A–D, una línea de datos por vista y cajetín con logo a trazados; el PNG se rasteriza del SVG |
-| `figures/vista-c-{en,es}.{svg,png}` | `scripts/make_sheet.py` | dev · CWRU OR021 0 HP | la vista C suelta (lámina 1C) |
-| `figures/{envelope_bpfo,validity_fpr_vs_alpha,risk_coverage,ims_run_to_failure,s9_healthy_data}.png` | `scripts/make_figures.py` | como abajo | mismas figuras, estilo de hoja |
+| `figures/vista-{b,c,d}-{en,es}.{svg,png}` | `scripts/make_sheet.py` | S5 · 4dbe1e1; dev · CWRU OR021 0 HP; S3 · e7550a6 | las vistas B, C y D sueltas (láminas 1B–1D); C y D sustituyen a `envelope_bpfo` y `validity_fpr_vs_alpha` en la documentación |
+| `figures/{risk_coverage,s9_healthy_data,ims_run_to_failure}-{en,es}.png` | `scripts/make_figures.py` (`uv run --group brand`) | S2 · 9b3123d; S9 · 6042956; S5 · 4dbe1e1 | láminas E, F y G: cada figura dentro de la hoja (marco, letra con chaveta, cajetín con logo), en inglés (README, documentación) y español (README.es) |
 | `results/*/fig_*.png`, `candidates/*.png` | `bench.final --replot`, `--step s7 --replot`, `--step s9 --replot`, `bench.dev --replot` | los de cada paso | estilo de hoja; metrics.json y report.md sin cambios (comprobado por `--replot`) |
 | `demo/report_en.png`, `candidates/report.png`, `candidates/report_es.png` | Edge sin interfaz sobre el informe del ejemplo 01 (`render_html`) | ejemplo 01 | informe con el estilo de hoja (pantalla) |
 | `review/informe-pantalla.png`, `review/informe-impresion.png` | Edge sin interfaz (captura y `--print-to-pdf`) | ejemplo 01 | informe en pantalla (grafito) e impresión (blanco y negro, 4 páginas) |

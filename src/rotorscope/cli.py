@@ -62,23 +62,23 @@ def bearing_from(spec: str) -> BearingGeometry:
         return cat[spec]
     p = Path(spec)
     if not p.exists():
-        raise RotorscopeError(f"--bearing '{spec}' no está en el catálogo ({', '.join(cat)}) ni es un fichero JSON. "
-                              "Ver `rotorscope bearings`.")
+        raise RotorscopeError(f"--bearing '{spec}' is neither in the catalogue ({', '.join(cat)}) nor a JSON file. "
+                              "See `rotorscope bearings`.")
     d = json.loads(p.read_text(encoding="utf-8"))
     missing = {"n_balls", "d_ball", "d_pitch"} - set(d)
     if missing:
-        raise RotorscopeError(f"{p.name}: faltan {sorted(missing)} (n_balls, d_ball y d_pitch en las mismas unidades).")
+        raise RotorscopeError(f"{p.name}: missing {sorted(missing)} (n_balls, d_ball and d_pitch in the same units).")
     source = str(d.get("source", "")).strip()
     return BearingGeometry(name=str(d.get("name", p.stem)), n_balls=int(d["n_balls"]), d_ball=float(d["d_ball"]),
                            d_pitch=float(d["d_pitch"]), contact_angle_deg=float(d.get("contact_angle_deg", 0.0)),
-                           source=source or "sin fuente", verified=bool(d.get("verified", False)) and bool(source))
+                           source=source or "no source", verified=bool(d.get("verified", False)) and bool(source))
 
 
 def _band(spec: str) -> tuple[float, float]:
     try:
         f, m = (float(v) for v in spec.split(":"))
     except ValueError as e:
-        raise RotorscopeError(f"--exclude-band '{spec}': usa FRECUENCIA:MARGEN en Hz, p. ej. 16000:1000.") from e
+        raise RotorscopeError(f"--exclude-band '{spec}': use FREQUENCY:MARGIN in Hz, e.g. 16000:1000.") from e
     return f, m
 
 
@@ -106,7 +106,7 @@ def fit_baseline(
         for f in files:
             x, r = read_signal(f, fs, channel)
             if rate is not None and r != rate:
-                raise RotorscopeError(f"{f.name}: fs = {r:g} Hz, distinta de la de los ficheros anteriores ({rate:g}).")
+                raise RotorscopeError(f"{f.name}: fs = {r:g} Hz, different from the previous files ({rate:g}).")
             sigs.append(x)
             rate = r
         assert rate is not None
@@ -194,7 +194,7 @@ def report_cmd(
     """Render the self-contained HTML report of a diagnosis (does not recompute anything)."""
     try:
         if not diagnosis.exists():
-            raise RotorscopeError(f"No existe '{diagnosis}': créalo con `rotorscope diagnose`.")
+            raise RotorscopeError(f"'{diagnosis}' does not exist: create it with `rotorscope diagnose`.")
         _write_report(Diagnosis.from_json(diagnosis), out, lang)
     except RotorscopeError as e:
         raise _fail(e) from None
@@ -209,13 +209,34 @@ def bearings_cmd() -> None:
                    f"verified = {g.verified}\n    source: {g.source}")
 
 
+REPRO_URL = "https://github.com/juliuspani/rotorscope/blob/main/REPRO.md"
+
+
+def _repo_root() -> Path:
+    """Raíz del clon (src/rotorscope/cli.py → ../..). Instalado desde el wheel, ahí no hay PROTOCOL.md."""
+    return Path(__file__).resolve().parents[2]
+
+
 @app.command("bench", context_settings={"allow_extra_args": True, "ignore_unknown_options": True})
 def bench_cmd(ctx: typer.Context,
               mode: Annotated[str, typer.Argument(help="dev (CWRU) or final (test data; run once).")]) -> None:
-    """Run the benchmark: `rotorscope bench dev --step s4` or `rotorscope bench final --replot`."""
+    """Run the benchmark: `rotorscope bench dev --step s4` or `rotorscope bench final --replot`.
+
+    Only from a clone of the repository, with the data and the `bench` extra (see REPRO.md); not from the wheel."""
     if mode not in ("dev", "final"):
-        raise _fail(RotorscopeError("bench: usa 'dev' o 'final'."))
-    from rotorscope.bench import dev, final
+        raise _fail(RotorscopeError(f"bench: unknown mode '{mode}'; use 'dev' or 'final'."))
+    if not (_repo_root() / "PROTOCOL.md").exists():
+        raise _fail(RotorscopeError(
+            "`rotorscope bench` only runs from a clone of the repository, with its data and the `bench` extra "
+            "(`uv sync --all-groups --extra bench`); it is not supported from the installed package. "
+            f"See REPRO.md: {REPRO_URL}"))
+    try:
+        from rotorscope.bench import dev, final
+    except ImportError as e:
+        raise _fail(RotorscopeError(
+            f"`rotorscope bench` needs the optional dependency '{e.name}': install the `bench` extra "
+            f"(`uv sync --all-groups --extra bench` or `pip install rotorscope[bench]`). See REPRO.md: {REPRO_URL}"
+        )) from None
 
     sys.argv = [f"rotorscope.bench.{mode}", *ctx.args]
     (dev.main if mode == "dev" else final.main)()

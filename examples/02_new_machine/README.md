@@ -1,45 +1,47 @@
-# 02 · Una máquina nueva con tus propios datos (CSV)
+# 02 · A new machine with your own data (CSV)
 
 ```bash
-uv run python examples/02_new_machine/run.py         # salidas en examples/02_new_machine/out/
+uv run python examples/02_new_machine/run.py         # outputs in examples/02_new_machine/out/
 ```
 
-El script crea con semilla fija la vibración de una "bomba" (`bomba-7`, 1500 rpm, 20 kHz): tres ficheros sanos de
-10 s, una medición sana y una con fallo en la pista exterior. Son **sintéticos**: sirven para ver el flujo, no para
-medir lo bien que funciona Rotorscope (eso está en [BENCHMARK.md](../../BENCHMARK.md)).
+The script creates, with a fixed seed, the vibration of a "pump" (`pump-7`, 1500 rpm, 20 kHz): three healthy files of
+10 s, one healthy measurement and one with an outer-race fault. They are **synthetic**: they show the workflow, not
+how well Rotorscope works (that is in [BENCHMARK.md](../../BENCHMARK.md)).
 
-## Con tus datos
+## With your data
 
-- Un CSV por grabación, **una columna** con la vibración (cabecera opcional) o varias (elige con `--channel N`).
-  `--fs` es obligatorio en CSV, NPY y MAT; WAV la trae.
-- Los ficheros sanos van **en orden temporal**: la primera mitad de las ventanas ajusta los detectores y la segunda
-  los calibra.
-- **Misma máquina, misma condición**: el mismo `--asset-id`, la velocidad (`--rpm`) y, si la sabes, la carga
-  (`--load`). Si mides en otra máquina o a otra velocidad, la alarma deja de estar calibrada y el informe lo avisa.
-- `--bearing`: un modelo del catálogo (`rotorscope bearings`) o un JSON con `n_balls`, `d_ball`, `d_pitch` y `source`.
-  Sin fuente la geometría queda `verified=false` y la identificación se abstiene.
+- One CSV per recording, **one column** with the vibration (optional header) or several (choose with `--channel N`).
+  `--fs` is required for CSV, NPY and MAT; WAV carries it.
+- The healthy files go **in time order**: the first half of the windows fits the detectors and the second half
+  calibrates them.
+- **Same machine, same condition**: the same `--asset-id`, the speed (`--rpm`) and, if you know it, the load
+  (`--load`). If you measure on another machine or at another speed, the alarm is no longer calibrated and the report
+  says so.
+- `--bearing`: a model from the catalogue (`rotorscope bearings`) or a JSON with `n_balls`, `d_ball`, `d_pitch` and
+  `source`. Without a source the geometry stays `verified=false` and identification abstains.
 
-## ¿Cuántos datos sanos hacen falta? (Paso 9, `results/s9/report.md`)
+## How much healthy data is needed? (Step 9, `results/s9/report.md`)
 
-| detector | mínimo para **poder** dar alarma (α = 5 %) | qué se sabe de sus falsas alarmas |
+| detector | minimum to be **able** to alarm (α = 5%) | what is known about its false alarms |
 |---|---|---|
-| `combo` (por defecto: RMS + Mahalanobis + envolvente) | 120 ventanas de calibración = **24 s** sanos | Ottawa (10 s por máquina): no alcanzable. IMS (8 máquinas): 7,0 % [0,0; 21,1] con 4 h y 0,6 % [0,0; 1,8] con 16 h, sin potencia para afirmarlo. Paderborn (6): 0–4 % con 24–56 s, sin potencia |
-| un detector solo (`rms`, `env_sk`, `mahalanobis`) | 40 ventanas = **8 s** sanos | Ottawa (15 máquinas): 0 falsas alarmas de 15 con 8 s → con la regla v8, **"compatible con lo prometido"**: el IC exacto llega al 21,8 %. IMS con RMS y 1 h: 50 % (violación, 2 máquinas) |
+| `combo` (default: RMS + Mahalanobis + envelope) | 120 calibration windows = **24 s** healthy | Ottawa (10 s per machine): not attainable. IMS (8 machines): 7.0% [0.0; 21.1] with 4 h and 0.6% [0.0; 1.8] with 16 h, without power to claim it. Paderborn (6): 0–4% with 24–56 s, without power |
+| a single detector (`rms`, `env_sk`, `mahalanobis`) | 40 windows = **8 s** healthy | Ottawa (15 machines): 0 false alarms out of 15 with 8 s → under rule v8, **"compatible with the promise"**: the exact CI reaches 21.8%. IMS with RMS and 1 h: 50% (violation, 2 machines) |
 
-Lectura honesta:
-- Los 24 s y los 8 s son **mínimos aritméticos** para que la alarma sea posible, no garantías de que vaya bien.
-- Con más datos sanos (en IMS, horas) las falsas alarmas bajan; ningún banco tiene ≥ 10 máquinas con grabaciones
-  largas, así que el "arranque en frío" no está medido de verdad (ROADMAP v0.2).
+An honest reading:
+- The 24 s and the 8 s are **arithmetic minimums** for an alarm to be possible, not guarantees that it goes well.
+- With more healthy data (on IMS, hours) false alarms go down; no rig has ≥ 10 machines with long recordings, so the
+  "cold start" is not really measured (ROADMAP v0.2).
 
-## ¿Cuándo usar `--detector rms`?
+## When to use `--detector rms`?
 
-Solo si **no puedes** reunir 24 s sanos de la máquina en la misma condición. Rotorscope no cambia de detector por su
-cuenta: si la línea base no llega al combinado, `fit-baseline` y `diagnose` lo dicen y sugieren
-`--detector rms (evidencia limitada: ver BENCHMARK §S9)`. Con `--detector rms` el informe muestra el aviso de
-**detector reducido**. En cuanto tengas ≥ 24 s sanos, vuelve a crear la línea base y usa el combinado.
+Only if you **cannot** gather 24 s of healthy signal from the machine in the same condition. Rotorscope does not
+switch detector on its own: if the baseline does not reach the combined detector, `fit-baseline` and `diagnose` say
+so and suggest `--detector rms` (limited evidence: see BENCHMARK §S9). With `--detector rms` the report shows the
+**reduced detector** warning. As soon as you have ≥ 24 s of healthy signal, fit the baseline again and use the
+combined detector.
 
-El script recorre los dos caminos:
-- **A, 10 s sanos**: `fit-baseline` sugiere RMS; `diagnose` con el combinado se niega (código 2); con
-  `--detector rms` da alarma en la medición con fallo, con el aviso.
-- **B, 30 s sanos** (los tres ficheros): el combinado ya puede alarmar; la medición sana no da alarma y la de fallo sí
-  (pista exterior).
+The script walks both paths:
+- **A, 10 s healthy**: `fit-baseline` suggests RMS; `diagnose` with the combined detector refuses (exit code 2); with
+  `--detector rms` it raises an alarm on the faulty measurement, with the warning.
+- **B, 30 s healthy** (the three files): the combined detector can now alarm; the healthy measurement raises no alarm
+  and the faulty one does (outer race).

@@ -5,6 +5,40 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 
 ---
 
+## 2026-11-27 · Paso 12 (reproducción desde cero, auditoría y congelación) · **COMPLETADO**
+
+**Reproducción desde cero** (`REPRO.md`): clon limpio de `b1a151f`, datos verificados por hash, ejemplos y el
+benchmark entero (dev, S1–S9). **Todas las cifras coinciden**: `BENCHMARK.md` regenerado solo difiere en los hashes de
+commit; `metrics.json` idénticos (|Δ| = 0) salvo claves nuevas con valor 0; tablas por ventana y por medición
+idénticas fila a fila (S4: 829 542 ventanas, 113 631 mediciones). Tiempos: S4 56 min, S4_v5 39 min, S5 14 min,
+S9 11 min; ≈ 2 h 20 min de cálculo + ≈ 20 min de datos; ≈ 40 GB de datos. Diferencias y causas en REPRO.md §4; ninguna
+afecta a una cifra, así que ISSUES.md no tiene discrepancias de reproducción.
+
+**Cierre del Paso 12**
+- Congelación de funciones declarada (CLAUDE.md, DECISIONS); `ISSUES.md` priorizado (22 issues; cerrados 1, 6–11 y
+  13); `REVIEWER_PACKAGE.md` (es/en) y `feedback/` listos.
+- ISSUES 9 (decisión de Julián): todo lo público en inglés por defecto (mensajes, docstrings públicos, documentación
+  mkdocs, fichas, CONTRIBUTING, código de conducta, plantillas de GitHub, ejemplos); español con `--lang es` y en
+  README.es; los registros científicos siguen en español.
+- ISSUES 10: `rotorscope bench` desde el wheel → mensaje claro que remite a REPRO.md (`tests/test_cli_bench.py`).
+- ISSUES 11: extra `rotorscope[bench]`; el wheel base (≈ 440 MB) + quickstart funciona sin él y `[bench]` añade las
+  cinco dependencias (comprobado en un entorno limpio).
+- Figuras: S9 con la leyenda fuera de los datos; S7 con "f_est", "línea discontinua" y cajas con atípicos; títulos a
+  la izquierda en todas; las del README y la documentación dentro de la hoja (láminas E, F y G y vistas B, C y D
+  sueltas), en inglés y español. `results/` rehechas con `--replot` (metrics.json y report.md sin cambios).
+- Capturas finales: `docs/assets/review/readme{,-es}-{390,1012}-*.png`, `informe-{pantalla,impresion}.png`.
+
+**Calidad**: ruff, mypy --strict, pytest (ver CI), `mkdocs build --strict`, `check_readme.py` y los tres ejemplos en
+verde.
+
+**Decisiones pendientes para Julián**
+1. Enviar `REVIEWER_PACKAGE.md` a 5–10 revisores y guardar las respuestas en `feedback/` (sin datos personales).
+2. Paso 14: activar Pages, subir `social-preview.png`, comprobar los badges sin sesión iniciada.
+
+**Siguiente paso**: Paso 13 (correcciones a partir del feedback, con la congelación activa).
+
+---
+
 ## 2026-11-26 (noche) · Paso 12: estilo final "hoja de ensayo" aplicado a todo · **REVISAR** (falta REPRO.md S4–S9)
 
 **Diseño (aprobado por Julián, aplicado sin más revisión; ver DECISIONS 2026-11-26)**

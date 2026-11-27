@@ -1,0 +1,53 @@
+name: Contribute data
+description: Vibration data from real machines or drones to validate Rotorscope.
+title: "[data] "
+labels: [data]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! What is most missing: **≥ 10 healthy units** (machines or flights) per type and condition, with the
+        **measured shaft speed** and a clear **licence**. Do not attach personal or confidential data.
+        For drones, see DATA_DRONES.md ("Drones: data wanted").
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Type of equipment
+      options: [Real industrial machine, Test rig, Drone / multirotor, Other]
+    validations: {required: true}
+  - type: textarea
+    id: units
+    attributes:
+      label: Units and states
+      description: How many healthy and faulty machines/flights, which faults (outer/inner race, ball, cage, propeller...) and how they were confirmed.
+    validations: {required: true}
+  - type: textarea
+    id: signals
+    attributes:
+      label: Signals
+      description: Sensor and mounting, sampling rate, duration of each recording, channels.
+    validations: {required: true}
+  - type: textarea
+    id: conditions
+    attributes:
+      label: Conditions and metadata
+      description: Speed (measured or nominal?), load, bearing model with its source (catalogue or datasheet), time order of the recordings.
+  - type: input
+    id: license
+    attributes:
+      label: Licence
+      placeholder: "e.g. CC BY 4.0"
+    validations: {required: true}
+  - type: input
+    id: where
+    attributes:
+      label: Where they are (URL, DOI) or how to share them
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Confirmations
+      options:
+        - label: I have the right to share this data under that licence.
+          required: true
+        - label: The data contain no personal or confidential information.
+          required: true

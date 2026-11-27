@@ -1,17 +1,17 @@
-## Qué cambia
+## What changes
 
-<!-- Una frase. Enlaza el issue si lo hay. -->
+<!-- One sentence. Link the issue if there is one. -->
 
-## Cómo se ha probado
+## How it was tested
 
 - [ ] `uv run ruff check .`
 - [ ] `uv run mypy src`
 - [ ] `uv run pytest`
-- [ ] Ejemplos (`examples/*/run.py`) y `uv run mkdocs build --strict`, si toca la API, la CLI o la documentación
+- [ ] Examples (`examples/*/run.py`) and `uv run mkdocs build --strict`, if it touches the API, the CLI or the documentation
 
-## Reglas del proyecto
+## Project rules
 
-- [ ] No cambia protocolos, umbrales ni tests después de ver un resultado de test (si hace falta, es un `PROTOCOL_vN` nuevo con su hash en `DECISIONS.md`).
-- [ ] Cada número nuevo sale de un script reejecutable con semilla; nada escrito a mano en BENCHMARK.md.
-- [ ] No añade datos con licencia no comercial o sin licencia (Paderborn, PADRE), ni secretos.
-- [ ] Las figuras nuevas siguen la norma "Figuras" de `CLAUDE.md`.
+- [ ] It does not change protocols, thresholds or tests after seeing a test result (if needed, it is a new `PROTOCOL_vN` with its hash in `DECISIONS.md`).
+- [ ] Every new number comes from a re-runnable script with a seed; nothing written by hand in BENCHMARK.md.
+- [ ] It adds no data with a non-commercial licence or without a licence (Paderborn, PADRE), and no secrets.
+- [ ] New figures follow the "test sheet" style (`rotorscope.sheet`) and the "Figures" rules of `CLAUDE.md`.

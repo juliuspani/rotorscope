@@ -111,7 +111,7 @@ def test_validity(base: Baseline) -> None:
 
 def test_n_cal_error_and_detector_errors() -> None:
     small = Baseline.fit(healthy(10, 4), FS, rpm=RPM, asset_id="m1")
-    with pytest.raises(RotorscopeError, match="al menos 120"):
+    with pytest.raises(RotorscopeError, match="at least 120"):
         diagnose(healthy(2, 5), FS, small, rpm=RPM, asset_id="m1")
     d = diagnose(healthy(2, 5), FS, small, rpm=RPM, asset_id="m1", detector="rms")
     assert "low_calibration" in d.warnings
@@ -119,13 +119,13 @@ def test_n_cal_error_and_detector_errors() -> None:
     assert no_rpm.detectors == ["rms", "env_sk"]
     with pytest.raises(RotorscopeError, match="--rpm"):
         diagnose(healthy(2, 5), FS, no_rpm, detector="mahalanobis")
-    with pytest.raises(RotorscopeError, match="desconocido"):
+    with pytest.raises(RotorscopeError, match="Unknown detector"):
         diagnose(healthy(2, 5), FS, small, detector="xgb")
     with pytest.raises(RotorscopeError, match="1 s"):
         diagnose(healthy(0.5, 5), FS, small, rpm=RPM, detector="rms")
     with pytest.raises(RotorscopeError, match="fs"):
         Baseline.fit(healthy(10, 4), 1000.0)
-    with pytest.raises(RotorscopeError, match="ventanas"):
+    with pytest.raises(RotorscopeError, match="windows"):
         Baseline.fit(healthy(1, 4), FS, rpm=RPM)
 
 
@@ -168,10 +168,10 @@ def test_config(tmp_path: Path) -> None:
     c = Config.from_toml(p)
     assert c.alpha == 0.1 and c.detector == "rms" and c.window_s == 0.1
     p.write_text("[rotorscope]\nalfa = 0.1\n", encoding="utf-8")
-    with pytest.raises(RotorscopeError, match="desconocidas"):
+    with pytest.raises(RotorscopeError, match="unknown keys"):
         Config.from_toml(p)
     p.write_text('alpha = "x"\n', encoding="utf-8")
-    with pytest.raises(RotorscopeError, match="tipo"):
+    with pytest.raises(RotorscopeError, match="invalid type"):
         Config.from_toml(p)
     with pytest.raises(RotorscopeError):
         Config(alpha=1.5)
@@ -194,12 +194,12 @@ def test_read_signal(tmp_path: Path) -> None:
     with pytest.raises(RotorscopeError, match="--channel"):
         read_signal(tmp_path / "m.mat", FS)
     assert np.allclose(read_signal(tmp_path / "m.mat", FS, channel=1)[0], 2 * x)
-    with pytest.raises(RotorscopeError, match="no existe"):
+    with pytest.raises(RotorscopeError, match="does not exist"):
         read_signal(tmp_path / "m.mat", FS, channel=5)
     (tmp_path / "c.csv").write_text("acc\n" + "\n".join(map(str, x)), encoding="utf-8")
     assert np.allclose(read_signal(tmp_path / "c.csv", FS)[0], x)
     (tmp_path / "bad.txt").write_text("1", encoding="utf-8")
-    with pytest.raises(RotorscopeError, match="no soportado"):
+    with pytest.raises(RotorscopeError, match="not supported"):
         read_signal(tmp_path / "bad.txt", FS)
 
 
@@ -208,7 +208,7 @@ def test_bearing_json(tmp_path: Path) -> None:
     p.write_text(json.dumps({"n_balls": 9, "d_ball": 7.9, "d_pitch": 39.0, "verified": True}), encoding="utf-8")
     assert bearing_from(str(p)).verified is False  # sin fuente no se verifica (regla 6)
     assert bearing_from("6203ZZ").verified
-    with pytest.raises(RotorscopeError, match="catálogo"):
+    with pytest.raises(RotorscopeError, match="catalogue"):
         bearing_from("nope")
 
 
@@ -239,7 +239,7 @@ def test_reduced_detector_hint_and_warning(base: Baseline, tmp_path: Path) -> No
     assert reduced_hint(small, "combo", 0.05) == REDUCED_HINT
     with pytest.raises(RotorscopeError) as e:
         diagnose(healthy(2, 5), FS, small, rpm=RPM, asset_id="m1")  # por defecto: error, no cambia a RMS
-    assert REDUCED_HINT in str(e.value) and "al menos 120" in str(e.value)
+    assert REDUCED_HINT in str(e.value) and "at least 120" in str(e.value)
     d = diagnose(faulty(2, 5), FS, small, rpm=RPM, asset_id="m1", detector="rms", bearing=GEOM)
     assert d.detector == "rms" and "single_detector" in d.warnings
     html = render_html(d, "es")

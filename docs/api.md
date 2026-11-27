@@ -1,17 +1,16 @@
-# Referencia de la API
+# API reference
 
 ```python
 import numpy as np
 from rotorscope import Baseline, diagnose
 
-base = Baseline.fit([sano_1, sano_2, sano_3], fs=20000, rpm=1500, asset_id="bomba-7")  # señales 1-D, en orden
-d = diagnose(medida, 20000, base, rpm=1500, asset_id="bomba-7")             # detector="combo" por defecto
+base = Baseline.fit([healthy_1, healthy_2, healthy_3], fs=20000, rpm=1500, asset_id="pump-7")  # 1-D signals, in order
+d = diagnose(measurement, 20000, base, rpm=1500, asset_id="pump-7")         # detector="combo" by default
 print(d.alarm, d.p_value, d.state, d.defect, d.abstain_reasons, d.warnings)
-base.save("base-bomba-7")                                                   # .npz + .json
+base.save("base-pump-7")                                                    # .npz + .json
 ```
 
-Las puntuaciones no son probabilidades; el p-valor conformal solo tiene garantía bajo las
-[hipótesis](hipotesis.md).
+Scores are not probabilities; the conformal p-value has a guarantee only under the [assumptions](hipotesis.md).
 
 ::: rotorscope.api.Baseline
     options:
@@ -35,7 +34,7 @@ Las puntuaciones no son probabilidades; el p-valor conformal solo tiene garantí
 
 ::: rotorscope.physics.BearingGeometry
 
-## Regla de validez de las falsas alarmas
+## False-alarm validity rule
 
 ::: rotorscope.stats.false_alarm_verdict
 

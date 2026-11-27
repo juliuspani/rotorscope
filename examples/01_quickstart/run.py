@@ -1,7 +1,7 @@
-"""Ejemplo 01 — de un fichero de Ottawa a un informe HTML (ver README.md de esta carpeta).
+"""Example 01 — from an Ottawa file to an HTML report (see README.md in this folder).
 
-Uso: uv run python examples/01_quickstart/run.py [--out CARPETA]
-Datos: recorte de Ottawa UORED-VAFCLS (CC BY 4.0) en examples/data/ (atribución en examples/data/ATTRIBUTION.md).
+Usage: uv run python examples/01_quickstart/run.py [--out FOLDER]
+Data: excerpt of Ottawa UORED-VAFCLS (CC BY 4.0) in examples/data/ (attribution in examples/data/ATTRIBUTION.md).
 """
 
 from __future__ import annotations
@@ -25,23 +25,23 @@ def main() -> None:
     meta = json.loads((DATA / "ottawa_meta.json").read_text(encoding="utf-8"))["ottawa_H_1_0.npy"]
     fs, rpm, load = str(meta["fs"]), str(meta["rpm"]), str(meta["load_N"])
 
-    # 1. Línea base sana: 10 s del rodamiento 1 de Ottawa
+    # 1. Healthy baseline: 10 s of Ottawa bearing 1
     txt = cli("fit-baseline", str(DATA / "ottawa_H_1_0.npy"), "--fs", fs, "--rpm", rpm, "--load", load,
               "--asset-id", "ottawa-01", "-o", str(out / "baseline-ottawa-01"))
-    assert "--detector rms" in txt  # 10 s no llegan al combinado (24 s): la CLI sugiere RMS, no lo cambia sola
+    assert "--detector rms" in txt  # 10 s < the 24 s of the combined detector: the CLI suggests RMS, never switches
 
-    # 2. Con el detector por defecto, diagnose se niega y explica por qué
+    # 2. With the default detector, diagnose refuses and explains why
     common = [str(DATA / "ottawa_I_1_2_2s.npy"), "-b", str(out / "baseline-ottawa-01"), "--fs", fs, "--rpm", rpm,
               "--load", load, "--asset-id", "ottawa-01", "--bearing", "6203ZZ", "--bearing", "FAFNIR_203KD"]
     cli("diagnose", *common, "-o", str(out / "no.json"), expect=2)
 
-    # 3. Con --detector rms (elegido a mano): alarma, informe HTML en español
+    # 3. With --detector rms (chosen by hand): alarm and HTML report
     cli("diagnose", *common, "--detector", "rms", "-o", str(out / "diagnosis.json"),
-        "--html", str(out / "informe.html"), "--lang", "es")
+        "--html", str(out / "report.html"))
     d = json.loads((out / "diagnosis.json").read_text(encoding="utf-8"))
     assert d["detector"] == "rms" and "single_detector" in d["warnings"]
-    assert (out / "informe.html").stat().st_size > 10_000
-    print(f"Informe: {out / 'informe.html'}  (alarma: {d['alarm']}, p = {d['p_value']:.3g}, estado: {d['state']})")
+    assert (out / "report.html").stat().st_size > 10_000
+    print(f"Report: {out / 'report.html'}  (alarm: {d['alarm']}, p = {d['p_value']:.3g}, state: {d['state']})")
 
 
 if __name__ == "__main__":

@@ -457,7 +457,7 @@ def figures(res: dict[str, Any], out: Path) -> None:
     import matplotlib.pyplot as plt
     from matplotlib.ticker import FuncFormatter
 
-    from rotorscope.viz import ACCENT, GREY, LIGHT, _save
+    from rotorscope.viz import ACCENT, GREY, LIGHT, NEUTRALS, _save
 
     def num(v: float, _p: object = None) -> str:
         return f"{v:g}".replace(".", ",")
@@ -498,13 +498,13 @@ def figures(res: dict[str, Any], out: Path) -> None:
     for ax in axes:
         for h, lab in zip(*ax.get_legend_handles_labels(), strict=True):
             seen.setdefault(lab, h)
-    fig.legend(list(seen.values()), list(seen), loc="lower center", ncol=2, frameon=False, fontsize=8.5,
-               bbox_to_anchor=(0.5, 0.0))
     fig.suptitle("¿Cuántos datos sanos necesita una máquina nueva?\nPrimeros datos sanos de cada máquina · por encima "
-                 "de la línea roja = más falsas alarmas de las prometidas · barras = IC 95 % por máquina",
-                 fontsize=10)
-    fig.tight_layout(rect=(0, 0.16, 1, 0.9))
-    fig.subplots_adjust(bottom=0.27)
+                 "de la línea discontinua = más falsas alarmas de las prometidas · barras = IC 95 % por máquina",
+                 fontsize=10, x=0.01, ha="left")
+    fig.tight_layout(rect=(0, 0, 1, 0.8))
+    # leyenda en una línea (o dos si no cabe), sin caja, encima de las gráficas: fuera del área de datos
+    fig.legend(list(seen.values()), list(seen), loc="lower left", ncol=3, frameon=False, fontsize=8.5,
+               bbox_to_anchor=(0.01, 0.8))
     fig.savefig(out / "fig_false_alarms.png")  # sin _save: su tight_layout quitaría el sitio de la leyenda
     plt.close(fig)
 
@@ -522,7 +522,8 @@ def figures(res: dict[str, Any], out: Path) -> None:
     a1.set_ylabel("Rodamientos con alarma (detección, %)")
     a1.set_title("Ottawa-I con 8 s de señal sana (único punto alcanzable;\nel combinado no llega al mínimo)",
                  fontsize=10)
-    a1.legend(frameon=False, fontsize=8.5, loc="upper center", ncol=2)
+    a1.legend(frameon=False, fontsize=8.5, loc="lower left", ncol=2, bbox_to_anchor=(0.0, 1.0))
+    a1.set_title(a1.get_title(), fontsize=10, pad=24)
     im = res["ims"].get("combo", {})
     grid_h = sorted(float(g) for g in im)
     units = sorted({u for r in im.values() for u in r["lead_maintained_h"]})
@@ -530,7 +531,8 @@ def figures(res: dict[str, Any], out: Path) -> None:
     for k, u in enumerate(units):
         ys = [im[str(g)]["lead_maintained_h"].get(u, float("nan")) for g in grid_h]
         t, b = u.split("/")
-        a2.plot(grid_h, ys, marker="os^D"[k % 4], label=f"{tes.get(t, t)}, rodamiento {b[1:]}")
+        a2.plot(grid_h, ys, marker="os^D"[k % 4], color=NEUTRALS[k % len(NEUTRALS)],  # sin colores de alarma
+                label=f"{tes.get(t, t)}, rodamiento {b[1:]}")
     a2.set_xscale("log", base=2)
     a2.set_xticks(grid_h)
     a2.set_xticklabels([num(g) for g in grid_h])
@@ -539,9 +541,9 @@ def figures(res: dict[str, Any], out: Path) -> None:
     a2.set_ylabel("Aviso antes del final del ensayo\n(antelación mantenida, horas)")
     a2.set_title("IMS, combinado: una línea por rodamiento que falla\n(sin punto = aún no alcanzable; 0 = sin aviso "
                  "mantenido)\nEnsayo 1: los rodamientos 3 y 4 coinciden", fontsize=10)
-    a2.legend(frameon=False, fontsize=8.5)
+    a2.legend(frameon=False, fontsize=8.5, loc="center left", bbox_to_anchor=(1.01, 0.5))
     fig.suptitle("¿Se pierde detección con menos datos sanos?\nPrimeros datos sanos de cada máquina · más alto = "
-                 "mejor", fontsize=10)
+                 "mejor", fontsize=10, x=0.01, ha="left")
     fig.tight_layout(rect=(0, 0, 1, 0.88))
     _save(fig, out / "fig_detection.png")
 

@@ -103,7 +103,7 @@ def allowed_bands(fs: float, interference: list[tuple[float, float]] | tuple[()]
             ok &= np.array([b_hi <= lo or b_lo >= hi for b_lo, b_hi in bands])
             k += 1
     if not ok.any():
-        raise ValueError("Todas las bandas candidatas se solapan con una interferencia declarada")
+        raise ValueError("Every candidate band overlaps a declared interference")
     return ok
 
 

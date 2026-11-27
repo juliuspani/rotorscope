@@ -1,67 +1,67 @@
-# Concepto
+# Concept
 
-## La idea en una frase
+## The idea in one sentence
 
-Una máquina sana vibra "a su manera". Rotorscope aprende esa manera con grabaciones sanas de **esa** máquina y, en
-cada medición nueva, mide cuánto se aparta de ella. Si se aparta más de lo que se apartan sus propios datos sanos,
-da alarma; y solo entonces busca qué pieza deja huella.
+A healthy machine vibrates "in its own way". Rotorscope learns that way from healthy recordings of **that** machine
+and, for each new measurement, measures how far it departs from it. If it departs more than the machine's own healthy
+data do, it raises an alarm; and only then does it look for the part that leaves a fingerprint.
 
-## 1. Línea base sana
+## 1. Healthy baseline
 
-- Grabaciones sanas de una máquina, en una condición (velocidad y carga), en orden temporal.
-- Se cortan en **ventanas de 0,1 s**. La primera mitad de las ventanas **ajusta** los detectores; la segunda mitad
-  **calibra**: dice cómo de raras son, en esta máquina, las puntuaciones de ventanas sanas que el detector no vio.
-- `fit-baseline` guarda la línea base en dos ficheros (`.npz` con los números y `.json` con la configuración, la
-  versión y un hash de los datos).
+- Healthy recordings of one machine, in one operating condition (speed and load), in time order.
+- They are cut into **0.1 s windows**. The first half of the windows **fits** the detectors; the second half
+  **calibrates** them: it tells how unusual, on this machine, the scores of healthy windows the detector never saw are.
+- `fit-baseline` saves the baseline in two files (`.npz` with the numbers and `.json` with the configuration, the
+  version and a hash of the data).
 
-## 2. Detectores
+## 2. Detectors
 
-Cada detector da una **puntuación** por ventana (alta = rara). No es una probabilidad.
+Each detector gives a **score** per window (high = unusual). It is not a probability.
 
-| detector | qué mira |
+| detector | what it looks at |
 |---|---|
-| `rms` | el nivel de vibración |
-| `mahalanobis` | 6 rasgos a la vez (nivel, picos, curtosis, armónicos del eje, energía de la envolvente) |
-| `env_sk` | la energía de la envolvente en la banda donde los golpes resaltan más (curtosis espectral) |
-| `combo` (por defecto) | los tres anteriores, combinados con Bonferroni |
+| `rms` | the vibration level |
+| `mahalanobis` | 6 features at once (level, peaks, kurtosis, shaft harmonics, envelope energy) |
+| `env_sk` | the envelope energy in the band where impacts stand out the most (spectral kurtosis) |
+| `combo` (default) | the three above, combined with Bonferroni |
 
-Ninguno ganó en todos los bancos ([Benchmark](benchmark.md)).
+None won on every rig ([Benchmark](benchmark.md)).
 
-## 3. De la puntuación al p-valor conformal
+## 3. From the score to the conformal p-value
 
-Para una ventana nueva, el **p-valor conformal** es, en esencia, la fracción de ventanas sanas de calibración que
-puntuaron igual o más alto. Si la ventana nueva puntúa más alto que casi todas las sanas, el p-valor es pequeño.
+For a new window, the **conformal p-value** is, in essence, the fraction of healthy calibration windows that scored as
+high or higher. If the new window scores higher than almost every healthy one, the p-value is small.
 
-Una medición tiene K ventanas. Su p-valor es **2 × la mediana de los p-valores de sus ventanas** (combinación de
-Rüger, válida aunque las ventanas dependan entre sí). **Alarma si p < α.**
+A measurement has K windows. Its p-value is **2 × the median of its windows' p-values** (Rüger's combination, valid
+even if the windows depend on each other). **Alarm if p < α.**
 
-Consecuencia práctica: el p-valor más pequeño posible depende de cuántas ventanas de calibración hay. Con el
-combinado (3 detectores) y α = 5 % hacen falta **120 ventanas de calibración (24 s sanos)** para que la alarma sea
-siquiera posible; con un detector solo, 40 (8 s). Si no llegan, `diagnose` se niega y lo explica.
+Practical consequence: the smallest possible p-value depends on how many calibration windows there are. With the
+combined detector (3 detectors) and α = 5%, **120 calibration windows (24 s of healthy signal)** are needed for an
+alarm to be possible at all; with a single detector, 40 (8 s). If there are not enough, `diagnose` refuses and explains
+why.
 
-![¿Cumple lo prometido en máquinas sanas? Ottawa, mismo rodamiento](assets/figures/validity_fpr_vs_alpha.png)
+![Can you trust the alarms? Ottawa, same bearing](assets/figures/vista-d-en.png)
 
-*Ottawa (15 rodamientos, mismo rodamiento): falsas alarmas reales en máquinas sanas frente al máximo prometido. Por
-debajo de la línea "Real = prometido", la promesa se cumple.*
+*Ottawa (15 bearings, same bearing): real false alarms on healthy machines against the promised maximum. Below the
+"Real = promised" line, the promise is kept.*
 
-## 4. ¿Qué pieza falla?
+## 4. Which part is failing?
 
-Solo si hay alarma:
+Only if there is an alarm:
 
-1. Se estima la velocidad del eje cerca de la que das (`--rpm`; o `--rpm-nominal`, experimental).
-2. Con la geometría del rodamiento (`--bearing`, con fuente citada) se calculan las frecuencias a las que golpearía
-   cada pieza: pista exterior (BPFO), pista interior (BPFI), bola (BSF) y jaula (FTF).
-3. En el espectro de la envolvente se mide la altura de los picos en 1×, 2× y 3× de cada frecuencia sobre el ruido
-   de alrededor (score de evidencia, z).
-4. Se nombra una pieza solo si su evidencia es fuerte **y** clara frente a la segunda. Si no, **ABSTAIN** con el
-   motivo ([Cómo leer el resultado](interpretacion.md#abstain-no-lo-se)).
+1. The shaft speed is estimated near the one you give (`--rpm`; or `--rpm-nominal`, experimental).
+2. With the bearing geometry (`--bearing`, with a cited source), the frequencies at which each part would strike are
+   computed: outer race (BPFO), inner race (BPFI), ball (BSF) and cage (FTF).
+3. In the envelope spectrum, the height of the peaks at 1×, 2× and 3× of each frequency is measured against the
+   surrounding noise (evidence score, z).
+4. A part is named only if its evidence is strong **and** clear against the second one. Otherwise, **ABSTAIN** with
+   the reason ([Reading the result](interpretacion.md#abstain-i-dont-know)).
 
-![¿Qué pieza falla? Espectro de la envolvente, CWRU OR021](assets/figures/envelope_bpfo.png)
+![Which part is failing? Envelope spectrum, CWRU OR021](assets/figures/vista-c-en.png)
 
-*CWRU OR021 (datos de desarrollo, geometría verificada): los picos caen sobre las líneas de la pista exterior
-(BPFO 1–3×).*
+*CWRU OR021 (development data, verified geometry): the peaks fall on the outer-race lines (BPFO 1–3×).*
 
-## 5. Validez y avisos
+## 5. Validity and warnings
 
-`diagnose` comprueba si la línea base es de la **misma máquina** (`asset_id`) y la **misma condición** (velocidad y
-carga ± 5 %). Si no, avisa: "modo entre máquinas: no validado". Con otra frecuencia de muestreo, se niega.
+`diagnose` checks whether the baseline is from the **same machine** (`asset_id`) and the **same condition** (speed
+and load ± 5%). If not, it warns: "cross-machine mode: not validated". With a different sampling rate, it refuses.

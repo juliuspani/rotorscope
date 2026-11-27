@@ -1,74 +1,76 @@
-# Preguntas frecuentes
+# FAQ
 
-Respuestas cortas y honestas. Todas las cifras salen de [BENCHMARK](benchmark.md) (generado desde `results/`).
+Short, honest answers. Every number comes from the [benchmark](benchmark.md) (generated from `results/`).
 
-## ¿Puedo usarlo en planta?
+## Can I use it in a plant?
 
-**Como herramienta de apoyo y con cautela, sí; como sistema de protección validado, no.**
+**As a support tool and with caution, yes; as a validated protection system, no.**
 
-- Hay tres niveles de validación: (1) laboratorio, mismo banco; (2) bancos distintos; (3) equipos industriales
-  reales. Rotorscope **solo ha demostrado los niveles 1 y 2** (Ottawa, Paderborn e IMS, con CWRU para desarrollo).
-- **No se ha probado en ninguna máquina industrial real.** Los bancos tienen fallos sembrados o acelerados,
-  condiciones controladas y pocas máquinas (de 6 a 15 sanas por banco).
-- Si lo pruebas en planta: una línea base por máquina y condición, ≥ 24 s sanos, y contrasta sus alarmas con tu
-  programa de mantenimiento durante un tiempo antes de confiar en él. Y cuéntanos qué tal
-  (plantilla "Aportar datos" en GitHub).
+- There are three validation levels: (1) laboratory, same rig; (2) different rigs; (3) real industrial equipment.
+  Rotorscope **has only shown levels 1 and 2** (Ottawa, Paderborn and IMS, with CWRU for development).
+- **It has not been tested on any real industrial machine.** The rigs have seeded or accelerated faults, controlled
+  conditions and few machines (6 to 15 healthy per rig).
+- If you try it in a plant: one baseline per machine and condition, ≥ 24 s of healthy signal, and check its alarms
+  against your maintenance programme for a while before trusting it. And tell us how it went ("Contribute data"
+  template on GitHub).
 
-## ¿Cuántos datos sanos necesito?
+## How much healthy data do I need?
 
-Depende del detector (Paso 9, `results/s9/report.md`):
+It depends on the detector (Step 9, `results/s9/report.md`):
 
-- **Detector por defecto (`combo`)**: al menos **24 s** de señal sana de esa máquina en esa condición, solo para que
-  la alarma sea **posible** con α = 5 %. Ningún banco con ≥ 10 máquinas tenía tanto: no sabemos con potencia
-  suficiente cuántos hacen falta para que las falsas alarmas cumplan. Indicios: en IMS (8 máquinas) las falsas
-  alarmas fueron 7,0 % [0,0; 21,1] con 4 h de aprendizaje y 0,6 % [0,0; 1,8] con 16 h; en Paderborn (6), 0–4 % con
-  24–56 s. En ambos casos, "potencia insuficiente".
-- **Un detector solo (`--detector rms`)**: **8 s** como mínimo. En Ottawa (15 máquinas) dio 0 falsas alarmas de 15:
-  con la regla vigente es **"compatible con lo prometido"**, no "cumple", porque el IC exacto llega al 21,8 %. Es un solo
-  banco. En IMS, RMS con 1 h de aprendizaje dio un 50 % de falsas alarmas (violación, 2 máquinas).
-- Más datos sanos = alarmas más fiables. Medir de verdad el "arranque en frío" requiere un banco con ≥ 10 máquinas
-  sanas y grabaciones largas (ROADMAP v0.2).
+- **Default detector (`combo`)**: at least **24 s** of healthy signal from that machine in that condition, just for an
+  alarm to be **possible** with α = 5%. No rig with ≥ 10 machines had that much: we do not know, with enough power, how
+  much is needed for false alarms to keep the promise. Hints: on IMS (8 machines) false alarms were 7.0% [0.0; 21.1]
+  with 4 h of learning and 0.6% [0.0; 1.8] with 16 h; on Paderborn (6), 0–4% with 24–56 s. In both cases,
+  "insufficient power".
+- **A single detector (`--detector rms`)**: **8 s** at least. On Ottawa (15 machines) it gave 0 false alarms out of
+  15: under the current rule it is **"compatible with the promise"**, not "meets", because the exact CI reaches 21.8%.
+  It is a single rig. On IMS, RMS with 1 h of learning gave 50% false alarms (violation, 2 machines).
+- More healthy data = more reliable alarms. Measuring the "cold start" properly needs a rig with ≥ 10 healthy
+  machines and long recordings (ROADMAP v0.2).
 
-## ¿Sirve entre máquinas distintas?
+## Does it work across different machines?
 
-**No lo recomendamos.** Calibrar con otras máquinas (o con otra condición) rompe la hipótesis de intercambiabilidad:
+**We do not recommend it.** Calibrating with other machines (or another condition) breaks the exchangeability
+assumption:
 
-| caso | falsas alarmas en máquinas sanas nuevas | lectura |
+| case | false alarms on new healthy machines | reading |
 |---|---|---|
-| Ottawa-II (calibrado con los otros 14 rodamientos) | 1/15 grabaciones, IC 0–32 % | compatible con lo prometido |
-| Paderborn-A (calibrado con otros 2 rodamientos sanos, misma condición) | **98 %** [93; 100] de las mediciones | violación |
-| Paderborn-B (otra condición de operación) | las 12 combinaciones violan, también recalibrando | violación |
-| Paderborn, variante "dejar uno fuera" (no independiente) | 18–32 % por medición | potencia insuficiente |
+| Ottawa-II (calibrated with the other 14 bearings) | 1/15 recordings, CI 0–32% | compatible with the promise |
+| Paderborn-A (calibrated with 2 other healthy bearings, same condition) | **98%** [93; 100] of the measurements | violation |
+| Paderborn-B (another operating condition) | all 12 pairs violate, also when recalibrating | violation |
+| Paderborn, "leave one out" variant (not independent) | 18–32% per measurement | insufficient power |
 
-Si aun así lo usas, el informe muestra el aviso "modo entre máquinas: no validado".
+If you still use it, the report shows the warning "cross-machine mode: not validated".
 
-## ¿Y si no tengo tacómetro?
+## What if I have no tachometer?
 
-- **La alarma funciona igual**: la velocidad solo hace falta para identificar la pieza (y como rasgo de Mahalanobis;
-  sin ella, `combo` y `mahalanobis` no están disponibles y quedan `rms` y `env_sk`).
-- **`--rpm-nominal` (EXPERIMENTAL)**: das la velocidad de placa o la consigna del variador y Rotorscope estima la real
-  en ±5 % de ella. Funcionó en CWRU (error mediano 0,008 Hz), pero **falló a menudo en otros bancos**: en Ottawa, 44
-  de 60 grabaciones con error > 1 % (error mediano 0,68 Hz); en Paderborn, 1088 de 2559. Si la estimación cae cerca
-  del borde de la ventana, la identificación se abstiene (`rpm_uncertain`).
-- **Sin ninguna de las dos**: hay alarma, pero la pieza no se identifica (`rpm_missing`). No hay estimación a ciegas
-  (falló en desarrollo).
+- **The alarm works the same**: the speed is only needed to identify the part (and as a Mahalanobis feature; without
+  it, `combo` and `mahalanobis` are not available and `rms` and `env_sk` remain).
+- **`--rpm-nominal` (EXPERIMENTAL)**: you give the nameplate speed or the drive's set point and Rotorscope estimates
+  the real one within ±5% of it. It worked on CWRU (median error 0.008 Hz), but **often failed on other rigs**: on
+  Ottawa, 44 of 60 recordings with an error > 1% (median error 0.68 Hz); on Paderborn, 1088 of 2559. If the estimate
+  falls near the edge of the window, identification abstains (`rpm_uncertain`).
+- **With neither**: there is an alarm, but the part is not identified (`rpm_missing`). There is no blind estimate (it
+  failed in development).
 
-## ¿Y en drones?
+## What about drones?
 
-**Solo auditoría.** En el Paso 8 se revisaron tres conjuntos públicos (UAV-FD, PADRE y DronePropB). Ninguno tiene
-≥ 10 vuelos sanos por vehículo (máximo: 9 por dron y 3 por velocidad), así que la regla de validez daría siempre
-"potencia insuficiente". Además, ninguno mide la velocidad de cada motor, y UAV-FD muestrea a menos de 1 kHz.
+**Audit only.** In Step 8 three public datasets were reviewed (UAV-FD, PADRE and DronePropB). None has ≥ 10 healthy
+flights per vehicle (at most 9 per drone and 3 per speed), so the validity rule would always give "insufficient
+power". Besides, none measures each motor's speed, and UAV-FD samples below 1 kHz.
 
-Buscamos datos con ≥ 10 vuelos sanos por vehículo, la velocidad de cada motor y muestreo ≥ 1 kHz. Si los tienes,
-usa la plantilla "Aportar datos" en GitHub. Los cargadores (`rotorscope.io.drones`) y el protocolo
-(`PROTOCOL_DRONES.md`) ya existen.
+We are looking for data with ≥ 10 healthy flights per vehicle, each motor's speed and sampling ≥ 1 kHz. If you have
+it, use the "Contribute data" template on GitHub. The loaders (`rotorscope.io.drones`) and the protocol
+(`PROTOCOL_DRONES.md`) already exist.
 
-## ¿Por qué a veces dice "no lo sé"?
+## Why does it sometimes say "I don't know"?
 
-Porque nombrar una pieza sin evidencia sería peor. En Ottawa es la respuesta más frecuente: con su geometría casi
-todas las frecuencias de defecto coinciden con armónicos del eje. Ver
-[Cómo leer el resultado](interpretacion.md#abstain-no-lo-se).
+Because naming a part without evidence would be worse. On Ottawa it is the most frequent answer: with its geometry
+almost every defect frequency coincides with a shaft harmonic. See
+[Reading the result](interpretacion.md#abstain-i-dont-know).
 
-## ¿El p-valor es la probabilidad de fallo?
+## Is the p-value the probability of failure?
 
-No. Mide cuánto se parece la medición a la máquina sana, bajo hipótesis. Ver [Hipótesis](hipotesis.md).
+No. It measures how much the measurement looks like the healthy machine, under assumptions. See
+[Assumptions](hipotesis.md).
