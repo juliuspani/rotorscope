@@ -321,3 +321,30 @@ def test_degenerate_windows_give_clear_error(monkeypatch: pytest.MonkeyPatch) ->
     monkeypatch.setattr(api.RobustBaseline, "fit", boom)
     with pytest.raises(RotorscopeError, match="--channel"):
         Baseline.fit([healthy(15, 5)], FS, rpm=RPM)
+
+
+def test_fit_baseline_warns_when_no_detector_can_alarm(tmp_path: Path) -> None:
+    """ISSUES 42: 3 s of healthy signal gave a baseline that can never alarm, saved with exit 0 and no warning."""
+    from rotorscope.api import baseline_cannot_alarm
+    x = tmp_path / "short.npy"
+    np.save(x, healthy(3, 11))
+    res = CliRunner().invoke(app, ["fit-baseline", str(x), "--fs", str(FS), "--rpm", str(RPM), "-o",
+                                   str(tmp_path / "b")])
+    assert res.exit_code == 0
+    assert "no detector can raise an alarm" in res.output and "more" in res.output
+    assert baseline_cannot_alarm(Baseline.load(tmp_path / "b"), 0.05) is not None
+
+
+def test_no_warning_when_some_detector_can_alarm(base: Baseline) -> None:
+    from rotorscope.api import baseline_cannot_alarm
+    assert baseline_cannot_alarm(base, 0.05) is None
+
+
+def test_fast_shaft_abstains_with_envelope_range(base: Baseline) -> None:
+    """ISSUES 35: if 3×BPFI is above the 1000 Hz envelope spectrum, the inner-race score was NaN with no reason.
+    At 3600 rpm with the CWRU geometry, 3×BPFI ≈ 813 Hz (inside); at 4200 rpm ≈ 949 Hz (> 0,98·1000: abstain)."""
+    fast = Baseline.fit([healthy(15, 21), healthy(15, 22)], FS, rpm=4200.0, asset_id="m1")
+    d = diagnose(faulty(4, 23), FS, fast, rpm=4200.0, bearing=GEOM, asset_id="m1", detector="rms")
+    assert d.alarm and d.state == "unknown" and "envelope_range" in d.abstain_reasons
+    slow = diagnose(faulty(4, 23), FS, base, rpm=RPM, bearing=GEOM, asset_id="m1", detector="rms")
+    assert "envelope_range" not in slow.abstain_reasons

@@ -13,9 +13,10 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
-from rotorscope.stats import false_alarm_ci, false_alarm_verdict
+from rotorscope.stats import false_alarm_ci, false_alarm_ci_v9, false_alarm_verdict
 
 ROOT = Path(__file__).resolve().parents[1]
 NAMES = {"rotorscope": "Mahalanobis S1", "rms": "RMS relativo", "combo": "**Bonferroni RMS + Mahalanobis (S3)**",
@@ -442,12 +443,14 @@ def s9_section(r: dict[str, Any], h: str) -> list[str]:
             for g, v in sorted(dets[d].items(), key=lambda kv: float(kv[0]))
             if v["verdict"] != "no alcanzable" and v.get("fpr_window") and v["fpr_window"]["lo"] > S9_ALPHA]
     if over:
-        L += ["", "**FPR por ventana con el límite inferior del IC por encima de α = 5 %** (métrica secundaria de S9; "
-              "el veredicto de S9 es por decisión y no cambia; nota añadida en el Paso 13): "
+        L += ["", "**FPR por ventana con el límite inferior del IC bootstrap por encima de α = 5 %** (métrica secundaria "
+              "de S9; el veredicto de S9 es por decisión y no cambia; nota añadida en el Paso 13): "
               + "; ".join(f"{S9_DET[d]} en {bank} con {_c(float(g), 0)} {'h' if bank == 'IMS' else 's'}: {pc(w)}"
                           for bank, d, g, w in over)
-              + ". Por ventana, la promesa P(p ≤ α) ≤ α no se cumplió en esos puntos: los datos sanos posteriores no "
-              "son intercambiables con los primeros (deriva). Con 2–8 unidades, el IC por bootstrap es poco fiable (ISSUES 26)."]
+              + ". Con el IC bootstrap parecían violaciones; con el IC de PROTOCOL_v9 (sección \"Regla vigente\" "
+              "más abajo) **ninguna es significativa**: con 2–8 unidades el IC no confirma ni descarta una violación "
+              "(potencia insuficiente). Aun así, el valor puntual llega a duplicar α (Paderborn-C, combinado, 24 s): "
+              "los datos sanos posteriores pueden no ser intercambiables con los primeros (deriva)."]
     return L + ["", "Detalle (detección en Ottawa, antelación en IMS, puntos no alcanzables): `results/s9/report.md`.", ""]
 
 
@@ -506,6 +509,120 @@ def v6_note(s3: dict[str, Any], s4: dict[str, Any], s5: dict[str, Any], s45: dic
     return L + [""]
 
 
+V9Row = tuple[str, str, list[float], list[int], float, float, float, float, str]
+
+
+def _check(name: str, rates: list[float], point: float) -> None:
+    if not math.isclose(float(np.mean(rates)), point, rel_tol=1e-9, abs_tol=1e-12):
+        raise SystemExit(f"PROTOCOL_v9: {name}: la media de las tasas por unidad ({np.mean(rates)}) no coincide con el "
+                         f"valor publicado ({point})")
+
+
+def v9_rows(s3: dict[str, Any], s4: dict[str, Any], s5: dict[str, Any], s45: dict[str, Any],
+            s9: dict[str, Any]) -> list[V9Row]:
+    """Tasas por unidad de cada condición de validez de falsas alarmas publicada, leídas de results/ (sin reevaluar),
+    con su IC publicado. Cada media se comprueba contra el valor publicado."""
+    rows: list[V9Row] = []
+    w = pd.read_parquet(ROOT / "results" / "s3" / "per_window.parquet")
+    for scen, lab in (("I", "Ottawa-I (mismo rodamiento)"), ("II", "Ottawa-II (rodamiento nuevo)")):
+        for m in ("rotorscope", "combo"):
+            v = s3["detection_main"][scen]["methods"][m]["by_alpha"]["0.05"]["validity"]
+            if not v["attainable"]:
+                continue
+            d = w[(w.section == "detection_main") & (w.scenario == scen) & (w.method == m) & (w.label == "healthy")]
+            g = d.groupby("unit", observed=True).p
+            rates = g.apply(lambda p: float(np.mean(p < 0.05))).tolist()
+            _check(f"{lab} {m}", rates, v["mean"])
+            rows.append((lab, f"{NAMES[m]}, por ventana", rates, g.size().tolist(), 0.05, v["mean"], v["lo"], v["hi"],
+                         "bootstrap"))
+    u = s3["detection_main"]["II"]["methods"]["combo"]["recording_alarm_c3"]["unit_fpr"]
+    k = int(round(u["rate"] * u["n"]))
+    rows.append(("Ottawa-II (rodamiento nuevo)", "Bonferroni S3, por unidad (C3, α_rec = 0,10)",
+                 [1.0] * k + [0.0] * (u["n"] - k), [1] * u["n"], 0.10, u["rate"], u["lo"], u["hi"], "CP"))
+    pm = pd.read_parquet(ROOT / "results" / "s4" / "per_measurement.parquet",
+                         filters=[("section", "==", "A"), ("method", "==", "combo"), ("damage", "==", "healthy")])
+    for c, blk in s4["A"].items():
+        v = blk["methods"]["combo"]["measurement_fpr"]
+        g = pm[pm.scenario == c].groupby("unit").p_meas
+        rates = g.apply(lambda p: float(np.mean(p < 0.05))).tolist()
+        _check(f"Paderborn-A {c}", rates, v["mean"])
+        rows.append((f"Paderborn-A {c}", "Bonferroni S3, por medición", rates, g.size().tolist(), 0.05, v["mean"],
+                     v["lo"], v["hi"], "bootstrap"))
+    for c, blk in s4["C"].items():
+        v = blk["combo"]["healthy"]["validity"]["0.05"]
+        pb = blk["combo"]["healthy"]["per_bearing"]
+        rates = [pb[h]["fpr_window_0.05"] for h in ("K001", "K002", "K003", "K004", "K005", "K006")]
+        _check(f"Paderborn-C {c}", rates, v["mean"])
+        rows.append((f"Paderborn-C {c}", "Bonferroni S3, por ventana", rates, [99] * len(rates), 0.05, v["mean"],
+                     v["lo"], v["hi"], "bootstrap jerárquico"))
+    hb = [b for b in s5["per_bearing"] if b["failed"] is None]
+    v = s5["aggregate"]["combo3"]["fpr_window_healthy"]["0.05"]
+    rates = [b["methods"]["combo3"]["fpr_window_healthy"]["0.05"] for b in hb]
+    _check("IMS", rates, v["mean"])
+    rows.append(("IMS (fase sana de los que no fallan)", "Rotorscope v5, por ventana", rates, [99] * len(rates), 0.05,
+                 v["mean"], v["lo"], v["hi"], "bootstrap"))
+    pl = pd.read_parquet(ROOT / "results" / "s4_v5" / "per_measurement.parquet",
+                         filters=[("section", "==", "LOHO"), ("method", "==", "combo3"), ("damage", "==", "healthy")])
+    for c, blk in s45["loho"].items():
+        v = blk["methods"]["combo3"]["measurement_fpr"]
+        g = pl[(pl.condition == c) & (pl.unit == pl.held_out)].groupby("unit").p_meas
+        rates = g.apply(lambda p: float(np.mean(p < 0.05))).tolist()
+        _check(f"LOHO {c}", rates, v["mean"])
+        rows.append((f"Paderborn LOHO {c} (anexo v5)", "Rotorscope v5, por medición", rates, g.size().tolist(), 0.05,
+                     v["mean"], v["lo"], v["hi"], "bootstrap"))
+    dec = pd.read_parquet(ROOT / "results" / "s9" / "per_decision.parquet")
+    for bank, dets in s9["false_alarms"].items():
+        unit = "h" if bank == "IMS" else "s"
+        for det, by_g in dets.items():
+            for gk, v in sorted(by_g.items(), key=lambda kv: float(kv[0])):
+                if v["verdict"] == "no alcanzable":
+                    continue
+                d = dec[(dec.bank == bank) & (dec.detector == det) & (dec.grid == float(gk)) & (dec.item == "healthy")]
+                g = d.groupby("unit")
+                where = f"S9 {bank}, {S9_DET[det]}, {_c(float(gk), 0)} {unit}"
+                rates = g.alarm.mean().astype(float).tolist()
+                _check(where, rates, v["fpr"]["point"])
+                ci8 = false_alarm_ci(rates, g.size().tolist(), S9_BOOT, S9_SEED)
+                rows.append((where, "por decisión (lo que decide la API)", rates, g.size().tolist(), S9_ALPHA,
+                             ci8.point, ci8.lo, ci8.hi, "v8"))
+                fw = v.get("fpr_window")
+                if fw:
+                    wr = (g.n_win_alarm.sum() / g.n_win.sum()).astype(float).tolist()
+                    _check(where + " por ventana", wr, fw["point"])
+                    rows.append((where, "por ventana", wr, g.n_win.sum().tolist(), S9_ALPHA, fw["point"], fw["lo"],
+                                 fw["hi"], "bootstrap"))
+    return rows
+
+
+def v9_section(rows: list[V9Row], sim: dict[str, Any] | None) -> list[str]:
+    """PROTOCOL_v9 c): IC de Chernoff-Hoeffding y veredicto vigente para cada condición publicada (sin reevaluar)."""
+    if sim is None or not sim["v9_passes"]:
+        raise SystemExit("PROTOCOL_v9: falta results/v9_sim o la simulación no cumple el criterio: no se aplica v9.")
+    worst = sim["worst_coverage"]
+    L = ["## Regla vigente con el IC de PROTOCOL_v9 (falsas alarmas)", "",
+         "Desde el 2026-12-01 (PROTOCOL_v9) el IC 95 % por unidad de las falsas alarmas es el de **Chernoff–Hoeffding en "
+         "forma KL** sobre las tasas por unidad (Clopper-Pearson si cada unidad aporta ≤ 1 decisión), válido con pocas "
+         "unidades para cualquier distribución de las tasas. Se recalcula desde `results/` **sin volver a evaluar**: "
+         "la media de las tasas por unidad se comprueba contra el valor publicado. Los veredictos originales (columna "
+         "\"IC publicado\" y secciones de arriba) **no cambian**; lo público (README, MODEL_CARD, documentación) usa la "
+         "última columna. Simulación de cobertura (`results/v9_sim/report.md`, 24 escenarios × 6 valores de n): peor "
+         f"cobertura bilateral v8 {_c(100 * worst['v8'])} %, intervalo t {_c(100 * worst['t'])} %, "
+         f"**v9 {_c(100 * worst['v9'])} %** (criterio ≥ 94 %: cumple).", "",
+         "| estudio | qué se mide | unidades | α | FPR puntual | IC publicado (método) | IC v9 | veredicto v9 |",
+         "|---|---|---|---|---|---|---|---|"]
+    n_meets = 0
+    for est, what, rates, decisions, a, point, lo, hi, meth in rows:
+        c9 = false_alarm_ci_v9(rates, decisions)
+        ver = false_alarm_verdict(c9.point, c9.lo, c9.hi, c9.n_units, a)
+        n_meets += ver == "cumple"
+        L.append(f"| {est} | {what} | {c9.n_units} | {_c(100 * a, 0)} % | {_c(100 * point)} % | "
+                 f"[{_c(100 * lo)}; {_c(100 * hi)}] ({meth}) | [{_c(100 * c9.lo)}; {_c(100 * c9.hi)}] | "
+                 f"{'**' + ver + '**' if ver in ('violación', 'cumple') else ver} |")
+    return L + ["", f"Filas que \"cumplen\" con la regla vigente: {n_meets}. Con pocas unidades y tasas por unidad "
+                "cualesquiera en [0, 1], el límite superior v9 queda por encima de 2α salvo con muchas unidades "
+                "(declarado de antemano en PROTOCOL_v9 a); las violaciones siguen siéndolo.", ""]
+
+
 def main() -> None:
     s1, h1 = load("s1")
     s2, h2 = load("s2")
@@ -523,6 +640,8 @@ def main() -> None:
     s7p, h7p = load("s7_posthoc") if has7p else ({}, "")
     has9 = (ROOT / "results" / "s9" / "metrics.json").exists()
     s9r, h9 = load("s9") if has9 else ({}, "")
+    sim_p = ROOT / "results" / "v9_sim" / "metrics.json"
+    sim = json.loads(sim_p.read_text(encoding="utf-8")) if sim_p.exists() else None
     diag_csv = ROOT / "results" / "s7_diag" / "ottawa_speed_diag.csv"
     diag = list(csv.DictReader(diag_csv.open(encoding="utf-8"))) if diag_csv.exists() else []
     L = [f"# BENCHMARK {'v3' if has5 else 'v2' if has4 else 'v1'} — Rotorscope", "",
@@ -568,6 +687,7 @@ def main() -> None:
          *(s7_posthoc(s7p, h7p, diag) if has7p else []),
          *(s9_section(s9r, h9) if has9 else []),
          *(v6_note(s3, s4, s5, s45) if has4 and has5 else []),
+         *(v9_section(v9_rows(s3, s4, s5, s45, s9r), sim) if has4 and has5 and has45 and has9 else []),
          "## Qué NO demuestra", "",
          "- Nada a nivel industrial: es validación de nivel 1–2 (bancos de laboratorio, fallos acelerados o sembrados).",
          "- n = 15 rodamientos en el análisis principal (5 por tipo de fallo): los IC son anchos y las diferencias "

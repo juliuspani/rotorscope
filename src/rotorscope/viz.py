@@ -36,7 +36,8 @@ DEFECT_ES = {"outer": "pista exterior", "inner": "pista interior", "ball": "bola
              "ABSTAIN": "no lo sé (se abstiene)"}
 REASON_ES = {"no_alarm": "no hay alarma", "rpm_missing": "falta la velocidad de giro",
              "geometry_unverified": "medidas del rodamiento sin verificar",
-             "fs_insufficient": "grabación demasiado lenta", "clipping": "señal saturada",
+             "fs_insufficient": "grabación demasiado lenta",
+             "envelope_range": "frecuencias de defecto fuera del espectro analizado", "clipping": "señal saturada",
              "weak_evidence": "huella demasiado débil", "ambiguous": "dos piezas igual de probables",
              "geometry_ambiguous": "las dos medidas posibles del rodamiento no coinciden"}
 STATE_ES = {"healthy": "sano", "developing": "en desarrollo", "faulty": "fallo"}

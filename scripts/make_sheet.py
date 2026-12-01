@@ -34,7 +34,7 @@ from matplotlib.ticker import FuncFormatter, NullLocator  # noqa: E402
 from PIL import Image  # noqa: E402
 
 from rotorscope import sheet  # noqa: E402
-from rotorscope.stats import false_alarm_verdict  # noqa: E402
+from rotorscope.stats import FalseAlarmCI, false_alarm_ci_v9, false_alarm_verdict  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "results"
@@ -47,7 +47,7 @@ LOGO_K = 9 * 13.69737 / 992  # ancho de la chaveta del símbolo (k) en alturas d
 TX: dict[str, dict[str, Any]] = {
     "en": {"titles": {"A": "What do you get?", "B": "Does it warn in time?", "C": "Which part is failing?",
                       "D": "Can you trust the alarms?"},
-           "dec": ".", "pct": "%", "sheet": "sheet", "rule": "rule v8", "commit": "commit",
+           "dec": ".", "pct": "%", "sheet": "sheet", "rule": "rule v9", "commit": "commit",
            "shaft": "Shaft rotation (1×, 2×, 3× ...)", "bpfo": "Outer race (BPFO), 1–3×",
            "env_x": "Repetitions per second (envelope frequency, Hz)",
            "env_y": "Strength of the repetition\n(amplitude)",
@@ -60,10 +60,10 @@ TX: dict[str, dict[str, Any]] = {
            "A": "Ottawa bearing 1 (example 01) · n = 1 · alarm {al}, part: {part} · v8 {h}",
            "B": "IMS · n = {n} bearings ({t} tests) · descriptive · §S5 {h}",
            "C": "CWRU OR021 · n = 1 · development data, no verdict · no test protocol",
-           "D": "Ottawa-I · n = {n} · {v} (α = 5%) · v3 {h}", "yes": "yes", "no": "no", "idk": "I don't know"},
+           "D": "Ottawa-I · n = {n} · {v} (α = 5%) · v9 CI {h}", "yes": "yes", "no": "no", "idk": "I don't know"},
     "es": {"titles": {"A": "¿Qué obtienes?", "B": "¿Avisa a tiempo?", "C": "¿Qué pieza falla?",
                       "D": "¿Te puedes fiar de las alarmas?"},
-           "dec": ",", "pct": " %", "sheet": "lámina", "rule": "regla v8", "commit": "commit",
+           "dec": ",", "pct": " %", "sheet": "lámina", "rule": "regla v9", "commit": "commit",
            "shaft": "Giro del eje (1×, 2×, 3× ...)", "bpfo": "Pista exterior (BPFO), 1–3×",
            "env_x": "Repeticiones por segundo (frecuencia de la envolvente, Hz)",
            "env_y": "Fuerza de la repetición\n(amplitud)", "warn": "Aviso (alarma)",
@@ -75,7 +75,7 @@ TX: dict[str, dict[str, Any]] = {
            "A": "Ottawa rod. 1 (ejemplo 01) · n = 1 · alarma {al}, pieza: {part} · v8 {h}",
            "B": "IMS · n = {n} rod. ({t} ensayos) · descriptivo · §S5 {h}",
            "C": "CWRU OR021 · n = 1 · desarrollo, sin veredicto · sin protocolo de test",
-           "D": "Ottawa-I · n = {n} · {v} (α = 5 %) · v3 {h}", "yes": "sí", "no": "no", "idk": "no lo sé"},
+           "D": "Ottawa-I · n = {n} · {v} (α = 5 %) · IC v9 {h}", "yes": "sí", "no": "no", "idk": "no lo sé"},
 }
 
 
@@ -102,14 +102,23 @@ def example_diagnosis() -> Any:
                     bearing=[bearing_from("6203ZZ"), bearing_from("FAFNIR_203KD")], **kw)
 
 
+def ottawa_i_v9(method: str, alpha: float) -> FalseAlarmCI:
+    """IC por unidad de PROTOCOL_v9 (la regla vigente) de las falsas alarmas por ventana de Ottawa-I, desde las tasas
+    por rodamiento de results/s3/per_window.parquet (sin reevaluar)."""
+    w = pd.read_parquet(RES / "s3" / "per_window.parquet")
+    d = w[(w.section == "detection_main") & (w.scenario == "I") & (w.method == method) & (w.label == "healthy")]
+    g = d.groupby("unit", observed=True).p
+    return false_alarm_ci_v9(g.apply(lambda p: float(np.mean(p < alpha))).tolist(), g.size().tolist())
+
+
 def view_lines(d: Any, lang: str) -> dict[str, str]:
     """Una línea por vista: banco · n · veredicto (regla vigente) · protocolo + hash."""
     tx = TX[lang]
     s3 = json.loads((RES / "s3" / "metrics.json").read_text(encoding="utf-8"))["detection_main"]["I"]["methods"]
     ver = []
     for key, name in (("rotorscope", "Mahalanobis"), ("rms", "RMS")):
-        v = s3[key]["by_alpha"]["0.05"]["validity"]
-        verdict = false_alarm_verdict(v["mean"], v["lo"], v["hi"], v["n_units"], 0.05)
+        c9 = ottawa_i_v9(key, 0.05)
+        verdict = false_alarm_verdict(c9.point, c9.lo, c9.hi, c9.n_units, 0.05)
         ver.append(f"{name} {tx['verdicts'].get(verdict, verdict)}")
     s5 = json.loads((RES / "s5" / "metrics.json").read_text(encoding="utf-8"))
     return {
@@ -119,7 +128,7 @@ def view_lines(d: Any, lang: str) -> dict[str, str]:
                             h=protocol_commit("PROTOCOL.md §S5")),
         "C": tx["C"],
         "D": tx["D"].format(n=s3["rotorscope"]["by_alpha"]["0.05"]["validity"]["n_units"], v=", ".join(ver),
-                            h=protocol_commit("PROTOCOL_v3 (S3)")),
+                            h=protocol_commit("PROTOCOL_v9")),
     }
 
 
@@ -170,7 +179,7 @@ def title_block(fig: Any, right: float, bottom: float, lang: str, sheet_no: str)
     logo_w = logo_h * 6218.99 / 992
     head = git("rev-parse", "--short=7", "HEAD")
     cells = [f"{tx['sheet']} {sheet_no}", dt.date.today().isoformat(),
-             f"{tx['rule']} · {protocol_commit('PROTOCOL_v8, adenda')}", f"{tx['commit']} {head}"]
+             f"{tx['rule']} · {protocol_commit('PROTOCOL_v9')}", f"{tx['commit']} {head}"]
     widths = [logo_w + 4 * LOGO_K * logo_h, 0.95, 1.05, 1.55, 1.3]
     x = right - sum(widths)
     inch_rect(fig, x, bottom, sum(widths), h)
@@ -251,16 +260,17 @@ def view_validity(ax: Any, lang: str) -> None:
     ax.plot([0, 0.11], [0, 0.11], color=C["grey"], ls=(0, (4, 3)), lw=0.9, label=tx["diag"])
     for (m, lab), mk, dx in zip({"rotorscope": "Mahalanobis", "rms": "RMS"}.items(), ("o", "s"), (-0.0015, 0.0015),
                                 strict=True):
-        pts = [(float(a), v["validity"]) for a, v in det[m]["by_alpha"].items() if v["validity"]["attainable"]]
-        x = np.array([q[0] for q in pts]) + dx
-        y = np.array([q[1]["mean"] for q in pts])
-        err = [y - np.array([q[1]["lo"] for q in pts]), np.array([q[1]["hi"] for q in pts]) - y]
+        cis = [(float(a), ottawa_i_v9(m, float(a))) for a, v in det[m]["by_alpha"].items()
+               if v["validity"]["attainable"]]  # IC de la regla vigente (PROTOCOL_v9)
+        x = np.array([q[0] for q in cis]) + dx
+        y = np.array([q[1].point for q in cis])
+        err = [y - np.array([q[1].lo for q in cis]), np.array([q[1].hi for q in cis]) - y]
         ax.errorbar(x, y, yerr=err, fmt=mk, color=C["ink"], mfc=C["bg"] if mk == "s" else C["ink"], capsize=3,
                     ms=5, lw=0.9, label=tx["ci"].format(m=lab))
     ax.set_xlim(0, 0.11)
-    ax.set_ylim(0, 0.11)
+    ax.set_ylim(0, 0.42)
     ax.set_xticks([0.02, 0.04, 0.06, 0.08, 0.10])
-    ax.set_yticks([0, 0.02, 0.04, 0.06, 0.08, 0.10])
+    ax.set_yticks([0, 0.1, 0.2, 0.3, 0.4])
     ax.xaxis.set_major_formatter(fmt_pct(lang))
     ax.yaxis.set_major_formatter(fmt_pct(lang))
     ax.set_xlabel(tx["fa_x"])

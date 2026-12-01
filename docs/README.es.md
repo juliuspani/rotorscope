@@ -81,16 +81,20 @@ Los tres se ejecutan en la CI.
 ## Resultados
 
 Cada número sale de [BENCHMARK.md](../BENCHMARK.md), generado desde `results/` por un script con semilla. La unidad
-independiente es el rodamiento (nunca la ventana); IC 95 % por unidad. **Los veredictos usan la regla vigente**
-(cinco niveles: cumple / compatible con lo prometido / no cumple (sin significación) / violación / potencia
+independiente es el rodamiento (nunca la ventana). **Los IC 95 % y los veredictos usan la regla vigente**: intervalos
+de Chernoff–Hoeffding por unidad (PROTOCOL_v9), válidos con pocas unidades sea cual sea la dispersión entre máquinas,
+y cinco niveles (cumple / compatible con lo prometido / no cumple (sin significación) / violación / potencia
 insuficiente; "cumple" exige ≥ 10 unidades sanas y límite superior del IC ≤ 2α). BENCHMARK.md conserva cada
-veredicto original con su protocolo.
+veredicto original con su protocolo. Una simulación de cobertura (`results/v9_sim/`) muestra por qué cambió el
+intervalo: con 3–20 unidades, el bootstrap anterior contenía la tasa real solo en el 27,6 % de los casos en el peor
+escenario (unas pocas máquinas malas), frente al 100,0 % del actual. El precio es la honestidad: **con las 6–15
+máquinas sanas por banco disponibles, ninguna condición de falsas alarmas "cumple"**; lo mejor es "compatible con lo
+prometido".
 
 Lee estas cifras con tres cautelas. (1) Se evaluaron muchos escenarios, detectores y valores de α (S1–S9) sin
 corrección por comparaciones múltiples; cada veredicto es una prueba entre muchas, y la combinación RMS + Mahalanobis se
-eligió después de ver S1 en los mismos 15 rodamientos de Ottawa en los que luego se evaluó. (2) Con pocas unidades, el IC por
-bootstrap de unidades sale demasiado estrecho cuando solo una o dos unidades tienen falsas alarmas (ISSUES 26): los
-límites superiores pequeños con 6–8 unidades no son fiables. (3) "Combinado" es RMS + Mahalanobis en las filas de
+eligió después de ver S1 en los mismos 15 rodamientos de Ottawa en los que luego se evaluó. (2) Los intervalos son
+anchos a propósito: no suponen que las máquinas se parezcan entre sí. (3) "Combinado" es RMS + Mahalanobis en las filas de
 Ottawa y Paderborn (S3/S4) y RMS + Mahalanobis + envolvente-SK, el detector por defecto de la CLI, en las de IMS y en
 la sección de datos sanos (S5/S9); el detector por defecto no tiene veredicto con ≥ 10 unidades.
 
@@ -98,25 +102,25 @@ la sección de datos sanos (S5/S9); el detector por defecto no tiene veredicto c
 
 | banco y modo | unidades sanas | qué se cuenta | tasa de falsas alarmas [IC 95 %] | veredicto (regla vigente) |
 |---|---|---|---|---|
-| Ottawa, mismo rodamiento (Mahalanobis) ¹ | 15 | ventanas | 0,03 [0,01; 0,05] | cumple |
-| Ottawa, rodamiento nuevo calibrado con los demás (RMS + Mahalanobis) ² | 15 | ventanas | 0,05 [0,00; 0,10] | cumple (límite superior 0,096, en el borde de 0,10) |
-| Ottawa, rodamiento nuevo (RMS + Mahalanobis, por grabación, α = 10 %) ² | 15 | rodamientos | 0,07 [0,00; 0,32] | compatible con lo prometido |
+| Ottawa, mismo rodamiento (Mahalanobis) ¹ | 15 | ventanas | 2,7 % [0,0; 29,2] | compatible con lo prometido |
+| Ottawa, rodamiento nuevo calibrado con los demás (RMS + Mahalanobis) ² | 15 | ventanas | 4,7 % [0,0; 33,1] | compatible con lo prometido |
+| Ottawa, rodamiento nuevo (RMS + Mahalanobis, por grabación, α = 10 %) ² | 15 | rodamientos | 6,7 % [0,2; 31,9] | compatible con lo prometido |
 | Ottawa, máquina nueva con 8 s sanos (un detector) ¹ | 15 | grabaciones | 0/15, IC [0,0; 21,8] % | compatible con lo prometido |
-| Paderborn, mismo rodamiento y condición (RMS + Mahalanobis) | 6 | ventanas | 0,05–0,09 según condición | potencia insuficiente |
-| Paderborn, máquina nueva, API tal cual (detector por defecto, 24 s sanos) | 6 | ventanas | **10,5 % [5,3; 19,1]** | potencia insuficiente (y el límite inferior supera α: ver abajo) |
-| IMS hasta el fallo, fase sana (detector por defecto) ³ | 8 | ventanas | 0,03 [0,03; 0,04] | potencia insuficiente |
-| Paderborn, calibrado con *otros* rodamientos (RMS + Mahalanobis) ² | 3 | mediciones | 0,80–0,98 | **violación** |
+| Paderborn, mismo rodamiento y condición (RMS + Mahalanobis) | 6 | ventanas | 4,8–9,1 % según condición (límites superiores 55,9–61,8 %) | potencia insuficiente |
+| Paderborn, máquina nueva, API tal cual (detector por defecto, 24 s sanos) | 6 | ventanas | **10,5 % [0,0; 63,5]** | potencia insuficiente (el valor puntual duplica α: ver abajo) |
+| IMS hasta el fallo, fase sana (detector por defecto) ³ | 8 | ventanas | 3,3 % [0,0; 45,2] | potencia insuficiente |
+| Paderborn, calibrado con *otros* rodamientos (RMS + Mahalanobis) ² | 3 | mediciones | 80,0–98,3 % (límites inferiores 11,9–26,4 %) | **violación** |
 
 ¹ Las ventanas sanas de test son los segundos 7–10 (S9: 9–10) de la **misma grabación de 10 s** que la línea base:
 es el caso más favorable para la intercambiabilidad, no "minutos o días después". ² Modo entre máquinas, no
 recomendado. ³ Los 8 rodamientos salen de 3 ensayos en un mismo banco; el IC los trata como independientes.
 
 **Paderborn, máquina nueva (S9, la API tal cual).** Con la línea base aprendida de los primeros datos sanos de cada
-uno de los 6 rodamientos, las falsas alarmas por ventana superaron α = 5 % de forma significativa en varios puntos:
-detector por defecto con 24 s, 10,5 % [5,3; 19,1]; Mahalanobis con 8 s, 11,3 % [6,0; 19,7]; envolvente-SK con 12 s,
-6,4 % [5,4; 7,2]. Por medición (lo que decide la CLI) se quedaron en el 0–5 %. El protocolo de S9 juzgaba por
-medición y solo da "potencia insuficiente" (6 unidades), pero por ventana la promesa no se cumplió: los datos sanos
-posteriores no son intercambiables con los primeros (deriva), justo el fallo que más importa en una máquina nueva.
+uno de los 6 rodamientos, las falsas alarmas por ventana superaron α = 5 % en varios puntos: detector por defecto
+con 24 s, 10,5 %; Mahalanobis con 8 s, 11,3 %; envolvente-SK con 12 s, 6,4 %. Por medición (lo que decide la CLI) se
+quedaron en el 0–5 %. Con 6 unidades el intervalo vigente no confirma ni descarta una violación (potencia
+insuficiente), pero el doble de α es una señal de alerta: los datos sanos posteriores pueden no ser intercambiables
+con los primeros (deriva), justo el fallo que más importa en una máquina nueva.
 
 **Detección e identificación**
 
@@ -137,11 +141,11 @@ posteriores no son intercambiables con los primeros (deriva), justo el fallo que
 
 - **Detector por defecto (combinado)**: al menos **24 s** de señal sana de esa máquina y condición, solo para
   *poder* alarmar con α = 5 %. Ningún banco con ≥ 10 máquinas tenía tanto, así que aún no sabemos cuánto necesita
-  para que sus falsas alarmas cumplan. En IMS (8 máquinas): 7,0 % [0,0; 21,1] con 4 h de aprendizaje y 0,6 %
-  [0,0; 1,8] con 16 h, potencia insuficiente.
+  para que sus falsas alarmas cumplan. En IMS (8 máquinas): 7,0 % [0,0; 51,3] con 4 h de aprendizaje y 0,6 %
+  [0,0; 39,1] con 16 h, potencia insuficiente.
 - **Un detector solo (`--detector rms`)**: al menos **8 s**. En Ottawa, 0 falsas alarmas en 15 máquinas: solo
   **compatible con lo prometido** (el IC exacto llega al 21,8 %). En IMS, RMS con 1 h de aprendizaje dio un 50,1 % de
-  falsas alarmas (violación).
+  falsas alarmas en 2 máquinas, IC [0,6; 99,4]: potencia insuficiente (con el intervalo anterior era una violación).
 
 ## Arquitectura
 
@@ -177,7 +181,7 @@ Los protocolos se guardan en git **antes** de cargar datos de test (`PROTOCOL.md
 
 - **El nivel 1 (mismo banco) está demostrado en Ottawa. El nivel 2 (bancos distintos), solo en parte**: Paderborn e
   IMS tienen demasiadas pocas máquinas sanas para un veredicto (potencia insuficiente) y en Paderborn, con la API tal
-  cual, las falsas alarmas por ventana superaron α. **El nivel 3 (equipos industriales reales) no está demostrado.** Los bancos tienen fallos sembrados o acelerados y pocas máquinas (6–15 sanas por banco).
+  cual, las falsas alarmas por ventana fueron el doble de α (no significativo con 6 máquinas). **El nivel 3 (equipos industriales reales) no está demostrado.** Los bancos tienen fallos sembrados o acelerados y pocas máquinas (6–15 sanas por banco).
 - **No se recomienda usarlo entre máquinas**: calibrado con otros rodamientos, Paderborn dio falsas alarmas en 0,98
   [0,93; 1,00] de las mediciones sanas. La API avisa si la línea base es de otra máquina o condición.
 - **Rango validado**: solo defectos de rodamientos de elementos rodantes (ni ejes, ni engranajes, ni fallos

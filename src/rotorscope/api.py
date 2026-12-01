@@ -100,6 +100,20 @@ def n_cal_message(baseline: Baseline, detector: str, alpha: float) -> str:
     return msg + (f" Detectors that can alarm with this baseline: {', '.join(alt)}." if alt else "")
 
 
+def baseline_cannot_alarm(baseline: Baseline, alpha: float) -> str | None:
+    """ISSUES 42: message when NO available detector can raise an alarm with `alpha` (the baseline is saved anyway,
+    but every diagnosis would be "no alarm" by construction). None if at least one detector can alarm."""
+    needs = {d: n_cal_required(d, alpha) for d in baseline.detectors}
+    if any(baseline.n_cal >= n for n in needs.values()):
+        return None
+    d, need = min(needs.items(), key=lambda kv: kv[1])
+    missing = need - baseline.n_cal
+    return (f"with this baseline no detector can raise an alarm at α = {alpha:g}: it has {baseline.n_cal} "
+            f"calibration windows and the least demanding detector ('{d}') needs {need}, {missing} more. Fit it on "
+            f"at least {2 * need * baseline.win_s:g} s of healthy signal (about {2 * missing * baseline.win_s:g} s "
+            "more; half of the windows calibrate). Any diagnosis with this baseline would say \"no alarm\".")
+
+
 def recording_p(window_p: Array) -> float:
     """min(1, 2·p₍⌈K/2⌉₎): combinación de Rüger (Metrika 25: 171–178, 1978) con r = ⌈K/2⌉; válida aunque las
     ventanas dependan entre sí de cualquier forma."""
@@ -514,6 +528,10 @@ def diagnose(signal: Array, fs: float, baseline: Baseline, *, rpm: float | None 
     ident = identify(ev_by_geom, geoms, policy, alarm=alarm, rpm=rpm_id, fs=fs, clipped=clipped, rpm_uncertain=unc)
     if not alarm:  # sin alarma no se identifica (no se calcula la evidencia): solo consta "no_alarm"
         ident.reasons = ["no_alarm"]
+    elif f_hat is not None and geoms and max(3 * defect_frequencies(g, f_hat)["BPFI"] for g in geoms.values()) > (
+            1 - ID_TOL) * ID_F_MAX_ENV:  # ISSUES 35: la línea 3× más alta cae fuera del espectro analizado
+        ident.defect = ABSTAIN
+        ident.reasons = [*ident.reasons, "envelope_range"]
     evid = {g: {d: {"score": e.score, "n_usable": e.n_usable,
                     "peaks": [[p.label, p.f_expected, p.f_found, p.z, p.usable] for p in e.peaks]}
                 for d, e in ev.items()} for g, ev in ev_by_geom.items()}

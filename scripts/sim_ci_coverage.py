@@ -167,9 +167,9 @@ def figure(r: dict[str, Any]) -> None:
     ax.set_xlabel("Máquinas sanas en la prueba (unidades, n)")
     ax.set_ylabel("Veces que el intervalo acierta (cobertura, %)")
     ax.set_title("¿Acierta el margen de error con pocas máquinas?\nPeor caso de 24 escenarios simulados con FPR "
-                 "conocida; por debajo de la línea roja = promete de más", fontsize=10.5)
+                 "conocida; por debajo de la línea roja = promete de más", fontsize=10.5, pad=30)
     sheet.data_axes(ax)
-    sheet.legend_line(ax, ncol=2)
+    sheet.legend_line(ax, ncol=4, fontsize=8.5)
     fig.tight_layout()
     fig.savefig(OUT / "fig_coverage.png", dpi=150)
     plt.close(fig)

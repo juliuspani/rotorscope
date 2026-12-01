@@ -9,7 +9,16 @@ from typing import Annotated
 
 import typer
 
-from rotorscope.api import DETECTORS, Baseline, Diagnosis, RotorscopeError, diagnose, n_cal_required, reduced_hint
+from rotorscope.api import (
+    DETECTORS,
+    Baseline,
+    Diagnosis,
+    RotorscopeError,
+    baseline_cannot_alarm,
+    diagnose,
+    n_cal_required,
+    reduced_hint,
+)
 from rotorscope.config import Config
 from rotorscope.io.files import read_signal
 from rotorscope.physics import BearingGeometry
@@ -123,7 +132,10 @@ def fit_baseline(
                   "OK" if bl.n_cal >= need else f"cannot alarm: needs ≥ {need} calibration windows")
         typer.echo(f"  {d:<12} α = {cfg.alpha:g}: {status}")
     hint = reduced_hint(bl, cfg.detector, cfg.alpha)
-    if hint:
+    warning = baseline_cannot_alarm(bl, cfg.alpha)
+    if warning:  # ISSUES 42
+        typer.echo(f"Warning: {warning}", err=True)
+    elif hint:
         typer.echo(f"Note: the default detector '{cfg.detector}' cannot alarm with this baseline; {hint}. "
                    "The detector is never switched automatically.")
     typer.echo(f"→ {npz} + {js.name}")

@@ -29,6 +29,7 @@ import pandas as pd  # noqa: E402
 from matplotlib.ticker import FuncFormatter  # noqa: E402
 
 from rotorscope import sheet  # noqa: E402
+from rotorscope.stats import FalseAlarmCI, false_alarm_ci_v9  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "results"
@@ -44,8 +45,8 @@ TX: dict[str, dict[str, Any]] = {
         "rc_curve": "Asking for more or less evidence", "rc_rule": "Rotorscope's rule", "rc_always": "Always answer",
         "rc_x": "Faults where it dares to name the part (coverage, %)", "rc_y": "Wrong answers (risk, %)",
         "s9_t": "How much healthy data does a new machine need?",
-        "s9_l": "First healthy data of each machine, 95% CI per machine · × = the detector cannot alarm with "
-                "that much\n"
+        "s9_l": "First healthy data of each machine, 95% CI per machine (PROTOCOL_v9) · × = the detector cannot "
+                "alarm with that much\n"
                 "How to read it: near or below the line = keeps the promise; with < 10 machines there is no power to "
                 "claim it",
         "s9_banks": {"Ottawa-I": "Ottawa (15 machines)", "Paderborn-C": "Paderborn (6 machines)",
@@ -70,7 +71,8 @@ TX: dict[str, dict[str, Any]] = {
         "rc_always": "Contestar siempre", "rc_x": "Averías en las que se atreve a decir la pieza (cobertura, %)",
         "rc_y": "Respuestas equivocadas (riesgo, %)",
         "s9_t": "¿Cuántos datos sanos necesita una máquina nueva?",
-        "s9_l": "Primeros datos sanos de cada máquina, IC 95 % por máquina · × = el detector no puede dar alarma\n"
+        "s9_l": "Primeros datos sanos de cada máquina, IC 95 % por máquina (PROTOCOL_v9) · × = el detector no puede "
+                "dar alarma\n"
                 "Cómo leerla: cerca o por debajo de la línea = cumple lo prometido; con < 10 máquinas no hay potencia "
                 "para afirmarlo",
         "s9_banks": {"Ottawa-I": "Ottawa (15 máquinas)", "Paderborn-C": "Paderborn (6 máquinas)",
@@ -153,6 +155,13 @@ def ims(lang: str) -> None:
 def s9(lang: str) -> None:
     """F · Datos sanos necesarios (S9): FPR por decisión frente a datos de aprendizaje, combinado y RMS."""
     t, fa = TX[lang], load("s9")["false_alarms"]
+    dec = pd.read_parquet(RES / "s9" / "per_decision.parquet")
+
+    def v9(bank: str, det: str, g: float) -> FalseAlarmCI:  # IC de la regla vigente (PROTOCOL_v9), sin reevaluar
+        d = dec[(dec.bank == bank) & (dec.detector == det) & (dec.grid == g) & (dec.item == "healthy")]
+        u = d.groupby("unit").alarm
+        return false_alarm_ci_v9(u.mean().astype(float).tolist(), u.size().tolist())
+
     banks = [("Ottawa-I", "s"), ("Paderborn-C", "s"), ("IMS", "h")]
     fig, axes = plt.subplots(1, 3, figsize=(11, 4.4))
     fig.subplots_adjust(top=0.82, bottom=0.15, left=0.08, right=0.99, wspace=0.28)
@@ -163,8 +172,9 @@ def s9(lang: str) -> None:
             ok = [(g, v) for g, v in pts if v["verdict"] != "no alcanzable"]
             if ok:
                 g = np.array([p[0] for p in ok]) * (1 + dx)
-                y = np.array([p[1]["fpr"]["point"] for p in ok])
-                err = [y - np.array([p[1]["fpr"]["lo"] for p in ok]), np.array([p[1]["fpr"]["hi"] for p in ok]) - y]
+                cis = [v9(bank, det, p[0]) for p in ok]
+                y = np.array([c.point for c in cis])
+                err = [y - np.array([c.lo for c in cis]), np.array([c.hi for c in cis]) - y]
                 ax.errorbar(g, y, yerr=err, fmt="o-", color=col, capsize=3, ms=5, lw=1, label=name)
             nx = [p[0] for p in pts if p[1]["verdict"] == "no alcanzable"]
             ax.plot(np.array(nx) * (1 + dx), [-0.03] * len(nx), "x", color=col, ms=6, mew=1.5,

@@ -21,6 +21,7 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
 | 2026-11-24 | PROTOCOL_v7 (exclusión Ottawa "referencia dudosa" en identificación) y §S9 (datos sanos para una máquina nueva) | `bfab509ffab644034d9ccf103d820c15c76e0789` | antes de ejecutar S9 y de cualquier evaluación nueva (blob de PROTOCOL.md `485b76a`) |
 | 2026-11-24 | PROTOCOL_v8 (veredicto de falsas alarmas en 4 niveles con IC por unidad y Clopper-Pearson; detector reducido sugerido; ejemplos) | `3625821b1cbea319e33bd09742cd4ea04e633a6b` | antes de usar la regla nueva; no retroactivo (blob de PROTOCOL.md `50b47f7`) |
 | 2026-11-24 | PROTOCOL_v8, adenda (nivel "no cumple (sin significación)"; lo público usa la regla vigente) | `38fdc3ed5f3141bdcbc8b1e1be9448d90964cd71` | antes de usarla; no retroactiva (blob de PROTOCOL.md `738663b`) |
+| 2026-12-01 | PROTOCOL_v9 (IC por unidad de las falsas alarmas: Chernoff–Hoeffding KL; simulación de cobertura con criterio) | `ef83d8271bb1454ba4d2873ada12dfabbe99fb6d` | antes de recalcular nada; recálculo desde `results/` sin `bench.final`; no retroactivo (blob de PROTOCOL.md `9a42ff1`) |
 
 ## Decisiones
 

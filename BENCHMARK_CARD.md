@@ -11,7 +11,8 @@ How Rotorscope is evaluated, in short. The details, with every number, are in `B
 - **Protocol before the test**: each protocol is committed to git before the test data are loaded; test data are
   loaded only by `rotorscope.bench.final`, which requires the protocol without pending changes and records the commit.
   Nothing changes after seeing the test: changes are declared as a new version (PROTOCOL_vN), not retroactive.
-- **False-alarm validity** (current rule: PROTOCOL_v8 and its addendum), five levels: violation / insufficient power
+- **False-alarm validity** (current rule: PROTOCOL_v8 and its addendum, with the per-unit Chernoff–Hoeffding CI of
+  PROTOCOL_v9, validated by a coverage simulation in `results/v9_sim/`), five levels: violation / insufficient power
   (< 10 units) / does not meet (not significant) (≥ 10 units and point > 2α) / meets (point ≤ 2α, ≥ 10 units and upper
   bound ≤ 2α) / compatible with the promise (upper bound > 2α). Earlier verdicts do not change; `BENCHMARK.md` notes how
   they would read. This card uses the current rule.
@@ -31,9 +32,9 @@ How Rotorscope is evaluated, in short. The details, with every number, are in `B
 
 | step | question | result (summary) |
 |---|---|---|
-| S1–S3 (Ottawa) | calibrated alarm and detection? | I: Mahalanobis per window "meets" (0.03 [0.01; 0.05], 15 bearings); II: combined per recording "compatible with the promise" (1/15, CI 0.00–0.32) (S3: GO under its protocol) |
+| S1–S3 (Ottawa) | calibrated alarm and detection? | I: Mahalanobis per window "compatible with the promise" (2.7% [0.0; 29.2], 15 bearings; "meets" under v8); II: combined per recording "compatible with the promise" (1/15, CI 0.00–0.32) (S3: GO under its protocol) |
 | S2 (Ottawa) | identification with abstention? | REVIEW: the geometry makes defects coincide with shaft harmonics |
-| S4 (Paderborn) | does it generalise to another rig? | C valid; A and B violate (cross-machine mode not recommended); identification REVIEW |
+| S4 (Paderborn) | does it generalise to another rig? | C: insufficient power (6 healthy bearings); A and B violate (cross-machine mode not recommended); identification REVIEW |
 | S5 (IMS) | lead time and false alarms over time? | warns on 3 of 4; 0.22 false alarms per 100 h [0.05; 0.64] |
 | S7 (CWRU, Ottawa, Paderborn) | speed from the nominal value? | good on CWRU, poor on Ottawa, fair on Paderborn → EXPERIMENTAL |
 | S9 (Ottawa, Paderborn, IMS) | how much healthy data does a new machine need? | combined ≥ 24 s (not attainable on Ottawa); a single detector, 8 s on Ottawa ("compatible with the promise" under v8) |

@@ -11,7 +11,8 @@ from rotorscope.physics import BearingGeometry, DefectEvidence, defect_frequenci
 
 ABSTAIN = "ABSTAIN"
 REASONS = ("no_alarm", "rpm_missing", "geometry_unverified", "fs_insufficient", "clipping", "weak_evidence",
-           "ambiguous", "geometry_ambiguous", "shaft_harmonic_overlap", "rpm_uncertain")
+           "ambiguous", "geometry_ambiguous", "shaft_harmonic_overlap", "rpm_uncertain",
+           "envelope_range")
 OVERLAP_RULES = ("none", "any", "exclude")
 
 

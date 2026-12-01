@@ -81,16 +81,19 @@ All three run in CI.
 ## Results
 
 Every number comes from [BENCHMARK.md](BENCHMARK.md), generated from `results/` by a script with a fixed seed. The
-independent unit is the bearing (never the window); 95 % CIs are per unit. **Verdicts use the current rule** (five
-levels: meets / compatible with the promise / does not meet (not significant) / violation / insufficient power;
+independent unit is the bearing (never the window). **95 % CIs and verdicts use the current rule**: per-unit
+Chernoff–Hoeffding intervals (PROTOCOL_v9), valid with few units whatever the spread between machines, and five
+levels (meets / compatible with the promise / does not meet (not significant) / violation / insufficient power;
 "meets" requires ≥ 10 healthy units and the CI upper bound ≤ 2α). BENCHMARK.md keeps each original verdict with its
-protocol.
+protocol. A coverage simulation (`results/v9_sim/`) showed why the interval changed: with 3–20 units the previous
+bootstrap interval contained the real rate in as few as 27.6 % of cases in the worst scenario (a few bad machines),
+against 100.0 % for the current one. The price is honesty: **with the 6–15 healthy machines per rig available, no
+false-alarm condition "meets"**; the best is "compatible with the promise".
 
 Read these numbers with three cautions. (1) Many scenarios, detectors and α values were evaluated (S1–S9) without a
 multiple-comparison correction; each verdict is one test among many, and the RMS + Mahalanobis combination was
-chosen after seeing S1 on the same 15 Ottawa bearings it was then evaluated on. (2) With few units the per-unit bootstrap CI is
-too narrow when only one or two units have false alarms (ISSUES 26): small upper bounds on 6–8 units are not
-reliable. (3) "Combined" is RMS + Mahalanobis in the Ottawa and Paderborn rows (S3/S4) and RMS + Mahalanobis +
+chosen after seeing S1 on the same 15 Ottawa bearings it was then evaluated on. (2) The intervals are wide on
+purpose: they do not assume that machines look alike. (3) "Combined" is RMS + Mahalanobis in the Ottawa and Paderborn rows (S3/S4) and RMS + Mahalanobis +
 envelope-SK, the CLI default, in the IMS rows and the healthy-data section (S5/S9); the default detector has no
 verdict with ≥ 10 units.
 
@@ -98,25 +101,25 @@ verdict with ≥ 10 units.
 
 | rig and mode | healthy units | what is counted | false-alarm rate [95 % CI] | verdict (current rule) |
 |---|---|---|---|---|
-| Ottawa, same bearing (Mahalanobis) ¹ | 15 | windows | 0.03 [0.01; 0.05] | meets |
-| Ottawa, new bearing calibrated on the others (RMS + Mahalanobis) ² | 15 | windows | 0.05 [0.00; 0.10] | meets (upper bound 0.096, at the 0.10 limit) |
-| Ottawa, new bearing (RMS + Mahalanobis, per recording, α = 10 %) ² | 15 | bearings | 0.07 [0.00; 0.32] | compatible with the promise |
+| Ottawa, same bearing (Mahalanobis) ¹ | 15 | windows | 2.7 % [0.0; 29.2] | compatible with the promise |
+| Ottawa, new bearing calibrated on the others (RMS + Mahalanobis) ² | 15 | windows | 4.7 % [0.0; 33.1] | compatible with the promise |
+| Ottawa, new bearing (RMS + Mahalanobis, per recording, α = 10 %) ² | 15 | bearings | 6.7 % [0.2; 31.9] | compatible with the promise |
 | Ottawa, new machine with 8 s of healthy data (single detector) ¹ | 15 | recordings | 0/15, CI [0.0; 21.8] % | compatible with the promise |
-| Paderborn, same bearing and condition (RMS + Mahalanobis) | 6 | windows | 0.05–0.09 per condition | insufficient power |
-| Paderborn, new machine, API as shipped (default detector, 24 s of healthy data) | 6 | windows | **10.5 % [5.3; 19.1]** | insufficient power (and the lower bound is above α: see below) |
-| IMS run-to-failure, healthy phase (default detector) ³ | 8 | windows | 0.03 [0.03; 0.04] | insufficient power |
-| Paderborn, calibrated on *other* bearings (RMS + Mahalanobis) ² | 3 | measurements | 0.80–0.98 | **violation** |
+| Paderborn, same bearing and condition (RMS + Mahalanobis) | 6 | windows | 4.8–9.1 % per condition (upper bounds 55.9–61.8 %) | insufficient power |
+| Paderborn, new machine, API as shipped (default detector, 24 s of healthy data) | 6 | windows | **10.5 % [0.0; 63.5]** | insufficient power (point estimate twice α: see below) |
+| IMS run-to-failure, healthy phase (default detector) ³ | 8 | windows | 3.3 % [0.0; 45.2] | insufficient power |
+| Paderborn, calibrated on *other* bearings (RMS + Mahalanobis) ² | 3 | measurements | 80.0–98.3 % (lower bounds 11.9–26.4 %) | **violation** |
 
 ¹ The healthy test windows are seconds 7–10 (S9: 9–10) of the **same 10 s recording** as the baseline: this is the
 most favourable case for exchangeability, not "minutes or days later". ² Cross-machine mode, not recommended.
 ³ The 8 bearings come from 3 tests on one rig; the CI treats them as independent.
 
 **Paderborn, new machine (S9, the API as shipped).** With the baseline learnt from the first healthy data of each of
-the 6 bearings, the per-window false-alarm rate was significantly above α = 5 % in several settings: default detector
-with 24 s, 10.5 % [5.3; 19.1]; Mahalanobis with 8 s, 11.3 % [6.0; 19.7]; envelope-SK with 12 s, 6.4 % [5.4; 7.2].
-The per-measurement rate (what the CLI decides) stayed at 0–5 %. The S9 protocol judged per measurement and only
-"insufficient power" (6 units), but per window the promise was not kept: the healthy data later in a recording are not
-exchangeable with the first ones (drift), the failure mode that matters most for a new machine.
+the 6 bearings, the per-window false-alarm rate was above α = 5 % in several settings: default detector with 24 s,
+10.5 %; Mahalanobis with 8 s, 11.3 %; envelope-SK with 12 s, 6.4 %. The per-measurement rate (what the CLI decides)
+stayed at 0–5 %. With 6 units the current interval can neither confirm nor rule out a violation (insufficient
+power), but twice α is a warning sign: the healthy data later in a recording may not be exchangeable with the first
+ones (drift), the failure mode that matters most for a new machine.
 
 **Detection and identification**
 
@@ -137,11 +140,11 @@ exchangeable with the first ones (drift), the failure mode that matters most for
 
 - **Default detector (combined)**: at least **24 s** of healthy signal from that machine and condition, just to be
   *able* to alarm at α = 5 %. No rig with ≥ 10 machines had that much, so we cannot yet say how much it needs for
-  its false alarms to meet the promise. On IMS (8 machines): 7.0 % [0.0; 21.1] with 4 h of learning, 0.6 % [0.0; 1.8]
-  with 16 h — insufficient power.
+  its false alarms to meet the promise. On IMS (8 machines): 7.0 % [0.0; 51.3] with 4 h of learning, 0.6 %
+  [0.0; 39.1] with 16 h — insufficient power.
 - **Single detector (`--detector rms`)**: at least **8 s**. On Ottawa: 0 false alarms in 15 machines, which is only
   **compatible with the promise** (the exact CI reaches 21.8 %). On IMS, RMS with 1 h of learning gave 50.1 % false
-  alarms (violation).
+  alarms on 2 machines, CI [0.6; 99.4]: insufficient power (it was a violation with the previous interval).
 
 ## Architecture
 
@@ -177,7 +180,7 @@ Protocols are committed **before** any test data is loaded (`PROTOCOL.md`, hashe
 
 - **Level 1 (same lab rig) is demonstrated on Ottawa. Level 2 (different rigs) only partially**: Paderborn and IMS
   have too few healthy machines for a verdict (insufficient power), and on Paderborn with the API as shipped the
-  per-window false alarms exceeded α. **Level 3 (real industrial equipment) is not demonstrated.** Rigs have seeded
+  per-window false alarms were twice α (not significant with 6 machines). **Level 3 (real industrial equipment) is not demonstrated.** Rigs have seeded
   or accelerated faults and few machines (6–15 healthy per rig).
 - **Validated range**: rolling-element bearing faults only (no shaft, gear or electrical faults); fixed speed
   between about 900 and 2200 rpm; fs from 12 to 64 kHz; accelerometers mounted the same way for baseline and

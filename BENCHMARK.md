@@ -358,7 +358,7 @@ Falsas alarmas del combinado y de RMS en cada punto alcanzable (última columna:
 | Paderborn-C | RMS | 48 s | 6 | 2,5 % [0,0; 7,5] | potencia insuficiente | [0,0; 7,5 (bootstrap)] | potencia insuficiente |
 | Paderborn-C | RMS | 56 s | 6 | 2,5 % [0,0; 7,5] | potencia insuficiente | [0,0; 7,5 (bootstrap)] | potencia insuficiente |
 
-**FPR por ventana con el límite inferior del IC por encima de α = 5 %** (métrica secundaria de S9; el veredicto de S9 es por decisión y no cambia; nota añadida en el Paso 13): combinado (por defecto) en IMS con 2 h: 42,4 % [11,1; 73,8]; RMS en IMS con 1 h: 57,9 % [30,9; 84,9]; combinado (por defecto) en Paderborn-C con 24 s: 10,5 % [5,3; 19,1]; envolvente (SK) en Paderborn-C con 12 s: 6,4 % [5,4; 7,2]; Mahalanobis en Paderborn-C con 8 s: 11,3 % [6,0; 19,7]; Mahalanobis en Paderborn-C con 12 s: 9,9 % [5,6; 17,3]. Por ventana, la promesa P(p ≤ α) ≤ α no se cumplió en esos puntos: los datos sanos posteriores no son intercambiables con los primeros (deriva). Con 2–8 unidades, el IC por bootstrap es poco fiable (ISSUES 26).
+**FPR por ventana con el límite inferior del IC bootstrap por encima de α = 5 %** (métrica secundaria de S9; el veredicto de S9 es por decisión y no cambia; nota añadida en el Paso 13): combinado (por defecto) en IMS con 2 h: 42,4 % [11,1; 73,8]; RMS en IMS con 1 h: 57,9 % [30,9; 84,9]; combinado (por defecto) en Paderborn-C con 24 s: 10,5 % [5,3; 19,1]; envolvente (SK) en Paderborn-C con 12 s: 6,4 % [5,4; 7,2]; Mahalanobis en Paderborn-C con 8 s: 11,3 % [6,0; 19,7]; Mahalanobis en Paderborn-C con 12 s: 9,9 % [5,6; 17,3]. Con el IC bootstrap parecían violaciones; con el IC de PROTOCOL_v9 (sección "Regla vigente" más abajo) **ninguna es significativa**: con 2–8 unidades el IC no confirma ni descarta una violación (potencia insuficiente). Aun así, el valor puntual llega a duplicar α (Paderborn-C, combinado, 24 s): los datos sanos posteriores pueden no ser intercambiables con los primeros (deriva).
 
 Detalle (detección en Ottawa, antelación en IMS, puntos no alcanzables): `results/s9/report.md`.
 
@@ -387,6 +387,134 @@ Desde el 2026-11-24 (PROTOCOL_v8 a y su adenda) la regla tiene **cinco niveles**
 | Paderborn LOHO N09_M07_F10 (anexo v5) | Rotorscope v5, por medición | 6 | 0,25 [0,00; 0,60] | 0,05 | potencia insuficiente | potencia insuficiente |
 | Paderborn LOHO N15_M01_F10 (anexo v5) | Rotorscope v5, por medición | 6 | 0,22 [0,00; 0,56] | 0,05 | potencia insuficiente | potencia insuficiente |
 | Paderborn LOHO N15_M07_F04 (anexo v5) | Rotorscope v5, por medición | 6 | 0,18 [0,00; 0,51] | 0,05 | potencia insuficiente | potencia insuficiente |
+
+## Regla vigente con el IC de PROTOCOL_v9 (falsas alarmas)
+
+Desde el 2026-12-01 (PROTOCOL_v9) el IC 95 % por unidad de las falsas alarmas es el de **Chernoff–Hoeffding en forma KL** sobre las tasas por unidad (Clopper-Pearson si cada unidad aporta ≤ 1 decisión), válido con pocas unidades para cualquier distribución de las tasas. Se recalcula desde `results/` **sin volver a evaluar**: la media de las tasas por unidad se comprueba contra el valor publicado. Los veredictos originales (columna "IC publicado" y secciones de arriba) **no cambian**; lo público (README, MODEL_CARD, documentación) usa la última columna. Simulación de cobertura (`results/v9_sim/report.md`, 24 escenarios × 6 valores de n): peor cobertura bilateral v8 27,6 %, intervalo t 43,0 %, **v9 100,0 %** (criterio ≥ 94 %: cumple).
+
+| estudio | qué se mide | unidades | α | FPR puntual | IC publicado (método) | IC v9 | veredicto v9 |
+|---|---|---|---|---|---|---|---|
+| Ottawa-I (mismo rodamiento) | Mahalanobis S1, por ventana | 15 | 5 % | 2,7 % | [0,9; 4,7] (bootstrap) | [0,0; 29,2] | compatible con lo prometido |
+| Ottawa-II (rodamiento nuevo) | Mahalanobis S1, por ventana | 15 | 5 % | 4,4 % | [0,0; 10,7] (bootstrap) | [0,0; 32,7] | compatible con lo prometido |
+| Ottawa-II (rodamiento nuevo) | **Bonferroni RMS + Mahalanobis (S3)**, por ventana | 15 | 5 % | 4,7 % | [0,2; 9,6] (bootstrap) | [0,0; 33,1] | compatible con lo prometido |
+| Ottawa-II (rodamiento nuevo) | Bonferroni S3, por unidad (C3, α_rec = 0,10) | 15 | 10 % | 6,7 % | [0,2; 31,9] (CP) | [0,2; 31,9] | compatible con lo prometido |
+| Paderborn-A N15_M07_F10 | Bonferroni S3, por medición | 3 | 5 % | 98,3 % | [93,3; 100,0] (bootstrap) | [26,4; 100,0] | **violación** |
+| Paderborn-A N09_M07_F10 | Bonferroni S3, por medición | 3 | 5 % | 96,7 % | [90,0; 100,0] (bootstrap) | [24,3; 100,0] | **violación** |
+| Paderborn-A N15_M01_F10 | Bonferroni S3, por medición | 3 | 5 % | 98,3 % | [93,3; 100,0] (bootstrap) | [26,4; 100,0] | **violación** |
+| Paderborn-A N15_M07_F04 | Bonferroni S3, por medición | 3 | 5 % | 80,0 % | [55,0; 100,0] (bootstrap) | [11,9; 100,0] | **violación** |
+| Paderborn-C N15_M07_F10 | Bonferroni S3, por ventana | 6 | 5 % | 4,8 % | [2,7; 7,5] (bootstrap jerárquico) | [0,0; 55,9] | potencia insuficiente |
+| Paderborn-C N09_M07_F10 | Bonferroni S3, por ventana | 6 | 5 % | 5,8 % | [4,1; 8,0] (bootstrap jerárquico) | [0,0; 57,5] | potencia insuficiente |
+| Paderborn-C N15_M01_F10 | Bonferroni S3, por ventana | 6 | 5 % | 6,0 % | [2,1; 13,5] (bootstrap jerárquico) | [0,0; 57,7] | potencia insuficiente |
+| Paderborn-C N15_M07_F04 | Bonferroni S3, por ventana | 6 | 5 % | 9,1 % | [4,3; 15,3] (bootstrap jerárquico) | [0,0; 61,8] | potencia insuficiente |
+| IMS (fase sana de los que no fallan) | Rotorscope v5, por ventana | 8 | 5 % | 3,3 % | [2,8; 3,9] (bootstrap) | [0,0; 45,2] | potencia insuficiente |
+| Paderborn LOHO N15_M07_F10 (anexo v5) | Rotorscope v5, por medición | 6 | 5 % | 31,7 % | [0,0; 66,7] (bootstrap) | [2,1; 82,1] | potencia insuficiente |
+| Paderborn LOHO N09_M07_F10 (anexo v5) | Rotorscope v5, por medición | 6 | 5 % | 25,0 % | [0,0; 60,0] (bootstrap) | [0,9; 77,3] | potencia insuficiente |
+| Paderborn LOHO N15_M01_F10 (anexo v5) | Rotorscope v5, por medición | 6 | 5 % | 21,7 % | [0,0; 55,8] (bootstrap) | [0,5; 74,6] | potencia insuficiente |
+| Paderborn LOHO N15_M07_F04 (anexo v5) | Rotorscope v5, por medición | 6 | 5 % | 17,5 % | [0,0; 50,8] (bootstrap) | [0,2; 70,9] | potencia insuficiente |
+| S9 IMS, combinado (por defecto), 2 h | por decisión (lo que decide la API) | 2 | 5 % | 33,4 % | [0,1; 66,7] (v8) | [0,1; 97,6] | potencia insuficiente |
+| S9 IMS, combinado (por defecto), 2 h | por ventana | 2 | 5 % | 42,4 % | [11,1; 73,8] (bootstrap) | [0,3; 98,7] | potencia insuficiente |
+| S9 IMS, combinado (por defecto), 4 h | por decisión (lo que decide la API) | 8 | 5 % | 7,0 % | [0,0; 21,1] (v8) | [0,0; 51,3] | potencia insuficiente |
+| S9 IMS, combinado (por defecto), 4 h | por ventana | 8 | 5 % | 10,4 % | [1,2; 25,7] (bootstrap) | [0,0; 55,9] | potencia insuficiente |
+| S9 IMS, combinado (por defecto), 8 h | por decisión (lo que decide la API) | 8 | 5 % | 4,7 % | [0,0; 14,2] (v8) | [0,0; 47,6] | potencia insuficiente |
+| S9 IMS, combinado (por defecto), 8 h | por ventana | 8 | 5 % | 8,6 % | [1,1; 20,9] (bootstrap) | [0,0; 53,6] | potencia insuficiente |
+| S9 IMS, combinado (por defecto), 16 h | por decisión (lo que decide la API) | 8 | 5 % | 0,6 % | [0,0; 1,8] (v8) | [0,0; 39,1] | potencia insuficiente |
+| S9 IMS, combinado (por defecto), 16 h | por ventana | 8 | 5 % | 5,2 % | [1,6; 11,0] (bootstrap) | [0,0; 48,5] | potencia insuficiente |
+| S9 IMS, envolvente (SK), 1 h | por decisión (lo que decide la API) | 2 | 5 % | 0,0 % | [0,0; 84,2] (v8) | [0,0; 84,2] | potencia insuficiente |
+| S9 IMS, envolvente (SK), 1 h | por ventana | 2 | 5 % | 1,3 % | [0,2; 2,4] (bootstrap) | [0,0; 85,6] | potencia insuficiente |
+| S9 IMS, envolvente (SK), 2 h | por decisión (lo que decide la API) | 8 | 5 % | 0,0 % | [0,0; 0,0] (v8) | [0,0; 37,0] | potencia insuficiente |
+| S9 IMS, envolvente (SK), 2 h | por ventana | 8 | 5 % | 2,0 % | [0,6; 3,6] (bootstrap) | [0,0; 42,4] | potencia insuficiente |
+| S9 IMS, envolvente (SK), 4 h | por decisión (lo que decide la API) | 8 | 5 % | 0,0 % | [0,0; 0,0] (v8) | [0,0; 37,0] | potencia insuficiente |
+| S9 IMS, envolvente (SK), 4 h | por ventana | 8 | 5 % | 1,7 % | [0,3; 3,6] (bootstrap) | [0,0; 41,9] | potencia insuficiente |
+| S9 IMS, envolvente (SK), 8 h | por decisión (lo que decide la API) | 8 | 5 % | 0,0 % | [0,0; 36,9] (v8) | [0,0; 36,9] | potencia insuficiente |
+| S9 IMS, envolvente (SK), 8 h | por ventana | 8 | 5 % | 2,1 % | [0,8; 3,6] (bootstrap) | [0,0; 42,7] | potencia insuficiente |
+| S9 IMS, envolvente (SK), 16 h | por decisión (lo que decide la API) | 8 | 5 % | 0,0 % | [0,0; 36,9] (v8) | [0,0; 36,9] | potencia insuficiente |
+| S9 IMS, envolvente (SK), 16 h | por ventana | 8 | 5 % | 2,5 % | [0,8; 4,5] (bootstrap) | [0,0; 43,5] | potencia insuficiente |
+| S9 IMS, Mahalanobis, 1 h | por decisión (lo que decide la API) | 2 | 5 % | 0,0 % | [0,0; 84,2] (v8) | [0,0; 84,2] | potencia insuficiente |
+| S9 IMS, Mahalanobis, 1 h | por ventana | 2 | 5 % | 1,2 % | [0,0; 2,4] (bootstrap) | [0,0; 85,5] | potencia insuficiente |
+| S9 IMS, Mahalanobis, 2 h | por decisión (lo que decide la API) | 8 | 5 % | 12,4 % | [0,0; 36,3] (v8) | [0,1; 58,5] | potencia insuficiente |
+| S9 IMS, Mahalanobis, 2 h | por ventana | 8 | 5 % | 16,9 % | [3,4; 39,3] (bootstrap) | [0,5; 63,6] | potencia insuficiente |
+| S9 IMS, Mahalanobis, 4 h | por decisión (lo que decide la API) | 8 | 5 % | 0,0 % | [0,0; 36,9] (v8) | [0,0; 36,9] | potencia insuficiente |
+| S9 IMS, Mahalanobis, 4 h | por ventana | 8 | 5 % | 7,4 % | [2,8; 13,6] (bootstrap) | [0,0; 51,9] | potencia insuficiente |
+| S9 IMS, Mahalanobis, 8 h | por decisión (lo que decide la API) | 8 | 5 % | 0,1 % | [0,0; 0,3] (v8) | [0,0; 37,4] | potencia insuficiente |
+| S9 IMS, Mahalanobis, 8 h | por ventana | 8 | 5 % | 9,4 % | [2,2; 22,4] (bootstrap) | [0,0; 54,6] | potencia insuficiente |
+| S9 IMS, Mahalanobis, 16 h | por decisión (lo que decide la API) | 8 | 5 % | 0,6 % | [0,0; 1,5] (v8) | [0,0; 39,2] | potencia insuficiente |
+| S9 IMS, Mahalanobis, 16 h | por ventana | 8 | 5 % | 14,0 % | [4,4; 26,8] (bootstrap) | [0,2; 60,3] | potencia insuficiente |
+| S9 IMS, RMS, 1 h | por decisión (lo que decide la API) | 2 | 5 % | 50,1 % | [7,5; 92,6] (v8) | [0,6; 99,4] | potencia insuficiente |
+| S9 IMS, RMS, 1 h | por ventana | 2 | 5 % | 57,9 % | [30,9; 84,9] (bootstrap) | [1,3; 99,8] | potencia insuficiente |
+| S9 IMS, RMS, 2 h | por decisión (lo que decide la API) | 8 | 5 % | 11,4 % | [0,0; 34,1] (v8) | [0,1; 57,2] | potencia insuficiente |
+| S9 IMS, RMS, 2 h | por ventana | 8 | 5 % | 12,9 % | [0,9; 33,3] (bootstrap) | [0,1; 59,1] | potencia insuficiente |
+| S9 IMS, RMS, 4 h | por decisión (lo que decide la API) | 8 | 5 % | 9,5 % | [0,0; 28,4] (v8) | [0,0; 54,7] | potencia insuficiente |
+| S9 IMS, RMS, 4 h | por ventana | 8 | 5 % | 12,3 % | [0,5; 32,0] (bootstrap) | [0,1; 58,4] | potencia insuficiente |
+| S9 IMS, RMS, 8 h | por decisión (lo que decide la API) | 8 | 5 % | 8,7 % | [0,0; 25,9] (v8) | [0,0; 53,6] | potencia insuficiente |
+| S9 IMS, RMS, 8 h | por ventana | 8 | 5 % | 11,5 % | [0,4; 29,0] (bootstrap) | [0,1; 57,4] | potencia insuficiente |
+| S9 IMS, RMS, 16 h | por decisión (lo que decide la API) | 8 | 5 % | 2,6 % | [0,0; 7,9] (v8) | [0,0; 43,8] | potencia insuficiente |
+| S9 IMS, RMS, 16 h | por ventana | 8 | 5 % | 7,3 % | [0,9; 17,4] (bootstrap) | [0,0; 51,7] | potencia insuficiente |
+| S9 Ottawa-I, envolvente (SK), 8 s | por decisión (lo que decide la API) | 15 | 5 % | 0,0 % | [0,0; 21,8] (v8) | [0,0; 21,8] | compatible con lo prometido |
+| S9 Ottawa-I, envolvente (SK), 8 s | por ventana | 15 | 5 % | 6,0 % | [2,0; 10,7] (bootstrap) | [0,0; 35,4] | compatible con lo prometido |
+| S9 Ottawa-I, Mahalanobis, 8 s | por decisión (lo que decide la API) | 15 | 5 % | 0,0 % | [0,0; 21,8] (v8) | [0,0; 21,8] | compatible con lo prometido |
+| S9 Ottawa-I, Mahalanobis, 8 s | por ventana | 15 | 5 % | 3,3 % | [0,0; 8,0] (bootstrap) | [0,0; 30,6] | compatible con lo prometido |
+| S9 Ottawa-I, RMS, 8 s | por decisión (lo que decide la API) | 15 | 5 % | 0,0 % | [0,0; 21,8] (v8) | [0,0; 21,8] | compatible con lo prometido |
+| S9 Ottawa-I, RMS, 8 s | por ventana | 15 | 5 % | 0,7 % | [0,0; 2,0] (bootstrap) | [0,0; 24,3] | compatible con lo prometido |
+| S9 Paderborn-C, combinado (por defecto), 24 s | por decisión (lo que decide la API) | 6 | 5 % | 4,2 % | [0,0; 12,5] (v8) | [0,0; 54,9] | potencia insuficiente |
+| S9 Paderborn-C, combinado (por defecto), 24 s | por ventana | 6 | 5 % | 10,5 % | [5,3; 19,1] (bootstrap) | [0,0; 63,5] | potencia insuficiente |
+| S9 Paderborn-C, combinado (por defecto), 32 s | por decisión (lo que decide la API) | 6 | 5 % | 4,2 % | [0,0; 12,5] (v8) | [0,0; 54,9] | potencia insuficiente |
+| S9 Paderborn-C, combinado (por defecto), 32 s | por ventana | 6 | 5 % | 7,8 % | [3,4; 15,9] (bootstrap) | [0,0; 60,2] | potencia insuficiente |
+| S9 Paderborn-C, combinado (por defecto), 40 s | por decisión (lo que decide la API) | 6 | 5 % | 4,2 % | [0,0; 12,5] (v8) | [0,0; 54,9] | potencia insuficiente |
+| S9 Paderborn-C, combinado (por defecto), 40 s | por ventana | 6 | 5 % | 8,1 % | [3,5; 15,9] (bootstrap) | [0,0; 60,5] | potencia insuficiente |
+| S9 Paderborn-C, combinado (por defecto), 48 s | por decisión (lo que decide la API) | 6 | 5 % | 0,8 % | [0,0; 2,5] (v8) | [0,0; 48,4] | potencia insuficiente |
+| S9 Paderborn-C, combinado (por defecto), 48 s | por ventana | 6 | 5 % | 5,9 % | [4,2; 8,5] (bootstrap) | [0,0; 57,6] | potencia insuficiente |
+| S9 Paderborn-C, combinado (por defecto), 56 s | por decisión (lo que decide la API) | 6 | 5 % | 0,0 % | [0,0; 45,9] (v8) | [0,0; 45,9] | potencia insuficiente |
+| S9 Paderborn-C, combinado (por defecto), 56 s | por ventana | 6 | 5 % | 5,9 % | [4,0; 8,3] (bootstrap) | [0,0; 57,5] | potencia insuficiente |
+| S9 Paderborn-C, envolvente (SK), 8 s | por decisión (lo que decide la API) | 6 | 5 % | 0,0 % | [0,0; 45,9] (v8) | [0,0; 45,9] | potencia insuficiente |
+| S9 Paderborn-C, envolvente (SK), 8 s | por ventana | 6 | 5 % | 4,7 % | [3,7; 5,8] (bootstrap) | [0,0; 55,8] | potencia insuficiente |
+| S9 Paderborn-C, envolvente (SK), 12 s | por decisión (lo que decide la API) | 6 | 5 % | 0,0 % | [0,0; 45,9] (v8) | [0,0; 45,9] | potencia insuficiente |
+| S9 Paderborn-C, envolvente (SK), 12 s | por ventana | 6 | 5 % | 6,4 % | [5,4; 7,2] (bootstrap) | [0,0; 58,3] | potencia insuficiente |
+| S9 Paderborn-C, envolvente (SK), 16 s | por decisión (lo que decide la API) | 6 | 5 % | 0,0 % | [0,0; 45,9] (v8) | [0,0; 45,9] | potencia insuficiente |
+| S9 Paderborn-C, envolvente (SK), 16 s | por ventana | 6 | 5 % | 5,9 % | [4,2; 7,2] (bootstrap) | [0,0; 57,5] | potencia insuficiente |
+| S9 Paderborn-C, envolvente (SK), 24 s | por decisión (lo que decide la API) | 6 | 5 % | 0,0 % | [0,0; 45,9] (v8) | [0,0; 45,9] | potencia insuficiente |
+| S9 Paderborn-C, envolvente (SK), 24 s | por ventana | 6 | 5 % | 6,0 % | [4,9; 7,5] (bootstrap) | [0,0; 57,7] | potencia insuficiente |
+| S9 Paderborn-C, envolvente (SK), 32 s | por decisión (lo que decide la API) | 6 | 5 % | 0,0 % | [0,0; 45,9] (v8) | [0,0; 45,9] | potencia insuficiente |
+| S9 Paderborn-C, envolvente (SK), 32 s | por ventana | 6 | 5 % | 5,0 % | [4,3; 6,0] (bootstrap) | [0,0; 56,2] | potencia insuficiente |
+| S9 Paderborn-C, envolvente (SK), 40 s | por decisión (lo que decide la API) | 6 | 5 % | 0,0 % | [0,0; 45,9] (v8) | [0,0; 45,9] | potencia insuficiente |
+| S9 Paderborn-C, envolvente (SK), 40 s | por ventana | 6 | 5 % | 4,9 % | [4,0; 6,0] (bootstrap) | [0,0; 56,1] | potencia insuficiente |
+| S9 Paderborn-C, envolvente (SK), 48 s | por decisión (lo que decide la API) | 6 | 5 % | 0,0 % | [0,0; 45,9] (v8) | [0,0; 45,9] | potencia insuficiente |
+| S9 Paderborn-C, envolvente (SK), 48 s | por ventana | 6 | 5 % | 5,3 % | [4,1; 6,7] (bootstrap) | [0,0; 56,7] | potencia insuficiente |
+| S9 Paderborn-C, envolvente (SK), 56 s | por decisión (lo que decide la API) | 6 | 5 % | 0,0 % | [0,0; 45,9] (v8) | [0,0; 45,9] | potencia insuficiente |
+| S9 Paderborn-C, envolvente (SK), 56 s | por ventana | 6 | 5 % | 5,6 % | [4,0; 7,4] (bootstrap) | [0,0; 57,2] | potencia insuficiente |
+| S9 Paderborn-C, Mahalanobis, 8 s | por decisión (lo que decide la API) | 6 | 5 % | 1,7 % | [0,0; 5,0] (v8) | [0,0; 50,3] | potencia insuficiente |
+| S9 Paderborn-C, Mahalanobis, 8 s | por ventana | 6 | 5 % | 11,3 % | [6,0; 19,7] (bootstrap) | [0,0; 64,5] | potencia insuficiente |
+| S9 Paderborn-C, Mahalanobis, 12 s | por decisión (lo que decide la API) | 6 | 5 % | 0,8 % | [0,0; 2,5] (v8) | [0,0; 48,4] | potencia insuficiente |
+| S9 Paderborn-C, Mahalanobis, 12 s | por ventana | 6 | 5 % | 9,9 % | [5,6; 17,3] (bootstrap) | [0,0; 62,8] | potencia insuficiente |
+| S9 Paderborn-C, Mahalanobis, 16 s | por decisión (lo que decide la API) | 6 | 5 % | 3,3 % | [0,0; 10,0] (v8) | [0,0; 53,5] | potencia insuficiente |
+| S9 Paderborn-C, Mahalanobis, 16 s | por ventana | 6 | 5 % | 10,3 % | [4,9; 20,0] (bootstrap) | [0,0; 63,3] | potencia insuficiente |
+| S9 Paderborn-C, Mahalanobis, 24 s | por decisión (lo que decide la API) | 6 | 5 % | 4,2 % | [0,0; 12,5] (v8) | [0,0; 54,9] | potencia insuficiente |
+| S9 Paderborn-C, Mahalanobis, 24 s | por ventana | 6 | 5 % | 9,9 % | [4,4; 19,5] (bootstrap) | [0,0; 62,8] | potencia insuficiente |
+| S9 Paderborn-C, Mahalanobis, 32 s | por decisión (lo que decide la API) | 6 | 5 % | 3,3 % | [0,0; 10,0] (v8) | [0,0; 53,5] | potencia insuficiente |
+| S9 Paderborn-C, Mahalanobis, 32 s | por ventana | 6 | 5 % | 8,8 % | [4,3; 17,0] (bootstrap) | [0,0; 61,5] | potencia insuficiente |
+| S9 Paderborn-C, Mahalanobis, 40 s | por decisión (lo que decide la API) | 6 | 5 % | 2,5 % | [0,0; 7,5] (v8) | [0,0; 52,0] | potencia insuficiente |
+| S9 Paderborn-C, Mahalanobis, 40 s | por ventana | 6 | 5 % | 9,0 % | [4,7; 16,9] (bootstrap) | [0,0; 61,7] | potencia insuficiente |
+| S9 Paderborn-C, Mahalanobis, 48 s | por decisión (lo que decide la API) | 6 | 5 % | 1,7 % | [0,0; 5,0] (v8) | [0,0; 50,3] | potencia insuficiente |
+| S9 Paderborn-C, Mahalanobis, 48 s | por ventana | 6 | 5 % | 7,6 % | [4,6; 12,7] (bootstrap) | [0,0; 59,9] | potencia insuficiente |
+| S9 Paderborn-C, Mahalanobis, 56 s | por decisión (lo que decide la API) | 6 | 5 % | 2,5 % | [0,0; 7,5] (v8) | [0,0; 52,0] | potencia insuficiente |
+| S9 Paderborn-C, Mahalanobis, 56 s | por ventana | 6 | 5 % | 7,1 % | [4,3; 11,7] (bootstrap) | [0,0; 59,3] | potencia insuficiente |
+| S9 Paderborn-C, RMS, 8 s | por decisión (lo que decide la API) | 6 | 5 % | 3,3 % | [0,0; 10,0] (v8) | [0,0; 53,5] | potencia insuficiente |
+| S9 Paderborn-C, RMS, 8 s | por ventana | 6 | 5 % | 11,2 % | [4,9; 21,3] (bootstrap) | [0,0; 64,3] | potencia insuficiente |
+| S9 Paderborn-C, RMS, 12 s | por decisión (lo que decide la API) | 6 | 5 % | 5,0 % | [0,0; 15,0] (v8) | [0,0; 56,2] | potencia insuficiente |
+| S9 Paderborn-C, RMS, 12 s | por ventana | 6 | 5 % | 8,7 % | [3,7; 18,1] (bootstrap) | [0,0; 61,4] | potencia insuficiente |
+| S9 Paderborn-C, RMS, 16 s | por decisión (lo que decide la API) | 6 | 5 % | 4,2 % | [0,0; 12,5] (v8) | [0,0; 54,9] | potencia insuficiente |
+| S9 Paderborn-C, RMS, 16 s | por ventana | 6 | 5 % | 9,8 % | [4,2; 19,1] (bootstrap) | [0,0; 62,7] | potencia insuficiente |
+| S9 Paderborn-C, RMS, 24 s | por decisión (lo que decide la API) | 6 | 5 % | 4,2 % | [0,0; 12,5] (v8) | [0,0; 54,9] | potencia insuficiente |
+| S9 Paderborn-C, RMS, 24 s | por ventana | 6 | 5 % | 9,7 % | [4,3; 18,7] (bootstrap) | [0,0; 62,6] | potencia insuficiente |
+| S9 Paderborn-C, RMS, 32 s | por decisión (lo que decide la API) | 6 | 5 % | 5,0 % | [0,0; 15,0] (v8) | [0,0; 56,2] | potencia insuficiente |
+| S9 Paderborn-C, RMS, 32 s | por ventana | 6 | 5 % | 9,5 % | [3,9; 19,0] (bootstrap) | [0,0; 62,3] | potencia insuficiente |
+| S9 Paderborn-C, RMS, 40 s | por decisión (lo que decide la API) | 6 | 5 % | 5,0 % | [0,0; 15,0] (v8) | [0,0; 56,2] | potencia insuficiente |
+| S9 Paderborn-C, RMS, 40 s | por ventana | 6 | 5 % | 9,6 % | [4,0; 19,2] (bootstrap) | [0,0; 62,4] | potencia insuficiente |
+| S9 Paderborn-C, RMS, 48 s | por decisión (lo que decide la API) | 6 | 5 % | 2,5 % | [0,0; 7,5] (v8) | [0,0; 52,0] | potencia insuficiente |
+| S9 Paderborn-C, RMS, 48 s | por ventana | 6 | 5 % | 6,5 % | [3,8; 10,9] (bootstrap) | [0,0; 58,4] | potencia insuficiente |
+| S9 Paderborn-C, RMS, 56 s | por decisión (lo que decide la API) | 6 | 5 % | 2,5 % | [0,0; 7,5] (v8) | [0,0; 52,0] | potencia insuficiente |
+| S9 Paderborn-C, RMS, 56 s | por ventana | 6 | 5 % | 6,7 % | [4,2; 10,5] (bootstrap) | [0,0; 58,7] | potencia insuficiente |
+
+Filas que "cumplen" con la regla vigente: 0. Con pocas unidades y tasas por unidad cualesquiera en [0, 1], el límite superior v9 queda por encima de 2α salvo con muchas unidades (declarado de antemano en PROTOCOL_v9 a); las violaciones siguen siéndolo.
 
 ## Qué NO demuestra
 

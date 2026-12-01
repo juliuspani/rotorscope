@@ -44,9 +44,11 @@ The independent unit is the bearing, the recording or the flight; confidence int
 
 ## Main results (main mode)
 
-- **False alarms**: Ottawa-I (same bearing, 15): per-window FPR at α = 5% of 0.03 [0.01; 0.05] (Mahalanobis) and
-  0.03 [0.01; 0.06] (RMS); Paderborn-C (6 healthy): 0.05–0.09, insufficient power (and with the API as shipped, S9, the per-window rate went
-  significantly above α at some baseline lengths: see BENCHMARK.md); IMS (8 that do not fail): 0.22 false alarms
+- **False alarms** (95% CIs per unit, current rule PROTOCOL_v9: Chernoff–Hoeffding, valid with few units): Ottawa-I
+  (same bearing, 15): per-window FPR at α = 5% of 2.7% [0.0; 29.2] (Mahalanobis), "compatible with the promise";
+  **no false-alarm condition reaches "meets"** with the 6–15 healthy machines per rig. Paderborn-C (6 healthy):
+  4.8–9.1%, insufficient power (and with the API as shipped, S9, the per-window rate reached twice α at some baseline
+  lengths, not significant with 6 units: see BENCHMARK.md); IMS (8 that do not fail): 0.22 false alarms
   per 100 h [0.05; 0.64] with the combined detector **and the S5 event rule** (3 of 5 consecutive snapshots,
   6 h refractory), which the CLI does not apply: per snapshot it is 0.3 % [0.0; 0.8]. In Ottawa-I the healthy test
   is the end of the same 10 s recording as the baseline (the most favourable case).

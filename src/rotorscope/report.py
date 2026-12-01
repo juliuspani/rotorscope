@@ -58,6 +58,7 @@ T: dict[str, dict[str, Any]] = {
             "rpm_missing": "the shaft speed is unknown (give --rpm)",
             "geometry_unverified": "the bearing dimensions are unknown or unverified (give --bearing)",
             "fs_insufficient": "the sampling rate is too low for this bearing's repetition rates",
+            "envelope_range": "the 3rd harmonic of a defect frequency is above the 1000 Hz analysed (fast shaft)",
             "clipping": "the signal is saturated (clipped)",
             "weak_evidence": "no part leaves a clear enough mark",
             "ambiguous": "two parts leave similar marks",
@@ -164,6 +165,8 @@ T: dict[str, dict[str, Any]] = {
             "geometry_unverified": "no se conocen, o no están verificadas, las medidas del rodamiento (indica "
                                    "--bearing)",
             "fs_insufficient": "la grabación es demasiado lenta para las frecuencias de este rodamiento",
+            "envelope_range": "el 3.er armónico de una frecuencia de defecto pasa de los 1000 Hz analizados "
+                              "(eje rápido)",
             "clipping": "la señal está saturada",
             "weak_evidence": "ninguna pieza deja una huella lo bastante clara",
             "ambiguous": "dos piezas dejan huellas parecidas",

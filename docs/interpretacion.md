@@ -39,6 +39,7 @@ Abstaining is a legitimate answer: it is better than naming a part without evide
 | `geometry_unverified` | the bearing geometry is missing or has no source (it is never invented) |
 | `geometry_ambiguous` | the possible bearing models (several `--bearing`) disagree |
 | `fs_insufficient` | the sampling rate is not enough to see the parts' frequencies |
+| `envelope_range` | the shaft is so fast that the 3rd harmonic of a defect frequency (usually 3×BPFI) is above the 1000 Hz of envelope spectrum analysed: the part is not named |
 | `clipping` | the signal is saturated |
 | `shaft_harmonic_overlap` | the parts' frequencies coincide with harmonics of the shaft rotation |
 | `weak_evidence` | no part leaves a strong enough fingerprint |

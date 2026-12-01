@@ -37,12 +37,21 @@ First public release. Feature freeze since 2026-11-26: only fixes after that dat
 - README and quickstart: how to install without PyPI, where the example data are, install time and size, activating
   the environment (#48, #49). BENCHMARK.md no longer says the Ottawa-I healthy test is "minutes" after the baseline
   (#34).
+- When the 3rd harmonic of a defect frequency is above the 1000 Hz envelope spectrum (fast shafts), identification
+  abstains with the new reason `envelope_range` instead of scoring a defect as missing (#35).
+- `fit-baseline` warns when no detector can raise an alarm with the requested α, and says how much healthy signal is
+  missing (#42).
 
 ### Changed
+- **Per-unit confidence intervals of the false-alarm rate (PROTOCOL_v9, #26, #28)**: Chernoff–Hoeffding (KL form)
+  instead of the percentile bootstrap over units, which a coverage simulation (`results/v9_sim/`) showed to cover the
+  real rate in as few as 27.6 % of cases with few units. Recomputed from the stored results without re-running the
+  evaluation; BENCHMARK.md keeps the original verdicts. With the current rule no published false-alarm condition
+  "meets" (the best is "compatible with the promise"); the Paderborn cross-machine results remain violations.
 - Heavy benchmark-only dependencies moved to the `bench` extra (#11).
 - All public text in English by default (#9).
 - Public claims corrected after the internal review: level-2 validation is only partial; the Paderborn new-machine
-  per-window false alarms above α (S9) are now published; caveats on multiple comparisons, small-sample confidence
+  per-window false alarms (up to twice α, S9) are now published; caveats on multiple comparisons, small-sample confidence
   intervals, the meaning of "combined", the Ottawa test windows and the validated range (#26–#57).
 
 ### Removed

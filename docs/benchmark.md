@@ -30,7 +30,7 @@ why the cross-machine mode is not recommended. Figures: `results/s4/fig_validity
 
 | question | result |
 |---|---|
-| False alarms, same bearing (Ottawa-I, 15) | per window at α = 5%: 0.03 [0.01; 0.05] Mahalanobis, 0.03 [0.01; 0.06] RMS — "meets" |
+| False alarms, same bearing (Ottawa-I, 15) | per window at α = 5%: 2.7% [0.0; 29.2] Mahalanobis — "compatible with the promise" (CI of PROTOCOL_v9; "meets" with the earlier bootstrap CI) |
 | False alarms, new bearing (Ottawa-II, 15) | combined, per recording: 1/15 [0.00; 0.32] — "compatible with the promise" |
 | False alarms over time (IMS, 8 that do not fail) | 0.22 per 100 h [0.05; 0.64] |
 | Warning before failure (IMS, 4 that fail) | 3 of 4; 74.7 h before the end on test 2, bearing 1 |

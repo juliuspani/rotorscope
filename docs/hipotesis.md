@@ -51,7 +51,7 @@ stops being exchangeable with the baseline and the guarantee does not hold.
   when recalibrating in the new condition.
 - Practical fix: **one baseline per operating condition**.
 
-## When we say "meets" (current validity rule, PROTOCOL_v8 and its addendum)
+## When we say "meets" (current validity rule: PROTOCOL_v8, its addendum and PROTOCOL_v9)
 
 To claim that false alarms keep the promise on a rig we require, with a 95% CI per unit (applied in this order):
 
@@ -63,6 +63,10 @@ To claim that false alarms keep the promise on a rig we require, with a 95% CI p
 | **meets** | point value ≤ 2α, ≥ 10 units and upper bound ≤ 2α |
 | **compatible with the promise** | point value ≤ 2α and ≥ 10 units, but upper bound > 2α |
 
-If each unit contributes a single decision, or if the bootstrap is degenerate ([0; 0]), the CI is exact
-(Clopper-Pearson) over units. Real example: 0 false alarms on 15 machines looks perfect, but the CI reaches 21.8%:
+The 95% CI is per unit (PROTOCOL_v9): the Chernoff–Hoeffding interval for the mean of the per-unit false-alarm rates,
+valid with few units whatever the spread between machines; if each unit contributes a single decision, the exact
+Clopper-Pearson interval. Until 2026-12-01 a bootstrap over units was used; a coverage simulation (`results/v9_sim/`)
+showed it could contain the real rate in as few as 27.6% of cases with few units and a few bad machines. The
+consequence: with the 6–15 healthy machines per rig available, **no false-alarm result "meets"**; reaching it needs
+of the order of 40 or more healthy machines. Real example: 0 false alarms on 15 machines looks perfect, but the CI reaches 21.8%:
 "compatible with the promise", not "meets".
