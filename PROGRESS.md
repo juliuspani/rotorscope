@@ -30,7 +30,9 @@ usuario nuevo (wheel en un Python 3.11 limpio). Informes en `feedback/review-{re
 **Auditoría del historial** (solo lectura): `feedback/private/history-audit-2026-12-01.md` (ignorado por git).
 
 **Calidad**: ruff, mypy --strict y pytest en verde; `mkdocs build --strict`, `make_benchmark --check` y
-`check_readme.py` en verde. CI: ver la línea de abajo.
+`check_readme.py` en verde (124 tests).
+
+**CI**: `gh run list --limit 3` → CI en verde (run 46654017559, commit 4f0a577, Python 3.11 y 3.12); Docs se salta (repo privado).
 
 **Decisiones pendientes para Julián**
 1. **PROTOCOL_v9** para el IC de falsas alarmas con pocas unidades (issues 26 y 28): p. ej. límite superior =
