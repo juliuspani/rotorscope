@@ -5,6 +5,46 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 
 ---
 
+## 2026-12-01 (2.ª parte) · Paso 13 (cierre con las decisiones de Julián) · **COMPLETADO**
+
+**PROTOCOL_v9** (decisión de Julián; commit `ef83d82` y hash en DECISIONS **antes** de recalcular nada)
+- IC por unidad de las falsas alarmas = **Chernoff–Hoeffding en forma KL** sobre las tasas por unidad
+  (Clopper-Pearson si cada unidad aporta ≤ 1 decisión): válido con pocas unidades para cualquier distribución,
+  continuo en 0 y estima la media de las tasas (issues 26 y 28). `stats.false_alarm_ci_v9` con 5 tests.
+- **Simulación de cobertura** (`results/v9_sim/`, `scripts/sim_ci_coverage.py`, semilla 20261201; 24 escenarios × n =
+  3, 6, 8, 10, 15, 20; 2000 réplicas; tasas iguales, Beta o "unas pocas malas"; AR(1) con ρ = 0 y 0,9). Peor
+  cobertura bilateral: **v8 27,6 %** (n = 3) … 80,8 % (n = 20); intervalo t 43,0 % … 80,3 %; **v9 100,0 %** en todas
+  las celdas (criterio fijado ≥ 94 %: cumple). v9 es muy conservador: es el precio de no suponer nada.
+- **Recalculado desde `results/` sin `bench.final`** (cada media por unidad comprobada contra la publicada):
+  BENCHMARK.md tiene la sección "Regla vigente con el IC de PROTOCOL_v9" (119 filas). **Ninguna condición "cumple"**:
+  Ottawa-I Mahalanobis 2,7 % [0,0; 29,2] → "compatible con lo prometido" (antes "cumple"); Ottawa-II combinado
+  4,7 % [0,0; 33,1] → "compatible"; Paderborn-A sigue en **violación** (límites inferiores 11,9–26,4 %); IMS y
+  Paderborn-C "potencia insuficiente". IMS RMS 1 h (S9) pasa de "violación" a "potencia insuficiente" (2 unidades,
+  [0,6; 99,4]); los excesos por ventana de S9 Paderborn-C (10,5 %) dejan de ser significativos.
+- README, README.es, MODEL_CARD, BENCHMARK_CARD y docs usan v9; quitada la advertencia provisional. Lámina del README
+  (vista D y cajetín "regla v9") y figura S9 rehechas con los IC v9. Candidata: `docs/assets/candidates/v9_ci_coverage.png`.
+
+**Otras decisiones**
+- Historial: no se hace nada en GitHub. El SHA del commit huérfano no está en ningún mensaje de commit; aparecía en
+  PROGRESS.md (escrito hoy) y se quitó con un commit nuevo. Nota en `feedback/private/` (ignorado).
+- `paso7-borrador` → etiqueta anotada `archive/paso7-blind-speed` (→ 64d69b4), subida; rama local y remota borradas;
+  DECISIONS actualizado.
+- Issue 35: abstención con el motivo nuevo `envelope_range` cuando 3×BPFI pasa de 980 Hz (ningún resultado publicado
+  cambia: el caso más rápido, IMS, da ≈ 891 Hz). Issue 42: `fit-baseline` avisa si ningún detector puede alarmar y
+  dice cuánto falta. Ambos con test.
+- CHANGELOG 0.1.0 actualizado; ISSUES 26, 27, 28, 35 cerrados y 42 en parte.
+
+**Calidad**: ruff, mypy --strict, 132 tests, `mkdocs build --strict`, `make_benchmark --check` y `check_readme.py` en verde.
+
+**CI**: `gh run list --limit 3` → CI en verde (run 46669024351, commit e71d8a0, Python 3.11 y 3.12); Docs se salta (repo privado).
+
+**Decisiones pendientes para Julián**: ninguna bloqueante. Para el Paso 14: con v9, "cumple" exige del orden de 40 o
+más máquinas sanas; buscar un banco así (hoja de ruta v0.2) es lo único que puede mejorar los veredictos.
+
+**Siguiente paso**: Paso 14 (Pages, social preview, badges sin sesión, release v0.1.0 y repositorio público).
+
+---
+
 ## 2026-12-01 · Paso 13 (modificado: revisión interna adversarial con agentes) · **REVISAR**
 
 No hubo revisores externos (decisión de Julián). En su lugar, **3 agentes de IA de solo lectura** con un rol cada uno,
