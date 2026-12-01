@@ -21,11 +21,11 @@ import numpy as np  # noqa: E402
 from matplotlib.ticker import FuncFormatter  # noqa: E402
 
 from rotorscope import sheet  # noqa: E402
-from rotorscope.api import Diagnosis  # noqa: E402
+from rotorscope.api import DETECTORS, RECORDING_FACTOR, Diagnosis  # noqa: E402
 
 # Estilo hoja de ensayo (rotorscope.sheet). Regla de color: ámbar = frecuencias de fallo; rojo = alarma; gris = "no lo
 # sé". Cada gráfica se dibuja dos veces: oscura para la pantalla y en blanco y negro para imprimir.
-RULE = "v8 + adenda · 38fdc3e"  # regla de veredicto vigente y su commit (DECISIONS.md; lo comprueba un test)
+RULE = "v9 · ef83d82"  # regla de veredicto vigente (PROTOCOL_v9) y su commit (DECISIONS.md; lo comprueba un test)
 DEFECT_STYLES = {"outer": "--", "inner": "-.", "ball": ":", "cage": (0, (6, 2, 1, 2, 1, 2))}  # todas en ámbar
 DEFECT_KEY = {"outer": "BPFO", "inner": "BPFI", "ball": "BSF", "cage": "FTF"}
 LANGS = ("en", "es")
@@ -108,12 +108,17 @@ T: dict[str, dict[str, Any]] = {
         "ev_note": "The score is the mean height of the part's peaks over the local noise floor (robust z). It is "
                    "not a probability. A part is named only if its score ≥ {z} and beats the next one by ≥ {m}.",
         "no_ev": "No evidence computed: {why}.",
+        "min_p": "With {n} calibration windows, the smallest p-value this baseline can give is {p} (= {f} × {k} / "
+                 "({n} + 1)). The p-value can never go below it, so a p-value equal to {p} is the strongest signal "
+                 "this "
+                 "baseline can give, not a weak one. A longer healthy baseline lowers this floor.",
         "details": "Technical details",
         "d": {"detector": "Detector", "p": "Conformal p-value of the measurement", "alpha": "Alarm limit α",
               "ncal": "Calibration windows (minimum for this detector and α)", "fs": "Sampling rate",
               "meas": "Measurement (asset_id · speed · load · duration)",
               "base": "Baseline (asset_id · speed · load · fit windows)", "band": "Envelope band of the detector",
               "fshaft": "Shaft frequency estimated from the signal", "hash": "Baseline data (SHA-256)",
+              "minp": "Smallest possible p-value with this baseline",
               "version": "Rotorscope version"},
         "unknown_v": "unknown", "est_rpm": "{r} ± {sd} rpm (estimated from the nominal {nom})",
         "limits": "Assumptions and limits",
@@ -217,13 +222,18 @@ T: dict[str, dict[str, Any]] = {
         "ev_note": "El score es la altura media de los picos de la pieza sobre el ruido de su entorno (z robusto). No "
                    "es una probabilidad. Solo se nombra una pieza si su score ≥ {z} y supera a la siguiente en ≥ {m}.",
         "no_ev": "Sin evidencia calculada: {why}.",
+        "min_p": "Con {n} ventanas de calibración, el p-valor más pequeño que puede dar esta línea base es {p} "
+                 "(= {f} × {k} / ({n} + 1)). El p-valor nunca baja de ahí, así que un p-valor igual a {p} es la señal "
+                 "más fuerte que puede dar esta línea base, no una débil. Una línea base sana más larga baja este "
+                 "suelo.",
         "details": "Detalles técnicos",
         "d": {"detector": "Detector", "p": "p-valor conformal de la medición", "alpha": "Límite de alarma α",
               "ncal": "Ventanas de calibración (mínimo para este detector y α)", "fs": "Frecuencia de muestreo",
               "meas": "Medición (asset_id · velocidad · carga · duración)",
               "base": "Línea base (asset_id · velocidad · carga · ventanas de ajuste)",
               "band": "Banda de envolvente del detector", "fshaft": "Frecuencia del eje estimada de la señal",
-              "hash": "Datos de la línea base (SHA-256)", "version": "Versión de Rotorscope"},
+              "hash": "Datos de la línea base (SHA-256)", "minp": "p-valor mínimo posible con esta línea base",
+              "version": "Versión de Rotorscope"},
         "unknown_v": "desconocido", "est_rpm": "{r} ± {sd} rpm (estimada a partir de la nominal {nom})",
         "limits": "Hipótesis y límites",
         "limit_items": [
@@ -428,6 +438,12 @@ h2{break-after:avoid}
 """
 
 
+def min_p_value(d: Diagnosis) -> float:
+    """ISSUES 42: smallest p-value the measurement can have with this baseline and detector:
+    RECORDING_FACTOR · k / (n_cal + 1), k = number of combined detectors (Bonferroni)."""
+    return min(1.0, RECORDING_FACTOR * len(DETECTORS[d.detector]) / (int(d.baseline["n_cal"]) + 1))
+
+
 def render_html(d: Diagnosis, lang: str = "en") -> str:
     """Informe HTML autocontenido (figuras embebidas en base64; sin recursos externos)."""
     if lang not in LANGS:
@@ -468,6 +484,10 @@ def render_html(d: Diagnosis, lang: str = "en") -> str:
                  f'<tr><th>{escape(t["alarm"])}</th><td>{alarm_txt}</td></tr>'
                  f'<tr><th>{escape(t["state"])}</th><td>{escape(state)}</td></tr>'
                  f'<tr><th>{escape(t["validity"])}</th><td>{escape(validity)}{warn}</td></tr></table></section>')
+    k = len(DETECTORS[d.detector])
+    min_p_txt = t["min_p"].format(n=d.baseline["n_cal"], p=pct(min_p_value(d), lang), k=k,
+                                  f=fmt(RECORDING_FACTOR, lang, 0))
+    parts.append(f'<p class="note">{escape(min_p_txt)}</p>')
     parts.append(_figure(d, lang, t["q_alarm"].format(who=_who(d, lang)), alarm_figure) or "")
     if d.alarm:
         comp = _figure(d, lang, t["q_part"].format(who=_who(d, lang)), component_figure)
@@ -496,7 +516,8 @@ def render_html(d: Diagnosis, lang: str = "en") -> str:
                        _range(b["load"], lang), str(b["n_fit"])])
     fshaft = (f"{fmt(d.f_shaft, lang, 2)} Hz ± {fmt(d.sigma_f or 0, lang, 2)}" if d.f_shaft is not None else "—")
     detail = [(td["detector"], t["detectors"][d.detector]), (td["p"], pct(d.p_value, lang)),
-            (td["alpha"], pct(d.alpha, lang)), (td["ncal"], f"{b['n_cal']} ({d.config['n_cal_required']})"),
+            (td["alpha"], pct(d.alpha, lang)), (td["minp"], pct(min_p_value(d), lang)),
+            (td["ncal"], f"{b['n_cal']} ({d.config['n_cal_required']})"),
             (td["fs"], f"{fmt(m['fs'], lang, 0)} Hz"), (td["meas"], meas), (td["base"], base),
             (td["band"], "–".join(fmt(x / 1000, lang) for x in b["band"]) + " kHz"), (td["fshaft"], fshaft),
             (td["hash"], b["data_sha256"][:16] + "…"), (td["version"], d.version)]

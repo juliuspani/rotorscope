@@ -8,6 +8,7 @@ strict: true
 exclude_docs: |
   assets/ASSETS.md
   assets/brand/BRAND.md
+  presentation/
   README.es.md
 theme:
   name: material

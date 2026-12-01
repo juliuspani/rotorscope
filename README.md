@@ -48,17 +48,25 @@ measurement looks like the healthy machine, and only under the hypotheses above 
 
 ## Quickstart (3 commands)
 
-Installing takes about 4 minutes and about 440 MB (Python 3.11 or 3.12). Rotorscope is not on PyPI yet: install it
-from the repository (below, with [uv](https://docs.astral.sh/uv/)) or with
-`pip install "rotorscope @ git+https://github.com/juliuspani/rotorscope.git"`. The two example files are in
-`examples/data/` in the repository (they are not inside the package). On Windows PowerShell the commands work as
-written, on one line each.
+Python 3.11 or 3.12; installing takes about 4 minutes and about 440 MB. Rotorscope is not on PyPI: install the wheel
+attached to the [v0.1.0 release](https://github.com/juliuspani/rotorscope/releases/tag/v0.1.0), ideally in a fresh
+virtual environment, and download the two example files (a small excerpt of the Ottawa dataset; they are not inside
+the package):
 
 ```bash
-git clone https://github.com/juliuspani/rotorscope.git && cd rotorscope && uv sync
-uv run rotorscope fit-baseline examples/data/ottawa_H_1_0.npy --fs 42000 --rpm 1819 --load 400 --asset-id ottawa-01 -o base
-uv run rotorscope diagnose examples/data/ottawa_I_1_2_2s.npy -b base --fs 42000 --rpm 1819 --load 400 --asset-id ottawa-01 --bearing 6203ZZ --bearing FAFNIR_203KD --detector rms -o diagnosis.json --html report.html
+pip install https://github.com/juliuspani/rotorscope/releases/download/v0.1.0/rotorscope-0.1.0-py3-none-any.whl
+curl -LO https://raw.githubusercontent.com/juliuspani/rotorscope/v0.1.0/examples/data/ottawa_H_1_0.npy -LO https://raw.githubusercontent.com/juliuspani/rotorscope/v0.1.0/examples/data/ottawa_I_1_2_2s.npy
 ```
+
+Then the three commands (on Windows PowerShell they work as written, one per line):
+
+```bash
+rotorscope fit-baseline ottawa_H_1_0.npy --fs 42000 --rpm 1819 --load 400 --asset-id ottawa-01 -o base
+rotorscope diagnose ottawa_I_1_2_2s.npy -b base --fs 42000 --rpm 1819 --load 400 --asset-id ottawa-01 --bearing 6203ZZ --bearing FAFNIR_203KD --detector rms -o diagnosis.json --html report.html
+```
+
+From a clone instead: `git clone https://github.com/juliuspani/rotorscope.git && cd rotorscope && uv sync`, then the
+same two commands with `uv run` in front and the paths `examples/data/…`.
 
 <p align="center"><img src="docs/assets/demo/demo.gif" width="760"
 alt="Terminal recording: fit-baseline suggests --detector rms; diagnose raises an alarm and abstains on the part"></p>
@@ -176,26 +184,42 @@ flowchart TB
 Protocols are committed **before** any test data is loaded (`PROTOCOL.md`, hashes in `DECISIONS.md`);
 `bench.final` refuses to run otherwise.
 
-## Limitations and validation levels
+## Assumptions and limits
 
-- **Level 1 (same lab rig) is demonstrated on Ottawa. Level 2 (different rigs) only partially**: Paderborn and IMS
-  have too few healthy machines for a verdict (insufficient power), and on Paderborn with the API as shipped the
-  per-window false alarms were twice α (not significant with 6 machines). **Level 3 (real industrial equipment) is not demonstrated.** Rigs have seeded
-  or accelerated faults and few machines (6–15 healthy per rig).
-- **Validated range**: rolling-element bearing faults only (no shaft, gear or electrical faults); fixed speed
-  between about 900 and 2200 rpm; fs from 12 to 64 kHz; accelerometers mounted the same way for baseline and
-  measurement. Re-mounting the sensor (walk-around data collectors), changing units or sensitivity, or variable-speed
-  drives break the "same machine, same condition" assumption and have not been tested. Saturation blocks the part
-  identification but not the alarm. The speed given with `--rpm` is refined from the vibration within ±5 %; on 2-pole
-  motors it can lock onto the 50/60 Hz line frequency.
-- **Cross-machine use is not recommended**: calibrated on other bearings, Paderborn gave false alarms on 0.98
-  [0.93; 1.00] of the healthy measurements. The API warns when the baseline is from another machine or condition.
+- **Same machine, same condition, same sensor.** The p-value controls false alarms only if the healthy baseline and
+  the new measurements are exchangeable: same machine, operating condition, sensor and mounting. The guarantee is
+  marginal (on average over windows and over the calibration set), not per machine or per hour.
+- **Healthy data from that machine are needed**: at least 24 s for the default detector, 8 s for a single detector
+  (`--detector rms`), and more makes the alarm more sensitive.
+- **Cross-machine use is not recommended**: calibrated on other bearings, Paderborn gave false alarms on 98.3 % of
+  the healthy measurements (lower bound of the CI 26.4 %: a violation). The API warns when the baseline is from
+  another machine or condition.
+- **Validated range**: rolling-element bearing faults only (no shaft, gear or electrical faults); fixed speed between
+  about 900 and 2200 rpm; fs from 12 to 64 kHz; accelerometers mounted the same way for baseline and measurement.
+  Re-mounting the sensor (walk-around data collectors), changing units or sensitivity, or variable-speed drives break
+  the "same machine, same condition" assumption and have not been tested. Saturation blocks the part identification
+  but not the alarm. The speed given with `--rpm` is refined from the vibration within ±5 %; on 2-pole motors it can
+  lock onto the 50/60 Hz line frequency. On very fast shafts the part is not named (`envelope_range`).
 - **`--rpm-nominal` is experimental**: estimating the speed from the nameplate worked on CWRU but often failed
   elsewhere (Ottawa: 44 of 60 recordings with an error above 1 %). Without any speed, there is an alarm but no
   identification.
 - Ottawa: in 18 of 60 files the recorded speed is doubtful; they are excluded from speed-dependent metrics since
   PROTOCOL_v7.
+- **It is a research tool.** It is not suitable for safety or other critical decisions without human supervision,
+  and it has not been validated on industrial equipment.
 - Details: [MODEL_CARD.md](MODEL_CARD.md), [BENCHMARK_CARD.md](BENCHMARK_CARD.md) and the [FAQ](docs/faq.md).
+
+## Validation levels
+
+| level | what it means | status |
+|---|---|---|
+| 1 · laboratory, same rig | calibration and test on the same lab rig | **yes** (Ottawa; best verdict "compatible with the promise") |
+| 2 · different rigs | the same method on other rigs (Paderborn, IMS) | **only partly**: too few healthy machines for a verdict (insufficient power); cross-machine calibration fails |
+| 3 · industrial equipment | real machines in a plant | **pending pilots**: not demonstrated |
+
+**With the public rigs available today, "meets" cannot be certified**: with the per-unit intervals of PROTOCOL_v9 it
+would take of the order of 40 healthy machines, and the largest rig has 15. The result is "compatible with the
+promise": what was observed fits the promised false-alarm rate, but the interval cannot rule out more.
 
 ## Drones: data wanted
 

@@ -348,3 +348,15 @@ def test_fast_shaft_abstains_with_envelope_range(base: Baseline) -> None:
     assert d.alarm and d.state == "unknown" and "envelope_range" in d.abstain_reasons
     slow = diagnose(faulty(4, 23), FS, base, rpm=RPM, bearing=GEOM, asset_id="m1", detector="rms")
     assert "envelope_range" not in slow.abstain_reasons
+
+
+def test_report_explains_min_p(base: Baseline, tmp_path: Path) -> None:
+    """ISSUES 42: the report says, in plain words, the smallest p-value the baseline can give (2·k/(n_cal + 1))."""
+    from rotorscope.report import min_p_value
+    d = diagnose(faulty(4, 31), FS, base, rpm=RPM, asset_id="m1", detector="rms")
+    expected = 2 * 1 / (base.n_cal + 1)
+    assert abs(min_p_value(d) - expected) < 1e-12
+    assert d.p_value >= expected - 1e-12  # the floor is real: no p-value below it
+    html = render_html(d, "en")
+    assert "smallest p-value this baseline can give" in html and f"{base.n_cal} calibration windows" in html
+    assert "el p-valor más pequeño que puede dar esta línea base" in render_html(d, "es")

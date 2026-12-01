@@ -15,9 +15,9 @@ FS = 12000.0
 
 
 def test_rule_matches_decisions() -> None:
-    """El commit de la regla de veredicto del informe es el de DECISIONS.md (PROTOCOL_v8, adenda)."""
+    """El commit de la regla de veredicto del informe es el de DECISIONS.md (PROTOCOL_v9, la vigente)."""
     row = next(line for line in (ROOT / "DECISIONS.md").read_text(encoding="utf-8").splitlines()
-               if "| PROTOCOL_v8, adenda" in line)
+               if "| PROTOCOL_v9" in line)
     commit = re.search(r"`([0-9a-f]{40})`", row)
     assert commit is not None and RULE.endswith(commit.group(1)[:7])
 

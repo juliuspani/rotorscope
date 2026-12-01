@@ -49,17 +49,25 @@ parece la medición a la máquina sana, y solo bajo las hipótesis de arriba con
 
 ## Quickstart (3 comandos)
 
-La instalación tarda unos 4 minutos y ocupa unos 440 MB (Python 3.11 o 3.12). Rotorscope aún no está en PyPI:
-instálalo desde el repositorio (abajo, con [uv](https://docs.astral.sh/uv/)) o con
-`pip install "rotorscope @ git+https://github.com/juliuspani/rotorscope.git"`. Los dos ficheros de ejemplo están en
-`examples/data/` del repositorio (no van dentro del paquete). En PowerShell de Windows los comandos funcionan tal
-cual, cada uno en una línea.
+Python 3.11 o 3.12; la instalación tarda unos 4 minutos y ocupa unos 440 MB. Rotorscope no está en PyPI: instala el
+wheel de la [release v0.1.0](https://github.com/juliuspani/rotorscope/releases/tag/v0.1.0), mejor en un entorno
+virtual nuevo, y descarga los dos ficheros de ejemplo (un recorte pequeño del dataset de Ottawa; no van dentro del
+paquete):
 
 ```bash
-git clone https://github.com/juliuspani/rotorscope.git && cd rotorscope && uv sync
-uv run rotorscope fit-baseline examples/data/ottawa_H_1_0.npy --fs 42000 --rpm 1819 --load 400 --asset-id ottawa-01 -o base
-uv run rotorscope diagnose examples/data/ottawa_I_1_2_2s.npy -b base --fs 42000 --rpm 1819 --load 400 --asset-id ottawa-01 --bearing 6203ZZ --bearing FAFNIR_203KD --detector rms -o diagnosis.json --html informe.html --lang es
+pip install https://github.com/juliuspani/rotorscope/releases/download/v0.1.0/rotorscope-0.1.0-py3-none-any.whl
+curl -LO https://raw.githubusercontent.com/juliuspani/rotorscope/v0.1.0/examples/data/ottawa_H_1_0.npy -LO https://raw.githubusercontent.com/juliuspani/rotorscope/v0.1.0/examples/data/ottawa_I_1_2_2s.npy
 ```
+
+Después, los tres comandos (en PowerShell de Windows funcionan tal cual, uno por línea):
+
+```bash
+rotorscope fit-baseline ottawa_H_1_0.npy --fs 42000 --rpm 1819 --load 400 --asset-id ottawa-01 -o base
+rotorscope diagnose ottawa_I_1_2_2s.npy -b base --fs 42000 --rpm 1819 --load 400 --asset-id ottawa-01 --bearing 6203ZZ --bearing FAFNIR_203KD --detector rms -o diagnosis.json --html informe.html --lang es
+```
+
+Desde un clon: `git clone https://github.com/juliuspani/rotorscope.git && cd rotorscope && uv sync` y los mismos dos
+comandos con `uv run` delante y las rutas `examples/data/…`.
 
 <p align="center"><img src="assets/demo/demo.gif" width="760"
 alt="Grabación de terminal: fit-baseline sugiere --detector rms; diagnose da alarma y se abstiene sobre la pieza"></p>
@@ -177,25 +185,44 @@ flowchart TB
 Los protocolos se guardan en git **antes** de cargar datos de test (`PROTOCOL.md`, hashes en `DECISIONS.md`);
 `bench.final` se niega a ejecutarse si no.
 
-## Limitaciones y niveles de validación
+## Hipótesis y límites
 
-- **El nivel 1 (mismo banco) está demostrado en Ottawa. El nivel 2 (bancos distintos), solo en parte**: Paderborn e
-  IMS tienen demasiadas pocas máquinas sanas para un veredicto (potencia insuficiente) y en Paderborn, con la API tal
-  cual, las falsas alarmas por ventana fueron el doble de α (no significativo con 6 máquinas). **El nivel 3 (equipos industriales reales) no está demostrado.** Los bancos tienen fallos sembrados o acelerados y pocas máquinas (6–15 sanas por banco).
-- **No se recomienda usarlo entre máquinas**: calibrado con otros rodamientos, Paderborn dio falsas alarmas en 0,98
-  [0,93; 1,00] de las mediciones sanas. La API avisa si la línea base es de otra máquina o condición.
+- **Misma máquina, misma condición, mismo sensor.** El p-valor solo controla las falsas alarmas si la línea base sana
+  y las mediciones nuevas son intercambiables: misma máquina, condición de funcionamiento, sensor y montaje. La
+  garantía es marginal (en promedio sobre ventanas y sobre el conjunto de calibración), no por máquina ni por hora.
+- **Hacen falta datos sanos de esa máquina**: al menos 24 s para el detector por defecto y 8 s para un detector solo
+  (`--detector rms`); con más, la alarma es más sensible.
+- **No se recomienda usarlo entre máquinas**: calibrado con otros rodamientos, Paderborn dio falsas alarmas en el
+  98,3 % de las mediciones sanas (límite inferior del IC 26,4 %: violación). La API avisa si la línea base es de otra
+  máquina o condición.
 - **Rango validado**: solo defectos de rodamientos de elementos rodantes (ni ejes, ni engranajes, ni fallos
   eléctricos); velocidad fija entre unos 900 y 2200 rpm; fs de 12 a 64 kHz; acelerómetros montados igual en la línea
   base y en la medición. Recolocar el sensor (colectores portátiles), cambiar de unidad o de sensibilidad, o los
   variadores de velocidad rompen la hipótesis "misma máquina, misma condición" y no se han probado. La saturación
   bloquea la identificación de la pieza, pero no la alarma. La velocidad dada con `--rpm` se afina con la vibración
-  dentro de ±5 %; en motores de 2 polos puede engancharse a la frecuencia de red (50/60 Hz).
-- **`--rpm-nominal` es experimental**: estimar la velocidad a partir de la de placa funcionó en CWRU pero falló a
-  menudo en otros bancos (Ottawa: 44 de 60 grabaciones con error mayor del 1 %). Sin velocidad hay alarma, pero no
+  dentro de ±5 %; en motores de 2 polos puede engancharse a la frecuencia de red (50/60 Hz). Con ejes muy rápidos no
+  se nombra la pieza (`envelope_range`).
+- **`--rpm-nominal` es experimental**: estimar la velocidad a partir de la placa funcionó en CWRU pero falló a menudo
+  en otros bancos (Ottawa: 44 de 60 grabaciones con un error mayor del 1 %). Sin ninguna velocidad hay alarma, pero no
   identificación.
-- Ottawa: en 18 de 60 ficheros la velocidad registrada es dudosa; desde PROTOCOL_v7 se excluyen de las métricas que
-  usan la velocidad.
-- Detalle: [MODEL_CARD.md](../MODEL_CARD.md), [BENCHMARK_CARD.md](../BENCHMARK_CARD.md) y las [preguntas frecuentes](faq.md).
+- Ottawa: en 18 de 60 ficheros la velocidad registrada es dudosa; se excluyen de las métricas que dependen de la
+  velocidad desde PROTOCOL_v7.
+- **Es una herramienta de investigación.** No es apta para decisiones de seguridad ni otras decisiones críticas sin
+  supervisión humana, y no está validada en equipos industriales.
+- Detalles: [MODEL_CARD.md](../MODEL_CARD.md), [BENCHMARK_CARD.md](../BENCHMARK_CARD.md) y las
+  [preguntas frecuentes](faq.md).
+
+## Niveles de validación
+
+| nivel | qué significa | estado |
+|---|---|---|
+| 1 · laboratorio, mismo banco | calibración y test en el mismo banco de laboratorio | **sí** (Ottawa; mejor veredicto "compatible con lo prometido") |
+| 2 · bancos distintos | el mismo método en otros bancos (Paderborn, IMS) | **solo en parte**: demasiadas pocas máquinas sanas para un veredicto (potencia insuficiente); calibrar entre máquinas falla |
+| 3 · equipos industriales | máquinas reales en planta | **pendiente de pilotos**: no demostrado |
+
+**Con los bancos públicos actuales no se puede certificar el "cumple"**: con los intervalos por unidad de PROTOCOL_v9
+harían falta del orden de 40 máquinas sanas, y el banco más grande tiene 15. El resultado es "compatible con lo
+prometido": lo observado encaja con la tasa de falsas alarmas prometida, pero el intervalo no descarta que sea mayor.
 
 ## Drones: datos buscados
 

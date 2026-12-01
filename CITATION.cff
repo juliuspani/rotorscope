@@ -3,8 +3,11 @@ message: "If you use Rotorscope, please cite it as below. Please also cite the d
 title: "Rotorscope: rotating-machinery vibration diagnostics with calibrated alarms, physical evidence and explicit abstention"
 type: software
 authors:
-  - alias: juliuspani
+  - family-names: Paniagua
+    given-names: Julián
+    alias: juliuspani
 version: 0.1.0
+date-released: 2026-12-01
 license: MIT
 repository-code: "https://github.com/juliuspani/rotorscope"
 keywords:

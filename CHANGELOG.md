@@ -41,6 +41,8 @@ First public release. Feature freeze since 2026-11-26: only fixes after that dat
   abstains with the new reason `envelope_range` instead of scoring a defect as missing (#35).
 - `fit-baseline` warns when no detector can raise an alarm with the requested α, and says how much healthy signal is
   missing (#42).
+- The HTML report explains, in plain words, the smallest p-value the baseline can give (2·k/(n_cal + 1)): a p-value
+  at that floor is the strongest possible signal, not a weak one (#42). The report's rule cell reads "v9 · ef83d82".
 
 ### Changed
 - **Per-unit confidence intervals of the false-alarm rate (PROTOCOL_v9, #26, #28)**: Chernoff–Hoeffding (KL form)

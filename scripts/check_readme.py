@@ -11,11 +11,14 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = [ROOT / "README.md", ROOT / "docs" / "README.es.md"]
+FILES = [ROOT / "README.md", ROOT / "docs" / "README.es.md", *sorted((ROOT / "docs" / "presentation").glob("*.md"))]
 LINK = re.compile(r"""(?:\]\(|src="|srcset="|href=")([^)"#\s]+)""")
 NUM = re.compile(r"(?<![\w.,/-])\d+[.,]\d+(?![\w.,/])")
 # Cifras que no son resultados: versiones, intervalos de ventana y configuración (con su motivo).
 NOT_RESULTS = {"3.11", "3.12", "0.1", "0,1", "1.2.0"}
+IMG = re.compile(r"<img[^>]*>", re.S)
+MD_IMG = re.compile(r"!\[([^\]]*)\]\(([^)\s]+)\)")
+MAX_IMG_KB = 500  # Paso 14: imágenes del README < 500 KB (salvo el GIF de la demo)
 
 
 def prose(text: str) -> str:
@@ -36,6 +39,18 @@ def main() -> None:
                 continue
             if not (f.parent / target).resolve().exists():
                 errors.append(f"{f.name}: enlace o imagen rota → {target}")
+        imgs = [(re.search(r'alt="([^"]*)"', tag), re.search(r'src="([^"]+)"', tag)) for tag in IMG.findall(text)]
+        imgs += [(alt, src) for alt, src in ((m, m) for m in MD_IMG.finditer(text))]
+        for alt, src in imgs:
+            alt_txt = alt.group(1) if alt is not None else ""
+            path = src.group(2 if src.re is MD_IMG else 1) if src is not None else ""
+            if not alt_txt.strip():
+                errors.append(f"{f.name}: imagen sin texto alternativo → {path or '?'}")
+            local = f.parent / path
+            if path and not path.startswith("http") and local.exists() and local.suffix.lower() != ".gif":
+                kb = local.stat().st_size / 1024
+                if kb >= MAX_IMG_KB:
+                    errors.append(f"{f.name}: imagen de {kb:.0f} KB (≥ {MAX_IMG_KB} KB) → {path}")
         for n in NUM.findall(prose(text)):
             if n in NOT_RESULTS:
                 continue
@@ -46,7 +61,7 @@ def main() -> None:
         print("\n".join(errors))
         sys.exit(1)
     print(f"OK: {', '.join(f.name for f in FILES)} — enlaces e imágenes locales existen y sus números están en "
-          "BENCHMARK.md")
+          "BENCHMARK.md; imágenes < 500 KB (salvo el GIF) y con texto alternativo")
 
 
 if __name__ == "__main__":

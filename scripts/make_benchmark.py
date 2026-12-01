@@ -599,6 +599,7 @@ def v9_section(rows: list[V9Row], sim: dict[str, Any] | None) -> list[str]:
     if sim is None or not sim["v9_passes"]:
         raise SystemExit("PROTOCOL_v9: falta results/v9_sim o la simulación no cumple el criterio: no se aplica v9.")
     worst = sim["worst_coverage"]
+    n_worst = min(sim["cells"], key=lambda c: c["v8"]["coverage"])["n"]
     L = ["## Regla vigente con el IC de PROTOCOL_v9 (falsas alarmas)", "",
          "Desde el 2026-12-01 (PROTOCOL_v9) el IC 95 % por unidad de las falsas alarmas es el de **Chernoff–Hoeffding en "
          "forma KL** sobre las tasas por unidad (Clopper-Pearson si cada unidad aporta ≤ 1 decisión), válido con pocas "
@@ -606,7 +607,8 @@ def v9_section(rows: list[V9Row], sim: dict[str, Any] | None) -> list[str]:
          "la media de las tasas por unidad se comprueba contra el valor publicado. Los veredictos originales (columna "
          "\"IC publicado\" y secciones de arriba) **no cambian**; lo público (README, MODEL_CARD, documentación) usa la "
          "última columna. Simulación de cobertura (`results/v9_sim/report.md`, 24 escenarios × 6 valores de n): peor "
-         f"cobertura bilateral v8 {_c(100 * worst['v8'])} %, intervalo t {_c(100 * worst['t'])} %, "
+         f"cobertura bilateral v8 {_c(100 * worst['v8'])} % (con n = {n_worst} unidades), intervalo t "
+         f"{_c(100 * worst['t'])} %, "
          f"**v9 {_c(100 * worst['v9'])} %** (criterio ≥ 94 %: cumple).", "",
          "| estudio | qué se mide | unidades | α | FPR puntual | IC publicado (método) | IC v9 | veredicto v9 |",
          "|---|---|---|---|---|---|---|---|"]
