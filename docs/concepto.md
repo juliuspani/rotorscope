@@ -51,7 +51,7 @@ Only if there is an alarm:
 
 1. The shaft speed is estimated near the one you give (`--rpm`; or `--rpm-nominal`, experimental).
 2. With the bearing geometry (`--bearing`, with a cited source), the frequencies at which each part would strike are
-   computed: outer race (BPFO), inner race (BPFI), ball (BSF) and cage (FTF).
+   computed: outer race (BPFO), inner race (BPFI), ball (BSF; a ball defect strikes both races, so its strongest line is usually 2×BSF, which the 1×–3× score includes) and cage (FTF).
 3. In the envelope spectrum, the height of the peaks at 1×, 2× and 3× of each frequency is measured against the
    surrounding noise (evidence score, z).
 4. A part is named only if its evidence is strong **and** clear against the second one. Otherwise, **ABSTAIN** with

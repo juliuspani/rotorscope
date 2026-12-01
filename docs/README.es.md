@@ -39,15 +39,21 @@ flowchart LR
 
 | | qué hace Rotorscope | el matiz |
 |---|---|---|
-| **Calibración** | p-valor conformal por ventana frente a las ventanas sanas de la propia máquina: falsas alarmas ≤ α | la garantía es **marginal** (en promedio sobre ventanas, no por máquina ni por hora) y solo vale si las ventanas sanas de calibración y las nuevas son **intercambiables**: misma máquina, condición y sensor |
+| **Calibración** | p-valor conformal por ventana frente a las ventanas sanas de la propia máquina: falsas alarmas ≤ α en promedio | la garantía es **marginal** (en promedio sobre ventanas *y* sobre el conjunto de calibración: una línea base concreta puede quedar por encima de α; no por máquina ni por hora) y solo vale si las ventanas sanas de calibración y las nuevas son **intercambiables**: misma máquina, condición, sensor y montaje. El veredicto "cumple" de abajo tolera hasta 2α en los datos |
 | **Evidencia** | solo nombra la avería si sus líneas (1×–3×) destacan en el espectro de la envolvente, con una geometría con fuente | nunca inventa geometrías: sin fuente, la identificación se abstiene |
 | **Abstención** | "no lo sé" con el motivo (`shaft_harmonic_overlap`, `weak_evidence`, `rpm_missing`…) | fuera de los datos de desarrollo contesta pocas veces |
 | **Historia propia** | no se entrena con otras máquinas | **necesita datos sanos de la misma máquina**: ≥ 24 s con el detector por defecto |
 
-Las puntuaciones no son probabilidades, y el p-valor tampoco: mide cuánto se parece la medición a la máquina sana,
-bajo las hipótesis de arriba.
+Las puntuaciones no son probabilidades. El p-valor no es la probabilidad de que la máquina esté sana: mide cuánto se
+parece la medición a la máquina sana, y solo bajo las hipótesis de arriba controla la tasa de falsas alarmas.
 
 ## Quickstart (3 comandos)
+
+La instalación tarda unos 4 minutos y ocupa unos 440 MB (Python 3.11 o 3.12). Rotorscope aún no está en PyPI:
+instálalo desde el repositorio (abajo, con [uv](https://docs.astral.sh/uv/)) o con
+`pip install "rotorscope @ git+https://github.com/juliuspani/rotorscope.git"`. Los dos ficheros de ejemplo están en
+`examples/data/` del repositorio (no van dentro del paquete). En PowerShell de Windows los comandos funcionan tal
+cual, cada uno en una línea.
 
 ```bash
 git clone https://github.com/juliuspani/rotorscope.git && cd rotorscope && uv sync
@@ -80,26 +86,46 @@ independiente es el rodamiento (nunca la ventana); IC 95 % por unidad. **Los ver
 insuficiente; "cumple" exige ≥ 10 unidades sanas y límite superior del IC ≤ 2α). BENCHMARK.md conserva cada
 veredicto original con su protocolo.
 
+Lee estas cifras con tres cautelas. (1) Se evaluaron muchos escenarios, detectores y valores de α (S1–S9) sin
+corrección por comparaciones múltiples; cada veredicto es una prueba entre muchas, y la combinación RMS + Mahalanobis se
+eligió después de ver S1 en los mismos 15 rodamientos de Ottawa en los que luego se evaluó. (2) Con pocas unidades, el IC por
+bootstrap de unidades sale demasiado estrecho cuando solo una o dos unidades tienen falsas alarmas (ISSUES 26): los
+límites superiores pequeños con 6–8 unidades no son fiables. (3) "Combinado" es RMS + Mahalanobis en las filas de
+Ottawa y Paderborn (S3/S4) y RMS + Mahalanobis + envolvente-SK, el detector por defecto de la CLI, en las de IMS y en
+la sección de datos sanos (S5/S9); el detector por defecto no tiene veredicto con ≥ 10 unidades.
+
 **Falsas alarmas en máquinas sanas (α = 5 % salvo que se indique)**
 
 | banco y modo | unidades sanas | qué se cuenta | tasa de falsas alarmas [IC 95 %] | veredicto (regla vigente) |
 |---|---|---|---|---|
-| Ottawa, mismo rodamiento (Mahalanobis) | 15 | ventanas | 0,03 [0,01; 0,05] | cumple |
-| Ottawa, rodamiento nuevo calibrado con los demás (combinado) | 15 | ventanas | 0,05 [0,00; 0,10] | cumple |
-| Ottawa, rodamiento nuevo (combinado, por grabación, α = 10 %) | 15 | rodamientos | 0,07 [0,00; 0,32] | compatible con lo prometido |
-| Ottawa, máquina nueva con 8 s sanos (un detector) | 15 | grabaciones | 0/15, IC [0,0; 21,8] % | compatible con lo prometido |
-| Paderborn, mismo rodamiento y condición (combinado) | 6 | ventanas | 0,05–0,09 según condición | potencia insuficiente |
-| IMS hasta el fallo, fase sana (combinado) | 8 | ventanas | 0,03 [0,03; 0,04] | potencia insuficiente |
-| Paderborn, calibrado con *otros* rodamientos (combinado) | 3 | mediciones | 0,80–0,98 | **violación** |
+| Ottawa, mismo rodamiento (Mahalanobis) ¹ | 15 | ventanas | 0,03 [0,01; 0,05] | cumple |
+| Ottawa, rodamiento nuevo calibrado con los demás (RMS + Mahalanobis) ² | 15 | ventanas | 0,05 [0,00; 0,10] | cumple (límite superior 0,096, en el borde de 0,10) |
+| Ottawa, rodamiento nuevo (RMS + Mahalanobis, por grabación, α = 10 %) ² | 15 | rodamientos | 0,07 [0,00; 0,32] | compatible con lo prometido |
+| Ottawa, máquina nueva con 8 s sanos (un detector) ¹ | 15 | grabaciones | 0/15, IC [0,0; 21,8] % | compatible con lo prometido |
+| Paderborn, mismo rodamiento y condición (RMS + Mahalanobis) | 6 | ventanas | 0,05–0,09 según condición | potencia insuficiente |
+| Paderborn, máquina nueva, API tal cual (detector por defecto, 24 s sanos) | 6 | ventanas | **10,5 % [5,3; 19,1]** | potencia insuficiente (y el límite inferior supera α: ver abajo) |
+| IMS hasta el fallo, fase sana (detector por defecto) ³ | 8 | ventanas | 0,03 [0,03; 0,04] | potencia insuficiente |
+| Paderborn, calibrado con *otros* rodamientos (RMS + Mahalanobis) ² | 3 | mediciones | 0,80–0,98 | **violación** |
+
+¹ Las ventanas sanas de test son los segundos 7–10 (S9: 9–10) de la **misma grabación de 10 s** que la línea base:
+es el caso más favorable para la intercambiabilidad, no "minutos o días después". ² Modo entre máquinas, no
+recomendado. ³ Los 8 rodamientos salen de 3 ensayos en un mismo banco; el IC los trata como independientes.
+
+**Paderborn, máquina nueva (S9, la API tal cual).** Con la línea base aprendida de los primeros datos sanos de cada
+uno de los 6 rodamientos, las falsas alarmas por ventana superaron α = 5 % de forma significativa en varios puntos:
+detector por defecto con 24 s, 10,5 % [5,3; 19,1]; Mahalanobis con 8 s, 11,3 % [6,0; 19,7]; envolvente-SK con 12 s,
+6,4 % [5,4; 7,2]. Por medición (lo que decide la CLI) se quedaron en el 0–5 %. El protocolo de S9 juzgaba por
+medición y solo da "potencia insuficiente" (6 unidades), pero por ventana la promesa no se cumplió: los datos sanos
+posteriores no son intercambiables con los primeros (deriva), justo el fallo que más importa en una máquina nueva.
 
 **Detección e identificación**
 
 | banco | resultado |
 |---|---|
-| Ottawa, mismo rodamiento | detecta el estado "fallo" en 15/15 rodamientos (Mahalanobis y RMS) |
-| IMS, hasta el fallo | el combinado avisa en 3 de 4 rodamientos que fallan (79,0 h y 74,7 h antes del final en los dos claros; el tercero, 608,0 h antes, es ambiguo) y no avisa en el del ensayo 3 |
-| Paderborn | el mejor detector fue la envolvente (banda por SK): AUROC 0,94 [0,80; 1,00] en daño real, con 0,00 falsas alarmas por medición |
-| Identificación (Ottawa) | contesta en 0,33 [0,13; 0,53] de las averías y acierta en 0,60 [0,00; 0,91] de esas |
+| Ottawa, mismo rodamiento | detecta el estado "fallo" en 15/15 rodamientos (Mahalanobis y RMS); las grabaciones con fallo son ficheros aparte y el test sano es el final de la grabación de la línea base ¹ |
+| IMS, hasta el fallo | el detector por defecto avisa en 3 de 4 rodamientos que fallan (79,0 h y 74,7 h antes del final en los dos claros; el tercero, 608,0 h antes, es ambiguo) y no avisa en el del ensayo 3 (n = 4) |
+| Paderborn (entre máquinas) | la envolvente (banda por SK), elegida a posteriori como la mejor de 7: AUROC 0,94 [0,80; 1,00] en daño real; 0 de 3 rodamientos sanos con falsa alarma, IC exacto hasta el 71 %: potencia insuficiente |
+| Identificación (Ottawa) | con la política de abstención de S2: contesta en 0,33 [0,13; 0,53] de las averías y acierta en 0,60 [0,00; 0,91] de esas (15 rodamientos; el IC de la precisión no es fiable con este tamaño) |
 
 <p align="center"><img src="assets/figures/risk_coverage-es.png" alt="Riesgo-cobertura: decir «no lo sé» reduce las respuestas equivocadas (Ottawa, 15 rodamientos)" width="640"></p>
 
@@ -149,10 +175,17 @@ Los protocolos se guardan en git **antes** de cargar datos de test (`PROTOCOL.md
 
 ## Limitaciones y niveles de validación
 
-- **Demostrados el nivel 1 (mismo banco) y el 2 (bancos distintos: Ottawa, Paderborn, IMS). El nivel 3 (equipos
-  industriales reales) no.** Los bancos tienen fallos sembrados o acelerados y pocas máquinas (6–15 sanas por banco).
+- **El nivel 1 (mismo banco) está demostrado en Ottawa. El nivel 2 (bancos distintos), solo en parte**: Paderborn e
+  IMS tienen demasiadas pocas máquinas sanas para un veredicto (potencia insuficiente) y en Paderborn, con la API tal
+  cual, las falsas alarmas por ventana superaron α. **El nivel 3 (equipos industriales reales) no está demostrado.** Los bancos tienen fallos sembrados o acelerados y pocas máquinas (6–15 sanas por banco).
 - **No se recomienda usarlo entre máquinas**: calibrado con otros rodamientos, Paderborn dio falsas alarmas en 0,98
   [0,93; 1,00] de las mediciones sanas. La API avisa si la línea base es de otra máquina o condición.
+- **Rango validado**: solo defectos de rodamientos de elementos rodantes (ni ejes, ni engranajes, ni fallos
+  eléctricos); velocidad fija entre unos 900 y 2200 rpm; fs de 12 a 64 kHz; acelerómetros montados igual en la línea
+  base y en la medición. Recolocar el sensor (colectores portátiles), cambiar de unidad o de sensibilidad, o los
+  variadores de velocidad rompen la hipótesis "misma máquina, misma condición" y no se han probado. La saturación
+  bloquea la identificación de la pieza, pero no la alarma. La velocidad dada con `--rpm` se afina con la vibración
+  dentro de ±5 %; en motores de 2 polos puede engancharse a la frecuencia de red (50/60 Hz).
 - **`--rpm-nominal` es experimental**: estimar la velocidad a partir de la de placa funcionó en CWRU pero falló a
   menudo en otros bancos (Ottawa: 44 de 60 grabaciones con error mayor del 1 %). Sin velocidad hay alarma, pero no
   identificación.

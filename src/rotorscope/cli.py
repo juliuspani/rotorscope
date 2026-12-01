@@ -19,10 +19,10 @@ app = typer.Typer(help="Rotorscope: calibrated vibration alarms for rotating mac
                   no_args_is_help=True, add_completion=False, pretty_exceptions_enable=False)
 
 DETECTOR_HELP = ("Detector: combo (default; RMS + Mahalanobis + envelope-SK, PROTOCOL_v5: tested only on IMS, warned "
-                 "on 3/4 failing bearings with 0.22 false alarms per 100 h), rms (IMS: warned on 4/4, 0.29 false "
-                 "alarms per 100 h; Ottawa-II: as good as the combination), mahalanobis (Ottawa-I: best AUROC 0.99), "
-                 "env_sk (Paderborn-A: best detector, AUROC 0.94 with no false alarms; weak on Ottawa and IMS). "
-                 "See BENCHMARK.md.")
+                 "on 3/4 failing bearings; 0.22 false alarms per 100 h with the S5 event rule, which the CLI does not "
+                 "apply), rms (IMS: warned on 4/4; Ottawa-II: as good as the combination), mahalanobis (Ottawa-I: "
+                 "best AUROC 0.99), env_sk (Paderborn-A, cross-machine: AUROC 0.94 on 3 healthy bearings; weak on "
+                 "Ottawa and IMS). See BENCHMARK.md.")
 
 Fs = Annotated[float | None, typer.Option("--fs", help="Sampling rate in Hz (not needed for WAV).")]
 Channel = Annotated[int | None, typer.Option("--channel", help="Column/channel with the vibration (0 = first).")]
@@ -181,7 +181,7 @@ def _write_report(d: Diagnosis, out: Path, lang: str) -> None:
     from rotorscope.report import LANGS, render_html
 
     if lang not in LANGS:
-        raise RotorscopeError(f"--lang '{lang}': opciones {', '.join(LANGS)}.")
+        raise RotorscopeError(f"--lang '{lang}': options {', '.join(LANGS)}.")
     out.write_text(render_html(d, lang), encoding="utf-8")
 
 

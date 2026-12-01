@@ -21,7 +21,7 @@ the promise (α = 5%).*
 
 ## Calibration on another rig (Step 4, Paderborn)
 
-The calibration holds on the same bearing and condition (scenario C, no violations) and fails across bearings or
+The calibration holds on the same bearing and condition (scenario C, no significant violations, but only 6 healthy bearings: insufficient power) and fails across bearings or
 conditions (scenario A: 98% false alarms on new healthy bearings; scenario B: all 12 condition pairs violate). That is
 why the cross-machine mode is not recommended. Figures: `results/s4/fig_validity_ABC.png` and
 `results/s4/report.md` in the repository.

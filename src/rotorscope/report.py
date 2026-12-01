@@ -81,9 +81,10 @@ T: dict[str, dict[str, Any]] = {
                                "needs less healthy data (8 s were enough on Ottawa), but the evidence is limited: one "
                                "rig only, 0 false alarms out of 15 machines, which does not rule out up to 22 % "
                                "(see BENCHMARK §S9).",
-            "low_calibration": "Few calibration windows ({n} for a minimum of {need}): to raise an alarm, half of "
-                               "the windows must look less healthy than almost the whole baseline. A longer healthy "
-                               "baseline makes the alarm more sensitive.",
+            "low_calibration": "Few calibration windows ({n}; {need} is the minimum to be able to alarm at all, "
+                               "and below twice that): to raise an alarm, half of the windows must look less healthy "
+                               "than almost the whole baseline. A longer healthy baseline makes the alarm more "
+                               "sensitive.",
         },
         "detectors": {"combo": "combined (RMS + Mahalanobis + envelope SK, PROTOCOL_v5)",
                       "rms": "RMS (vibration level)", "mahalanobis": "Mahalanobis (6 features)",
@@ -186,8 +187,9 @@ T: dict[str, dict[str, Any]] = {
                                "Necesita menos datos sanos (en Ottawa bastaron 8 s), pero la evidencia es limitada: un "
                                "solo banco, 0 falsas alarmas en 15 máquinas, que no descarta hasta un 22 % (ver "
                                "BENCHMARK §S9).",
-            "low_calibration": "Pocas ventanas de calibración ({n} para un mínimo de {need}): para dar alarma, la "
-                               "mitad de las ventanas tiene que parecer menos sana que casi toda la línea base. Una "
+            "low_calibration": "Pocas ventanas de calibración ({n}; {need} es el mínimo para poder dar alarma, y "
+                               "hay menos del doble): para dar alarma, la mitad de las ventanas tiene que parecer "
+                               "menos sana que casi toda la línea base. Una "
                                "línea base sana más larga hace la alarma más sensible.",
         },
         "detectors": {"combo": "combinado (RMS + Mahalanobis + envolvente SK, PROTOCOL_v5)",

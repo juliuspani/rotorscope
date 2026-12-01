@@ -1,6 +1,6 @@
 # Rotorscope
 
-Open-source engine to diagnose rotating machinery (bearings, shafts) from vibration. It does three things:
+Open-source engine to diagnose rotating machinery from vibration (validated on rolling-element bearing faults only). It does three things:
 
 1. **Is there an alarm?** It compares each measurement with the healthy history of **the same machine** and gives a
    *conformal p-value*: how much it looks like the healthy machine. If it is below α (5% by default), there is an

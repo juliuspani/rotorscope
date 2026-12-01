@@ -58,6 +58,24 @@ Spanish only with `--lang es` and in `docs/README.es.md`. The scientific records
 - Data are downloaded from their official source with the scripts in `scripts/` and checked against hashes.
 - No secrets, keys or personal paths in the repository.
 
+## How to review / report issues
+
+Reviews of any size are welcome, from a typo to a flaw in the statistics.
+
+1. **Try it** (10 minutes): install it and run the [quickstart](examples/quickstart.md); open `report.html`.
+2. **Check the claims**: [BENCHMARK.md](BENCHMARK.md) (false-alarm verdicts with per-unit confidence intervals and
+   what has *not* been shown), [MODEL_CARD.md](MODEL_CARD.md) and `docs/hipotesis.md` (assumptions: exchangeability,
+   same machine, same operating condition). Validation is lab-only (same rig and different rigs), never on a plant.
+   Every number should come from a script in `results/` or `scripts/`; if one does not, that is a bug.
+3. **Report** with an issue: "Bug" for errors (including a number that does not hold), "Feature request" for new
+   functionality (during the freeze it goes to the roadmap, not to the code), "Contribute data" for datasets. Say
+   which file and line, what you expected and what you got.
+4. **Classification**: each report is filed in [ISSUES.md](ISSUES.md) as scientific correction > usability >
+   documentation > feature request, and closed with the commit that fixes it (see [CHANGELOG.md](CHANGELOG.md)).
+
+The project's own pre-release review was an internal review run with AI agents given a role, not an external expert
+review; its reports are in [`feedback/`](feedback/README.md).
+
 ## Pull requests
 
 - One thing per PR, with tests. CI (ruff, mypy, pytest, examples and documentation) must pass.

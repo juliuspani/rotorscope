@@ -45,13 +45,18 @@ The independent unit is the bearing, the recording or the flight; confidence int
 ## Main results (main mode)
 
 - **False alarms**: Ottawa-I (same bearing, 15): per-window FPR at α = 5% of 0.03 [0.01; 0.05] (Mahalanobis) and
-  0.03 [0.01; 0.06] (RMS); Paderborn-C (6 healthy): 0.05–0.09, no violations; IMS (8 that do not fail): 0.22 false
-  alarms per 100 h [0.05; 0.64] with the combined detector.
+  0.03 [0.01; 0.06] (RMS); Paderborn-C (6 healthy): 0.05–0.09, insufficient power (and with the API as shipped, S9, the per-window rate went
+  significantly above α at some baseline lengths: see BENCHMARK.md); IMS (8 that do not fail): 0.22 false alarms
+  per 100 h [0.05; 0.64] with the combined detector **and the S5 event rule** (3 of 5 consecutive snapshots,
+  6 h refractory), which the CLI does not apply: per snapshot it is 0.3 % [0.0; 0.8]. In Ottawa-I the healthy test
+  is the end of the same 10 s recording as the baseline (the most favourable case).
 - **Detection**: Ottawa-I, 15/15 on "faulty" with Mahalanobis or RMS; IMS (S5), the combined detector warns on 3 of
   the 4 bearings that fail (79 h and 75 h before the end on the two clear ones; the third, ~600 h before, is ambiguous)
-  and does not warn on the one in test 3; Paderborn-A, the best detector was `env_sk` (AUROC 0.94 [0.80; 1.00]).
+  and does not warn on the one in test 3; Paderborn-A (cross-machine mode, not the main mode), the best of 7 detectors chosen afterwards was `env_sk` (AUROC
+  0.94 [0.80; 1.00]).
 - **Identification**: with abstention; low coverage outside CWRU (Ottawa 0.30 and Paderborn 0.09 with known speed,
-  S7) and conditional precision of 0.67 (Ottawa) and 1.00 (Paderborn), with very wide intervals.
+  S7) and conditional precision of 0.67 (Ottawa) and 1.00 (Paderborn); these intervals are not reliable at this size (the
+  Paderborn one is degenerate, [1.00; 1.00]).
 - **Minimum healthy data** (S9): `combo` needs ≥ 24 s to be able to alarm; a single detector, ≥ 8 s (Ottawa: 0/15
   false alarms, "compatible with the promise" under rule v8).
 

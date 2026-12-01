@@ -6,6 +6,8 @@ Baja. Congelación activa (CLAUDE.md): solo correcciones; las peticiones de func
 
 Estado: ABIERTO · CERRADO (con el commit o la sesión) · NO SE HACE (con el motivo).
 
+Issues 23–63: **revisión interna del Paso 13 (2026-12-01)**, hecha con tres agentes de IA con un rol asignado (fiabilidad industrial, estadística/ML, usuario nuevo), **no por expertos externos**. Informes en `feedback/`; entre paréntesis, el id del hallazgo. Cada hallazgo se comprobó antes de clasificarlo.
+
 ## Corrección científica
 
 | # | prioridad | issue | estado |
@@ -42,3 +44,74 @@ Estado: ABIERTO · CERRADO (con el commit o la sesión) · NO SE HACE (con el mo
 | 20 | Baja | `identify.always_diagnose` emite `RuntimeWarning: Mean of empty slice` cuando todas las geometrías dan NaN para un defecto; el resultado es correcto (se trata como −∞), pero el aviso ensucia la salida de los tests. | ABIERTO |
 | 21 | Baja | El informe HTML pesa ≈ 750 KB (antes ≈ 240 KB): lleva las dos fuentes incrustadas y cada gráfica dos veces (pantalla e impresión). Sigue siendo autocontenido. Si molesta, se puede subsetear las fuentes a los glifos usados. | ABIERTO |
 | 22 | Baja | El informe incluye la fecha de generación: dos informes del mismo diagnóstico en días distintos ya no son idénticos byte a byte (el `diagnosis.json` sí lo es). | ABIERTO |
+
+## Paso 13 · Corrección científica
+
+| # | prioridad | issue | estado |
+|---|---|---|---|
+| 23 | Alta | (REL-5) Una señal **constante** (sensor muerto, desconectado o bloqueado) daba alarma de máquina con `combo`. Ahora `Baseline.fit` y `diagnose` la rechazan como fallo de canal. Test: `test_flat_signal_is_a_channel_fault`. Un tramo plano *dentro* de una señal no se detecta (hoja de ruta). | CERRADO (Paso 13) |
+| 24 | Media | (REL-14) Por debajo de ~110 rpm, `fit-baseline --rpm` acababa en un traceback de sklearn (features no finitas). Ahora es un `RotorscopeError` con el rango validado y la alternativa. Test: `test_very_slow_shaft_gives_clear_error`. | CERRADO (Paso 13) |
+| 26 | Alta | (STAT-1) El IC **bootstrap percentil por unidades** es anticonservador y discontinuo con pocas unidades: en Paderborn-C, pasar de 0 a 1 unidad con alguna falsa alarma baja el límite superior de 45,9 % (CP) a 2,5 %; el "0,6 % [0,0; 1,8]" de IMS con 16 h sale de ahí. Cambiar el método del IC es un cambio de protocolo (PROTOCOL_v9) que cambia veredictos publicados: **decisión de Julián**. Mientras, README, README.es y BENCHMARK lo advierten. | ABIERTO (pendiente de Julián: PROTOCOL_v9) |
+| 27 | Alta | (STAT-2) En S9 (Paderborn-C, la API tal cual) el **FPR por ventana** tuvo el límite inferior del IC por encima de α en varios puntos (combinado 24 s: 10,5 % [5,3; 19,1]; Mahalanobis 8 y 12 s; envolvente 12 s) y **no se publicaba**, mientras README y docs decían "sin violaciones". BENCHMARK.md lo genera ahora desde `results/s9` (sin reevaluar) y README, README.es, MODEL_CARD y `docs/hipotesis.md` lo dicen. El veredicto de S9 (por decisión) no cambia. | CERRADO (Paso 13) |
+| 28 | Media | (STAT-3) El recurso a Clopper-Pearson sobre unidades cuando el bootstrap es degenerado estima otra cantidad (unidades con ≥ 1 falsa alarma): con todas las unidades al mismo FPR > 0 daría una "violación" espuria. **Ningún resultado publicado está afectado** (los dos IC "CP" publicados son 0/n). Va con PROTOCOL_v9 (issue 26). | ABIERTO (con el 26) |
+| 29 | Media | (STAT-4) El "cumple" de Ottawa-II (combinado) tiene el límite superior en 0,096 frente a 2α = 0,10 y es modo entre máquinas. No se cambia el veredicto (regla 3); el README muestra el límite. | CERRADO (Paso 13: documentado) |
+| 30 | Media | (STAT-5) La combinación RMS + Mahalanobis de S3 se definió después de ver S1 en los mismos 15 rodamientos y no estaba declarada como no independiente. Ahora lo dicen README y README.es. | CERRADO (Paso 13: documentado) |
+| 31 | Media | (STAT-11) En IMS, los 8 rodamientos salen de 3 ensayos del mismo banco; el IC los trata como independientes. Nota en el README. | CERRADO (Paso 13: documentado) |
+| 32 | Baja | (STAT-12) El bootstrap con 2–3 unidades y el IC de la precisión 0,60 [0,00; 0,91] no tienen cobertura nominal. Nota en el README; el método va con el 26. | CERRADO (Paso 13: documentado) |
+| 33 | Baja | (STAT-16, sospecha) La envolvente (filtfilt) y el remuestreo se calculan sobre toda la señal antes de enventanar, y la API no deja hueco entre ajuste y calibración. Efecto probablemente despreciable; sin comprobar. | ABIERTO |
+| 34 | Alta | (REL-1, REL-9) En Ottawa-I el test sano son los segundos 7–10 (S9: 9–10) **de la misma grabación de 10 s** que la línea base, y BENCHMARK.md decía "minutos de diferencia". Corregido en `make_benchmark.py`, con nota en README, README.es y MODEL_CARD. | CERRADO (Paso 13) |
+| 35 | Media | (REL-7) El espectro de envolvente llega hasta 1000 Hz: si 3×BPFI pasa de ~900 Hz, el score de pista interior es NaN y no se da motivo, con riesgo de nombrar la pieza equivocada. Arreglarlo cambia la identificación: hay que comprobarlo contra los resultados antes de tocarlo. | ABIERTO |
+| 36 | Media | (REL-8) La velocidad se afina con la vibración (±5 %) aunque venga de un tacómetro; en motores de 2 polos se engancha a 50 Hz. Documentado en el README; cambiarlo es una decisión de diseño (no se toca en la congelación). | CERRADO (Paso 13: documentado) |
+| 37 | Media | (REL-19) La saturación bloquea la identificación pero no la alarma. Documentado; cambiar la alarma sería una función. | CERRADO (Paso 13: documentado) |
+| 38 | Alta | (REL-6, REL-15) Recolocar el sensor (colector portátil) o cambiar de unidad o sensibilidad rompe la intercambiabilidad y da alarma sin aviso; ningún banco lo prueba. Documentado en el rango validado. | CERRADO (Paso 13: documentado) |
+| 39 | Baja | (REL-20) El defecto de bola golpea sobre todo a 2×BSF; `docs/concepto.md` decía solo BSF. | CERRADO (Paso 13) |
+
+## Paso 13 · Usabilidad
+
+| # | prioridad | issue | estado |
+|---|---|---|---|
+| 25 | Media | (REL-16) Un CSV con coma decimal se leía como dos columnas sin explicación; ahora el error lo dice. Test: `test_csv_decimal_comma_hint`. | CERRADO (Paso 13) |
+| 58 | Media | (NU-4) `diagnose --rpm -1819` acababa en un traceback de numpy y `--rpm 0` se aceptaba. Test: `test_negative_rpm_in_diagnose`. | CERRADO (Paso 13) |
+| 59 | Media | (NU-5) Un CSV europeo (`;` y coma decimal) daba un traceback de pandas o "non-numeric columns" sin pista. Test: `test_semicolon_csv_says_why`. | CERRADO (Paso 13) |
+| 60 | Media | (NU-6) Elegir la columna de tiempo acababa en un traceback de sklearn; ahora es un error que sugiere revisar `--channel`. Test: `test_degenerate_windows_give_clear_error`. | CERRADO (Paso 13) |
+| 40 | Baja | (NU-12) "Few calibration windows (50 for a minimum of 40)" sonaba contradictorio; el texto explica ahora los dos umbrales. | CERRADO (Paso 13) |
+| 41 | Baja | (NU-13) Español en la interfaz inglesa: el error de `--lang` está corregido; quedan las fuentes de `rotorscope bearings`, el "v8 + adenda" del informe y ATTRIBUTION.md. | ABIERTO (en parte) |
+| 42 | Media | (NU-7, NU-8) `fit-baseline` con 3 s guarda, con exit 0, una línea base con la que ningún detector puede alarmar; y p = 0,0392 es el mínimo alcanzable sin que nada lo diga. | ABIERTO |
+| 43 | Baja | (REL-17) En un `.mat` se elige en silencio la matriz más grande. Elegir la variable sería una opción nueva (hoja de ruta); de momento queda pendiente de documentar. | ABIERTO |
+| 44 | Baja | (NU-11, NU-14) `nan` en la tabla de evidencias del informe; `diagnosis.json` sin esquema documentado (`peaks` sin nombres, `unverifiable` frente a "not verifiable"). | ABIERTO |
+| 45 | Baja | (NU-15, NU-18, NU-19, NU-20, NU-21) Una rpm mal tecleada da "cross-machine mode" sin sugerir revisar `--rpm`; `DtypeWarning` de pandas (corregido con `low_memory=False`); nombres de rodamiento sensibles a mayúsculas; error de combo con una nota para Python; `-o` sobrescribe sin avisar. | ABIERTO (DtypeWarning CERRADO) |
+| 46 | Baja | (REL-22) `diagnose` calcula las features de la referencia XGBoost sin usarlas. | ABIERTO |
+| 47 | Baja | (NU-9, REL-21) `geometry_unverified` confunde cuando no se da rodamiento; el formato JSON de rodamiento no está documentado; `verified` es autodeclarado (basta un `source`). | ABIERTO |
+
+## Paso 13 · Documentación
+
+| # | prioridad | issue | estado |
+|---|---|---|---|
+| 48 | Alta | (NU-1, NU-17) El README solo instalaba con `git clone` (repo privado, sin PyPI) y no decía que los `.npy` de ejemplo no van en el wheel, ni el tiempo ni el espacio de instalación. | CERRADO (Paso 13) |
+| 49 | Media | (NU-2, NU-3) El quickstart usaba los `.mat` completos sin avisar de que los recortes ya están en el repositorio, y llamaba a `rotorscope` sin activar el entorno. | CERRADO (Paso 13) |
+| 50 | Alta | (STAT-6, REL-3) "Paderborn: envolvente con 0,00 falsas alarmas" era modo entre máquinas, con 3 sanos, IC degenerado [0; 0] (Clopper-Pearson: hasta el 71 %) y un detector elegido a posteriori entre 7. Corregido en README, README.es, MODEL_CARD y la ayuda de la CLI. | CERRADO (Paso 13) |
+| 51 | Alta | (STAT-7, REL-2) "Nivel 2 demostrado" exageraba: Paderborn e IMS dan "potencia insuficiente". Ahora dice "solo en parte". | CERRADO (Paso 13) |
+| 52 | Media | (STAT-8, REL-11) La garantía también es marginal sobre el conjunto de calibración; y "falsas alarmas ≤ α" chocaba con un "cumple" que admite hasta 2α. | CERRADO (Paso 13) |
+| 53 | Media | (STAT-9) Las comparaciones múltiples no estaban corregidas ni declaradas. Ahora se declaran en README y README.es. | CERRADO (Paso 13) |
+| 54 | Media | (STAT-10) "Combinado" significaba 2 o 3 detectores según la fila. Aclarado en las tablas. | CERRADO (Paso 13) |
+| 55 | Media | (REL-4) "0,22 falsas alarmas por 100 h" depende de la regla de eventos de S5, que la CLI no aplica; por snapshot es 0,3 % [0,0; 0,8]. Corregido en MODEL_CARD y en la ayuda de la CLI. | CERRADO (Paso 13) |
+| 56 | Media | (REL-10, REL-12, REL-13) La identificación es la de la política de S2 y el IC de Paderborn es degenerado; "rodamientos, ejes" (solo hay rodamientos); el rango validado (900–2200 rpm, 12–64 kHz) no estaba documentado. | CERRADO (Paso 13) |
+| 57 | Baja | (STAT-14) "el p-valor tampoco [es una probabilidad]" era impreciso, y `docs/hipotesis.md` sonaba a garantía realizada. | CERRADO (Paso 13) |
+| 61 | Baja | (STAT-15) El "p = 0,000" de McNemar del combinado en el escenario I es trivial (no puede alarmar por construcción). | ABIERTO |
+| 62 | Baja | (NU-10) El quickstart y la ayuda remiten a "BENCHMARK §S9", `results/…` y "PROTOCOL_v6", que no tiene quien instala el wheel: harán falta enlaces absolutos al repositorio cuando sea público. | ABIERTO (Paso 14) |
+| 63 | Baja | (STAT-13) La copia que vieron los agentes no tenía DECISIONS.md ni el historial; en el repositorio público sí estarán. | NO SE HACE (no aplica al repositorio público) |
+
+## Peticiones de función (hoja de ruta; no se implementan durante la congelación)
+
+Del informe de fiabilidad (REL-23 a REL-32) y del de usuario nuevo:
+- cadena de medida (unidad, sensibilidad, montaje, integración a velocidad);
+- tacómetro o keyphasor como canal, seguimiento de órdenes, velocidad variable y líneas base por estado de operación;
+- severidad ISO 20816 y niveles de envolvente (gE);
+- gestión de alarmas (persistencia de S5 en la API, niveles, enclavamiento, estado de canal, tramos planos);
+- tendencias e historial;
+- integración (OPC UA, historiadores, UFF58, TDMS, MAT v7.3, CSV con tiempo, lotes);
+- varios puntos de medida y direcciones;
+- informe para el planificador y exportación al CMMS;
+- catálogo de rodamientos con fuente (contacto angular, varias hileras) y otras familias de fallo;
+- excluir la frecuencia de red y la del variador en el estimador de velocidad;
+- `--version`, `--force`, elegir la variable de un `.mat`, `peaks` con nombres en el JSON.

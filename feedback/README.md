@@ -1,25 +1,20 @@
-# feedback/ — respuestas de los revisores
+# feedback/ — revisión interna con agentes (Paso 13)
 
-Aquí se guarda lo que contestan las personas a las que se envía [REVIEWER_PACKAGE.md](../REVIEWER_PACKAGE.md)
-(Paso 12). En el Paso 13 se clasifica y se decide qué se corrige.
+**Esto es una revisión interna hecha con agentes de IA, no una revisión externa por expertos.** No hubo revisores
+humanos externos (decisión del autor, 2026-12-01). Para el Paso 13 se lanzaron tres agentes de IA independientes,
+cada uno con un rol asignado, en modo de solo lectura sobre la copia pública del repositorio (README, docs, código,
+BENCHMARK, results) y sin acceso a `PROGRESS.md`, `DECISIONS.md` ni al historial de conversaciones:
 
-## Cómo se guarda cada respuesta
+| informe | rol asignado | qué revisó |
+|---|---|---|
+| [review-reliability.md](review-reliability.md) | ingeniero de fiabilidad industrial | uso en planta, piloto, afirmaciones exageradas, formatos de entrada |
+| [review-statistics.md](review-statistics.md) | estadístico / ML | fugas, hipótesis conformales, IC por unidad, regla v8, comparaciones múltiples, cifras del README |
+| [review-new-user.md](review-new-user.md) | usuario nuevo | instalar el wheel en un entorno limpio y seguir solo el README y el quickstart |
 
-- **Una nota por revisor**: `feedback/R01.md`, `feedback/R02.md`, … copiando [`_plantilla.md`](_plantilla.md).
-- **Sin datos personales en el repositorio** (va a ser público): ni nombres, ni correos, ni empresa, ni capturas de
-  la conversación. Solo un perfil genérico ("ingeniero de fiabilidad, industria química", "profesora, ETSIT").
-- La correspondencia código ↔ persona se guarda **fuera del repositorio**: en Obsidian (nota privada) o en
-  `feedback/private/` (está en `.gitignore`; compruébalo con `git check-ignore feedback/private/x` antes de usarlo).
-- Si alguien pide que no se cite ni siquiera de forma anónima, su nota lleva solo el resumen de Julián, sin frases
-  literales.
-- Si alguien envía **datos** (ficheros de vibración), nunca van a `feedback/` ni al repositorio: se guardan fuera, con
-  su licencia y su permiso por escrito, y se anota en la nota solo que existen.
-- Se copian las respuestas tal cual (texto) y, debajo, la clasificación del Paso 13: corrección científica,
-  usabilidad, documentación o petición de función (las peticiones de función van a la hoja de ruta, no al código:
-  ver la congelación en CLAUDE.md).
+Límites: un agente puede equivocarse, pasar por alto lo que un experto vería y comparte sesgos con el modelo que
+escribió el código. Sus informes son **hallazgos a comprobar**, no un aval. Cada hallazgo se comprobó y se clasificó
+en [ISSUES.md](../ISSUES.md) (corrección científica > usabilidad > documentación > petición de función); las
+peticiones de función van a la hoja de ruta y no se implementan durante la congelación.
 
-## Estado
-
-| código | perfil | fecha de envío | fecha de respuesta | clasificada (Paso 13) |
-|---|---|---|---|---|
-| — | — | — | — | — |
+Cómo informar de problemas: ver "How to review / report issues" en [CONTRIBUTING.md](../CONTRIBUTING.md).
+`feedback/private/` está en `.gitignore`: nunca se publica.

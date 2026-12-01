@@ -437,6 +437,17 @@ def s9_section(r: dict[str, Any], h: str) -> list[str]:
                     ic, ver = s9_v8(dec, bank, d, g, v)
                     L.append(f"| {bank} | {S9_DET[d]} | {_c(float(g), 0)} {unit} | {v['n_units']} | {pc(v['fpr'])} | "
                              f"{v['verdict']} | [{ic}] | {ver} |")
+    # ISSUES 27 (revisión interna del Paso 13): el FPR POR VENTANA (métrica secundaria de S9) no se publicaba.
+    over = [(bank, d, g, v["fpr_window"]) for bank, dets in r["false_alarms"].items() for d in S9_DET
+            for g, v in sorted(dets[d].items(), key=lambda kv: float(kv[0]))
+            if v["verdict"] != "no alcanzable" and v.get("fpr_window") and v["fpr_window"]["lo"] > S9_ALPHA]
+    if over:
+        L += ["", "**FPR por ventana con el límite inferior del IC por encima de α = 5 %** (métrica secundaria de S9; "
+              "el veredicto de S9 es por decisión y no cambia; nota añadida en el Paso 13): "
+              + "; ".join(f"{S9_DET[d]} en {bank} con {_c(float(g), 0)} {'h' if bank == 'IMS' else 's'}: {pc(w)}"
+                          for bank, d, g, w in over)
+              + ". Por ventana, la promesa P(p ≤ α) ≤ α no se cumplió en esos puntos: los datos sanos posteriores no "
+              "son intercambiables con los primeros (deriva). Con 2–8 unidades, el IC por bootstrap es poco fiable (ISSUES 26)."]
     return L + ["", "Detalle (detección en Ottawa, antelación en IMS, puntos no alcanzables): `results/s9/report.md`.", ""]
 
 
@@ -529,7 +540,7 @@ def main() -> None:
             f"{s4['verdict_identification']} (sección más abajo).", ""] if has4 else []),
          "## Hipótesis", "",
          "- Detección: los p-valores conformales son válidos (P(p ≤ α) ≤ α, marginal y por ventana) si las ventanas sanas "
-         "de calibración y de test son intercambiables. En el escenario I (mismo rodamiento, minutos de diferencia) es "
+         "de calibración y de test son intercambiables. En el escenario I (mismo rodamiento y misma grabación de 10 s: la calibración es [4, 6) s y el test sano [7, 10) s) es "
          "plausible; en el II (rodamiento nuevo) depende de que los rodamientos sanos sean intercambiables entre sí.",
          "- La alarma por grabación calibrada (C3) es válida por grabación si los rodamientos sanos son intercambiables.",
          "- Identificación: la velocidad registrada en el fichero es la real y la geometría es la de las fuentes citadas.",

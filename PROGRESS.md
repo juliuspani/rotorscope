@@ -5,6 +5,45 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 
 ---
 
+## 2026-12-01 · Paso 13 (modificado: revisión interna adversarial con agentes) · **REVISAR**
+
+No hubo revisores externos (decisión de Julián). En su lugar, **3 agentes de IA de solo lectura** con un rol cada uno,
+sobre una copia pública del repositorio sin PROGRESS.md ni DECISIONS.md: fiabilidad industrial, estadística/ML y
+usuario nuevo (wheel en un Python 3.11 limpio). Informes en `feedback/review-{reliability,statistics,new-user}.md`;
+`feedback/README.md` dice que es una revisión interna con agentes, no por expertos. 69 hallazgos (16 + 32 + 21), comprobados antes de clasificarlos.
+
+**Lo más importante que encontraron (confirmado)**
+- S9 Paderborn-C (la API tal cual): FPR **por ventana** con el límite inferior del IC por encima de α en varios
+  puntos (combinado 24 s: 10,5 % [5,3; 19,1]) y no se publicaba; README y docs decían "sin violaciones". Ahora
+  BENCHMARK.md lo genera desde `results/s9` (sin reevaluar) y lo dicen README, README.es, MODEL_CARD e hipótesis.
+- El IC bootstrap por unidades es anticonservador con pocas unidades (issue 26): **no se cambia** sin PROTOCOL_v9.
+- Afirmaciones exageradas corregidas: "nivel 2 demostrado" → "solo en parte"; Paderborn env_sk "0,00 falsas alarmas"
+  (3 sanos, entre máquinas, elegido a posteriori); 0,22/100 h depende de la regla de eventos de S5; Ottawa-I prueba
+  con el final de la misma grabación de 10 s (BENCHMARK decía "minutos"); comparaciones múltiples; "combinado".
+- Fallos de código corregidos, cada uno con su test: sensor plano → alarma de máquina; tracebacks con rpm muy baja,
+  `--rpm` negativo, CSV europeo y columna de tiempo; mensajes de CSV con coma decimal y de pocas ventanas.
+- Instalación sin PyPI, datos de ejemplo, tiempo y espacio documentados en README y quickstart.
+- `ISSUES.md`: issues 23–63 clasificados (científica > usabilidad > documentación) y peticiones de función a la hoja de
+  ruta. `CHANGELOG.md` (Keep a Changelog, 0.1.0). `REVIEWER_PACKAGE.md` eliminado → "How to review / report issues"
+  en CONTRIBUTING.md. Ningún protocolo ni resultado cambia; no hizo falta bench.final.
+
+**Auditoría del historial** (solo lectura): `feedback/private/history-audit-2026-12-01.md` (ignorado por git).
+
+**Calidad**: ruff, mypy --strict y pytest en verde; `mkdocs build --strict`, `make_benchmark --check` y
+`check_readme.py` en verde. CI: ver la línea de abajo.
+
+**Decisiones pendientes para Julián**
+1. **PROTOCOL_v9** para el IC de falsas alarmas con pocas unidades (issues 26 y 28): p. ej. límite superior =
+   máx(bootstrap, Clopper-Pearson sobre decisiones agrupadas por unidad). Cambiaría veredictos publicados ("potencia
+   insuficiente" seguiría igual; IMS 16 h dejaría de parecer 0,6 % [0,0; 1,8]).
+2. **Commit huérfano 6e76ebf** (accesible en GitHub por su SHA; rutas locales y nombre del vault, sin secretos):
+   pedir a GitHub Support que lo purgue (recomendado), no hacer nada, o publicar en un repo nuevo. No reescribir.
+3. Rama remota `paso7-borrador`: ¿se borra antes de hacer público el repo?
+
+**Siguiente paso**: decisiones de Julián; después, issues abiertos de prioridad media (35, 42) y Paso 14.
+
+---
+
 ## 2026-11-27 · Paso 12 (reproducción desde cero, auditoría y congelación) · **COMPLETADO**
 
 **Reproducción desde cero** (`REPRO.md`): clon limpio de `b1a151f`, datos verificados por hash, ejemplos y el

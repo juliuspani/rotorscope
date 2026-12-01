@@ -271,3 +271,53 @@ def test_cli_reduced_detector(tmp_path: Path) -> None:
     assert r.exit_code == 0, r.output
     assert "detector rms" in r.output and "Reduced detector (rms)" in r.output
     assert "Reduced detector" in (tmp_path / "r.html").read_text(encoding="utf-8")
+
+
+def test_flat_signal_is_a_channel_fault(base: Baseline) -> None:
+    """ISSUES 23: a dead sensor (constant signal) must not raise a machine alarm."""
+    with pytest.raises(RotorscopeError, match="constant"):
+        diagnose(np.zeros(int(4 * FS)), FS, base, rpm=RPM)
+    with pytest.raises(RotorscopeError, match="constant"):
+        Baseline.fit([np.full(int(10 * FS), 0.5)], FS, rpm=RPM)
+
+
+def test_very_slow_shaft_gives_clear_error() -> None:
+    """ISSUES 24: at 60 rpm the Mahalanobis features are not finite; a RotorscopeError, not a sklearn traceback."""
+    with pytest.raises(RotorscopeError, match="not finite"):
+        Baseline.fit([healthy(40, 3)], FS, rpm=60)
+
+
+def test_csv_decimal_comma_hint(tmp_path: Path) -> None:
+    """ISSUES 25: a decimal-comma CSV is read as two columns; the error says why."""
+    p = tmp_path / "coma.csv"
+    p.write_text("\n".join(f"0,{i % 97:03d}" for i in range(5000)))
+    with pytest.raises(RotorscopeError, match="decimal comma"):
+        read_signal(p, fs=12000)
+
+
+def test_negative_rpm_in_diagnose(base: Baseline) -> None:
+    """ISSUES 58: diagnose validated rpm_nominal but not rpm (numpy traceback with --rpm -1819)."""
+    for bad in (-1819.0, 0.0):
+        with pytest.raises(RotorscopeError, match="positive measured speed"):
+            diagnose(healthy(4, 9), FS, base, rpm=bad)
+
+
+def test_semicolon_csv_says_why(tmp_path: Path) -> None:
+    """ISSUES 59: a European CSV (';' and decimal comma) gave a pandas traceback or an unhelpful message."""
+    p = tmp_path / "eu.csv"
+    p.write_text("\n".join(f"{i / 1000:.4f};{(i % 7) / 10:.2f}".replace(".", ",") for i in range(3000)))
+    with pytest.raises(RotorscopeError, match="decimal comma"):
+        read_signal(p, fs=12000)
+
+
+def test_degenerate_windows_give_clear_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    """ISSUES 60: choosing the time column (--channel 0) of a CSV ended in sklearn's "covariance matrix ... equal to
+    0"; any such failure of the robust fit is now an actionable RotorscopeError."""
+    import rotorscope.api as api
+
+    def boom(*a: object, **k: object) -> None:
+        raise ValueError("The covariance matrix of the support data is equal to 0")
+
+    monkeypatch.setattr(api.RobustBaseline, "fit", boom)
+    with pytest.raises(RotorscopeError, match="--channel"):
+        Baseline.fit([healthy(15, 5)], FS, rpm=RPM)

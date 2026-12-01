@@ -10,7 +10,7 @@ Datos de test: Ottawa (UORED-VAFCLS, CC BY 4.0), 20 rodamientos con grabaciones 
 
 ## Hipótesis
 
-- Detección: los p-valores conformales son válidos (P(p ≤ α) ≤ α, marginal y por ventana) si las ventanas sanas de calibración y de test son intercambiables. En el escenario I (mismo rodamiento, minutos de diferencia) es plausible; en el II (rodamiento nuevo) depende de que los rodamientos sanos sean intercambiables entre sí.
+- Detección: los p-valores conformales son válidos (P(p ≤ α) ≤ α, marginal y por ventana) si las ventanas sanas de calibración y de test son intercambiables. En el escenario I (mismo rodamiento y misma grabación de 10 s: la calibración es [4, 6) s y el test sano [7, 10) s) es plausible; en el II (rodamiento nuevo) depende de que los rodamientos sanos sean intercambiables entre sí.
 - La alarma por grabación calibrada (C3) es válida por grabación si los rodamientos sanos son intercambiables.
 - Identificación: la velocidad registrada en el fichero es la real y la geometría es la de las fuentes citadas.
 - Las puntuaciones no son probabilidades.
@@ -357,6 +357,8 @@ Falsas alarmas del combinado y de RMS en cada punto alcanzable (última columna:
 | Paderborn-C | RMS | 40 s | 6 | 5,0 % [0,0; 15,0] | potencia insuficiente | [0,0; 15,0 (bootstrap)] | potencia insuficiente |
 | Paderborn-C | RMS | 48 s | 6 | 2,5 % [0,0; 7,5] | potencia insuficiente | [0,0; 7,5 (bootstrap)] | potencia insuficiente |
 | Paderborn-C | RMS | 56 s | 6 | 2,5 % [0,0; 7,5] | potencia insuficiente | [0,0; 7,5 (bootstrap)] | potencia insuficiente |
+
+**FPR por ventana con el límite inferior del IC por encima de α = 5 %** (métrica secundaria de S9; el veredicto de S9 es por decisión y no cambia; nota añadida en el Paso 13): combinado (por defecto) en IMS con 2 h: 42,4 % [11,1; 73,8]; RMS en IMS con 1 h: 57,9 % [30,9; 84,9]; combinado (por defecto) en Paderborn-C con 24 s: 10,5 % [5,3; 19,1]; envolvente (SK) en Paderborn-C con 12 s: 6,4 % [5,4; 7,2]; Mahalanobis en Paderborn-C con 8 s: 11,3 % [6,0; 19,7]; Mahalanobis en Paderborn-C con 12 s: 9,9 % [5,6; 17,3]. Por ventana, la promesa P(p ≤ α) ≤ α no se cumplió en esos puntos: los datos sanos posteriores no son intercambiables con los primeros (deriva). Con 2–8 unidades, el IC por bootstrap es poco fiable (ISSUES 26).
 
 Detalle (detección en Ottawa, antelación en IMS, puntos no alcanzables): `results/s9/report.md`.
 

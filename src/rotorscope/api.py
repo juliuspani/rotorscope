@@ -133,6 +133,16 @@ def _per_signal(value: float | Sequence[float] | None, n: int, name: str) -> tup
     return vals
 
 
+def _check_signal(x: Array, what: str) -> None:
+    """A dead, disconnected or saturated-to-a-rail sensor gives a constant signal: it is a channel fault, not a machine
+    anomaly (ISSUES 23)."""
+    if not np.all(np.isfinite(x)):
+        raise RotorscopeError(f"{what} has NaN or infinite values; clean it before analysing it.")
+    if len(x) and np.ptp(x) == 0:
+        raise RotorscopeError(f"{what} is constant ({x[0]:g}): the sensor looks dead, disconnected or stuck. Check "
+                              "the channel; nothing is diagnosed on a flat signal.")
+
+
 def _check_fs(fs: float) -> None:
     if not np.isfinite(fs) or fs < 2000.0:
         raise RotorscopeError(f"Invalid sampling rate fs = {fs} Hz: fs ≥ 2000 Hz is required (the envelope bands go "
@@ -194,6 +204,7 @@ class Baseline:
             if len(x) < int(round(win_s * fs)):
                 raise RotorscopeError(f"A baseline signal lasts {len(x) / fs:.3f} s: less than one window "
                                       f"({win_s} s).")
+            _check_signal(x, "A baseline signal")
             parts.append(_stats(x, fs, fsh, win_s))
         return cls.from_stats(parts, fs, rpms=rpms, loads=loads, asset_id=asset_id, meta=meta, win_s=win_s, seed=seed,
                               interference=interference, data_sha256=_hash_signals(xs, fs))
@@ -219,7 +230,17 @@ class Baseline:
         cal_scores = {"rms": cal.rms, "env_sk": cal.band_env[:, band_index]}
         location = precision = None
         if rpms:
-            bl = RobustBaseline.fit(protocol_features(fit, rms_ref, band_index), seed=seed)
+            feats = protocol_features(fit, rms_ref, band_index)
+            if not np.all(np.isfinite(feats)):  # ISSUES 24: p. ej. eje muy lento frente a ventanas de 0,1 s
+                raise RotorscopeError(
+                    f"The Mahalanobis features are not finite at {min(rpms):g} rpm (very slow shafts are not covered: "
+                    f"validated 900–2200 rpm). Fit the baseline without --rpm and use --detector rms or env_sk.")
+            try:
+                bl = RobustBaseline.fit(feats, seed=seed)
+            except ValueError as e:  # ISSUES 60: p. ej. la columna de tiempo en lugar de la vibración
+                raise RotorscopeError(
+                    "The Mahalanobis baseline cannot be fitted: the healthy windows are degenerate (no spread). Is "
+                    "this the vibration channel and not a time or counter column? Check --channel.") from e
             location, precision = bl.location, bl.precision
             cal_scores["mahalanobis"] = bl.score(protocol_features(cal, rms_ref, band_index))
         return cls(fs=float(fs), win_s=float(win_s), seed=int(seed), band=candidate_bands(fs)[band_index],
@@ -428,11 +449,14 @@ def diagnose(signal: Array, fs: float, baseline: Baseline, *, rpm: float | None 
     need = n_cal_required(detector, alpha)
     if baseline.n_cal < need:
         raise RotorscopeError(n_cal_message(baseline, detector, alpha))
+    if rpm is not None and not (np.isfinite(rpm) and rpm > 0):  # ISSUES 58
+        raise RotorscopeError(f"rpm = {rpm}: it must be a positive measured speed in rpm (e.g. 1800).")
     if rpm_nominal is not None and not (np.isfinite(rpm_nominal) and rpm_nominal > 0):
         raise RotorscopeError(f"rpm_nominal = {rpm_nominal}: it must be a positive speed in rpm.")
     x = np.asarray(signal, dtype=np.float64).ravel()
     if len(x) < MIN_SECONDS * fs:
         raise RotorscopeError(f"The measurement lasts {len(x) / fs:.2f} s; at least {MIN_SECONDS:g} s is needed.")
+    _check_signal(x, "The measurement")
     warnings: list[str] = []
     ref = rpm if rpm is not None else rpm_nominal  # referencia de la búsqueda de f̂ (±5 %)
     est = (estimate_shaft_frequency(x, fs, ref / 60.0, ID_SPEED_WINDOW, ID_SPEED_SEG_S, ID_SPEED_BOOT, baseline.seed)

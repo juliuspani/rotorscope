@@ -7,6 +7,14 @@ Tested on 2026-11-19 in a clean environment (`uv venv` + `uv pip install .`, Pyt
 
 ## 0. Install and get two files
 
+Just want to try it? The [README quickstart](../README.md#quickstart-3-commands) uses the two small `.npy` excerpts
+already in `examples/data/` (they are in the repository, not in the wheel). This page uses the **full** Ottawa
+recordings, so its outputs differ slightly from the excerpts (e.g. the `--rpm-nominal` estimate).
+
+Installing takes about 4 minutes and about 440 MB (Python 3.11 or 3.12). The commands below call `rotorscope`
+directly: first activate the environment (`.venv\Scripts\activate` on Windows, `source .venv/bin/activate` on
+Linux/macOS) or prefix each command with `uv run`.
+
 ```bash
 git clone https://github.com/juliuspani/rotorscope.git
 cd rotorscope

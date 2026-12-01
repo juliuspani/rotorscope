@@ -20,8 +20,10 @@ against it with that data.
 ## 1. Exchangeability
 
 It is plausible when the baseline and the measurement come from the **same machine, same condition, same sensor and
-little time apart** (the "main mode"). On Ottawa (same bearing) and on Paderborn-C (same bearing and condition) there
-were no violations.
+little time apart** (the "main mode"). On Ottawa (same bearing, test from the end of the same 10 s recording) and on Paderborn-C (same bearing and
+condition) there were no significant violations, which is **not** a proof that the guarantee holds. With the API as
+shipped, learning from the first healthy data of a new Paderborn bearing (S9), the per-window false alarms went
+significantly above α at some baseline lengths: drift makes later healthy data non-exchangeable with the first.
 
 Across different machines there is no reason for it to hold: on Paderborn, calibrating with other healthy bearings
 raised an alarm on 98% of the measurements of new healthy bearings

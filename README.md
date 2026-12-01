@@ -38,15 +38,21 @@ flowchart LR
 
 | | what Rotorscope does | the caveat |
 |---|---|---|
-| **Calibration** | a conformal p-value per window, against the machine's own healthy windows: false alarms ≤ α | the guarantee is **marginal** (on average over windows, not per machine or per hour) and holds only if healthy calibration and new windows are **exchangeable**: same machine, same condition, same sensor |
+| **Calibration** | a conformal p-value per window, against the machine's own healthy windows: false alarms ≤ α on average | the guarantee is **marginal** (on average over windows *and* over the calibration set: one fitted baseline can sit above α; not per machine or per hour) and holds only if healthy calibration and new windows are **exchangeable**: same machine, same condition, same sensor, same mounting. The "meets" verdict below tolerates up to 2α in the data |
 | **Evidence** | the fault is named only if its lines (1×–3×) stand out in the envelope spectrum, with a bearing geometry that has a cited source | geometries are never invented: without a source the identification abstains |
 | **Abstention** | "I don't know" with a reason (`shaft_harmonic_overlap`, `weak_evidence`, `rpm_missing`…) | coverage is low outside the development data |
 | **Own history** | no training on other machines | it **needs healthy data from the same machine**: ≥ 24 s for the default detector |
 
-Scores are not probabilities, and neither is the p-value: it measures how much a measurement looks like the healthy
-machine, under the hypotheses above.
+Scores are not probabilities. The p-value is not the probability that the machine is healthy: it measures how much a
+measurement looks like the healthy machine, and only under the hypotheses above does it control the false-alarm rate.
 
 ## Quickstart (3 commands)
+
+Installing takes about 4 minutes and about 440 MB (Python 3.11 or 3.12). Rotorscope is not on PyPI yet: install it
+from the repository (below, with [uv](https://docs.astral.sh/uv/)) or with
+`pip install "rotorscope @ git+https://github.com/juliuspani/rotorscope.git"`. The two example files are in
+`examples/data/` in the repository (they are not inside the package). On Windows PowerShell the commands work as
+written, on one line each.
 
 ```bash
 git clone https://github.com/juliuspani/rotorscope.git && cd rotorscope && uv sync
@@ -80,26 +86,46 @@ levels: meets / compatible with the promise / does not meet (not significant) / 
 "meets" requires ≥ 10 healthy units and the CI upper bound ≤ 2α). BENCHMARK.md keeps each original verdict with its
 protocol.
 
+Read these numbers with three cautions. (1) Many scenarios, detectors and α values were evaluated (S1–S9) without a
+multiple-comparison correction; each verdict is one test among many, and the RMS + Mahalanobis combination was
+chosen after seeing S1 on the same 15 Ottawa bearings it was then evaluated on. (2) With few units the per-unit bootstrap CI is
+too narrow when only one or two units have false alarms (ISSUES 26): small upper bounds on 6–8 units are not
+reliable. (3) "Combined" is RMS + Mahalanobis in the Ottawa and Paderborn rows (S3/S4) and RMS + Mahalanobis +
+envelope-SK, the CLI default, in the IMS rows and the healthy-data section (S5/S9); the default detector has no
+verdict with ≥ 10 units.
+
 **False alarms on healthy machines (α = 5 % unless stated)**
 
 | rig and mode | healthy units | what is counted | false-alarm rate [95 % CI] | verdict (current rule) |
 |---|---|---|---|---|
-| Ottawa, same bearing (Mahalanobis) | 15 | windows | 0.03 [0.01; 0.05] | meets |
-| Ottawa, new bearing calibrated on the others (combined) | 15 | windows | 0.05 [0.00; 0.10] | meets |
-| Ottawa, new bearing (combined, per recording, α = 10 %) | 15 | bearings | 0.07 [0.00; 0.32] | compatible with the promise |
-| Ottawa, new machine with 8 s of healthy data (single detector) | 15 | recordings | 0/15, CI [0.0; 21.8] % | compatible with the promise |
-| Paderborn, same bearing and condition (combined) | 6 | windows | 0.05–0.09 per condition | insufficient power |
-| IMS run-to-failure, healthy phase (combined) | 8 | windows | 0.03 [0.03; 0.04] | insufficient power |
-| Paderborn, calibrated on *other* bearings (combined) | 3 | measurements | 0.80–0.98 | **violation** |
+| Ottawa, same bearing (Mahalanobis) ¹ | 15 | windows | 0.03 [0.01; 0.05] | meets |
+| Ottawa, new bearing calibrated on the others (RMS + Mahalanobis) ² | 15 | windows | 0.05 [0.00; 0.10] | meets (upper bound 0.096, at the 0.10 limit) |
+| Ottawa, new bearing (RMS + Mahalanobis, per recording, α = 10 %) ² | 15 | bearings | 0.07 [0.00; 0.32] | compatible with the promise |
+| Ottawa, new machine with 8 s of healthy data (single detector) ¹ | 15 | recordings | 0/15, CI [0.0; 21.8] % | compatible with the promise |
+| Paderborn, same bearing and condition (RMS + Mahalanobis) | 6 | windows | 0.05–0.09 per condition | insufficient power |
+| Paderborn, new machine, API as shipped (default detector, 24 s of healthy data) | 6 | windows | **10.5 % [5.3; 19.1]** | insufficient power (and the lower bound is above α: see below) |
+| IMS run-to-failure, healthy phase (default detector) ³ | 8 | windows | 0.03 [0.03; 0.04] | insufficient power |
+| Paderborn, calibrated on *other* bearings (RMS + Mahalanobis) ² | 3 | measurements | 0.80–0.98 | **violation** |
+
+¹ The healthy test windows are seconds 7–10 (S9: 9–10) of the **same 10 s recording** as the baseline: this is the
+most favourable case for exchangeability, not "minutes or days later". ² Cross-machine mode, not recommended.
+³ The 8 bearings come from 3 tests on one rig; the CI treats them as independent.
+
+**Paderborn, new machine (S9, the API as shipped).** With the baseline learnt from the first healthy data of each of
+the 6 bearings, the per-window false-alarm rate was significantly above α = 5 % in several settings: default detector
+with 24 s, 10.5 % [5.3; 19.1]; Mahalanobis with 8 s, 11.3 % [6.0; 19.7]; envelope-SK with 12 s, 6.4 % [5.4; 7.2].
+The per-measurement rate (what the CLI decides) stayed at 0–5 %. The S9 protocol judged per measurement and only
+"insufficient power" (6 units), but per window the promise was not kept: the healthy data later in a recording are not
+exchangeable with the first ones (drift), the failure mode that matters most for a new machine.
 
 **Detection and identification**
 
 | rig | result |
 |---|---|
-| Ottawa, same bearing | detects the "faulty" state in 15/15 bearings (Mahalanobis and RMS) |
-| IMS, run to failure | the combined detector warns on 3 of 4 failing bearings (79.0 h and 74.7 h before the end in the two clear cases; the third, 608.0 h before, is ambiguous) and misses the bearing of test 3 |
-| Paderborn | the best detector was the envelope (SK band): AUROC 0.94 [0.80; 1.00] on real damage, with 0.00 false alarms per measurement |
-| Identification (Ottawa) | answers in 0.33 [0.13; 0.53] of faults, correct in 0.60 [0.00; 0.91] of those |
+| Ottawa, same bearing | detects the "faulty" state in 15/15 bearings (Mahalanobis and RMS); faulty recordings are separate files, the healthy test is the end of the baseline recording ¹ |
+| IMS, run to failure | the default detector warns on 3 of 4 failing bearings (79.0 h and 74.7 h before the end in the two clear cases; the third, 608.0 h before, is ambiguous) and misses the bearing of test 3 (n = 4) |
+| Paderborn (cross-machine) | the envelope (SK band), chosen afterwards as the best of 7 detectors: AUROC 0.94 [0.80; 1.00] on real damage; 0 of 3 healthy bearings with a false alarm, exact CI up to 71 %: insufficient power |
+| Identification (Ottawa) | with the S2 abstention policy: answers in 0.33 [0.13; 0.53] of faults, correct in 0.60 [0.00; 0.91] of those (15 bearings; the precision CI is not reliable at this size) |
 
 <p align="center"><img src="docs/assets/figures/risk_coverage-en.png" alt="Risk-coverage: saying “I don't know” reduces wrong answers (Ottawa, 15 bearings)" width="640"></p>
 
@@ -149,8 +175,16 @@ Protocols are committed **before** any test data is loaded (`PROTOCOL.md`, hashe
 
 ## Limitations and validation levels
 
-- **Level 1 (same lab rig) and level 2 (different rigs: Ottawa, Paderborn, IMS) are demonstrated. Level 3 (real
-  industrial equipment) is not.** Rigs have seeded or accelerated faults and few machines (6–15 healthy per rig).
+- **Level 1 (same lab rig) is demonstrated on Ottawa. Level 2 (different rigs) only partially**: Paderborn and IMS
+  have too few healthy machines for a verdict (insufficient power), and on Paderborn with the API as shipped the
+  per-window false alarms exceeded α. **Level 3 (real industrial equipment) is not demonstrated.** Rigs have seeded
+  or accelerated faults and few machines (6–15 healthy per rig).
+- **Validated range**: rolling-element bearing faults only (no shaft, gear or electrical faults); fixed speed
+  between about 900 and 2200 rpm; fs from 12 to 64 kHz; accelerometers mounted the same way for baseline and
+  measurement. Re-mounting the sensor (walk-around data collectors), changing units or sensitivity, or variable-speed
+  drives break the "same machine, same condition" assumption and have not been tested. Saturation blocks the part
+  identification but not the alarm. The speed given with `--rpm` is refined from the vibration within ±5 %; on 2-pole
+  motors it can lock onto the 50/60 Hz line frequency.
 - **Cross-machine use is not recommended**: calibrated on other bearings, Paderborn gave false alarms on 0.98
   [0.93; 1.00] of the healthy measurements. The API warns when the baseline is from another machine or condition.
 - **`--rpm-nominal` is experimental**: estimating the speed from the nameplate worked on CWRU but often failed
