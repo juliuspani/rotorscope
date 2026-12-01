@@ -973,3 +973,61 @@ Guardada en git ANTES de usarla; su hash va en DECISIONS.md. No retroactiva.
   → compatible con lo prometido (hi > 2α). Implementación: `rotorscope.stats.false_alarm_verdict`.
 - **Comunicación pública** (README, documentación): usa siempre la regla vigente más exigente. BENCHMARK.md conserva
   los veredictos originales con su protocolo y anota cómo quedarían con la regla vigente.
+
+## PROTOCOL_v9 (2026-12-01) — IC por unidad de las falsas alarmas con pocas unidades (decisión de Julián, Paso 13)
+
+Guardado en git ANTES de recalcular nada; su hash va en DECISIONS.md. Motivo: la revisión interna del Paso 13
+(issues 26 y 28) mostró que el IC de PROTOCOL_v8 a) (bootstrap percentil de unidades, con Clopper-Pearson sobre
+unidades si sale degenerado) es anticonservador con pocas unidades y discontinuo (en Paderborn-C, pasar de 0 a 1
+unidad con alguna falsa alarma bajaba el límite superior de 45,9 % a 2,5 %), y que el recurso a Clopper-Pearson
+estima otra cantidad (proporción de unidades con ≥ 1 falsa alarma). **Solo cambia el IC.** La regla de cinco niveles
+(PROTOCOL_v8 a y adenda), α, las unidades, los datos y los valores puntuales no cambian. No se vuelve a ejecutar
+`bench.final`: los IC se recalculan desde las tasas por unidad de los ficheros por ventana / medición / decisión ya
+guardados en `results/` (y se comprueba que su media coincide con el valor puntual publicado).
+
+### a) Método del IC (sustituye al de v8 a)
+Sea x_i ∈ [0, 1] la tasa de falsas alarmas de la unidad sana i (proporción de sus decisiones sanas con alarma), con
+n unidades independientes, y x̄ su media (el valor puntual de siempre). La cantidad que se estima es μ = la media
+poblacional de la tasa por unidad.
+1. **Si cada unidad aporta ≤ 1 decisión** (x_i ∈ {0, 1}): Clopper-Pearson exacto de k = Σ x_i sobre n (igual que v8;
+   aquí k/n es la media misma).
+2. **En otro caso: intervalo de Chernoff–Hoeffding (forma KL)** al 95 %, 2,5 % por cola:
+   hi = máx{q ∈ [x̄, 1] : n · KL(x̄ ‖ q) ≤ ln(1/0,025)}, lo = mín{q ∈ [0, x̄] : n · KL(x̄ ‖ q) ≤ ln(1/0,025)},
+   con KL(a ‖ q) = a ln(a/q) + (1 − a) ln((1 − a)/(1 − q)) (Hoeffding 1963, teorema 1; Garivier y Cappé 2011,
+   "KL-UCB"). Es válido en muestras finitas para **cualquier** distribución de las tasas en [0, 1] y cualquier
+   dependencia entre las ventanas de una misma unidad (solo supone unidades independientes); con x̄ = 0 coincide
+   con el Clopper-Pearson de 0/n (sin salto), y estima la media de las tasas, no la proporción de unidades con
+   alarma. Se resuelve por bisección (tolerancia 1e-9).
+3. Implementación única: `rotorscope.stats.false_alarm_ci_v9` (con tests); el veredicto sigue siendo
+   `rotorscope.stats.false_alarm_verdict`. `false_alarm_ci` (v8) se conserva para reproducir lo publicado.
+
+Por qué este método y no un bootstrap corregido o un intervalo t sobre medias por unidad: ambos son asintóticos y,
+con tasas sesgadas cerca de 0 y unidades heterogéneas (p. ej. 3 de 15 rodamientos de Ottawa-II al 20–23 % por
+ventana), pueden quedarse muy por debajo del 95 %. Con pocas unidades se prefiere un IC más ancho pero válido a uno
+estrecho que promete de más. **Consecuencia declarada de antemano:** con 15 unidades y tasas pequeñas el límite
+superior estará por encima de 2α, así que "cumple" pasará a ser, en la práctica, inalcanzable con los bancos
+actuales (hacen falta del orden de 40 o más unidades).
+
+### b) Validación por simulación de la cobertura (antes de aplicarlo a los resultados)
+Script `scripts/sim_ci_coverage.py`, semilla 20261201, resultados en `results/v9_sim/` (metrics.json, report.md,
+figura). Datos sintéticos agrupados por unidad con FPR real conocida μ y dependencia temporal:
+- n ∈ {3, 6, 8, 10, 15, 20} unidades; m ∈ {30, 300} ventanas por unidad; μ ∈ {0,05; 0,10}.
+- Tasa de cada unidad p_i: (H) igual para todas, p_i = μ; (B) Beta con media μ y concentración 20; (M) mezcla: el
+  10 % de las unidades a 0,30 y el resto al valor que da media μ (unas pocas unidades malas).
+- Dependencia: latente gaussiano AR(1) por unidad con ρ ∈ {0; 0,9}; alarma en la ventana t si z_t > Φ⁻¹(1 − p_i).
+- 2000 réplicas por celda (24 escenarios × 6 valores de n). Métodos: v8 (bootstrap percentil de 1000 réplicas en la
+  simulación, con su recurso a Clopper-Pearson), intervalo t sobre medias por unidad (referencia), y v9.
+- Se reportan la cobertura bilateral P(lo ≤ μ ≤ hi), la cobertura del límite superior P(μ ≤ hi) (la que importa para
+  "cumple") y la anchura media.
+- **Criterio fijado de antemano**: v9 se aplica si su cobertura bilateral es ≥ 94 % (95 % menos ~2 errores de Monte
+  Carlo) en todas las celdas. Si no lo fuera en alguna, se para, se documenta y se marca BLOQUEADO (regla 8); no se
+  cambia de método después de ver la simulación.
+
+### c) Aplicación (no retroactiva) y comunicación
+- BENCHMARK.md conserva cada veredicto original con su protocolo y añade una sección generada "Regla vigente con el
+  IC de PROTOCOL_v9" con: estudio, qué se mide, n, tasa puntual, IC v8 (el publicado), IC v9 y veredicto v9. Se
+  aplica a todas las condiciones de validez de falsas alarmas publicadas (las de la nota v6/v8, las de S9 y las de
+  las tablas del README).
+- README, MODEL_CARD y la documentación usan los IC y veredictos v9 (la regla vigente más exigente). La advertencia
+  provisional del README sobre el IC con pocas unidades se quita cuando ya no aplique.
+- La detección, la identificación, la antelación y las AUROC no cambian (no son condiciones de falsas alarmas).
