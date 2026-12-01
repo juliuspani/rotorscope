@@ -431,3 +431,14 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
   logo); títulos a la izquierda en todas; leyendas fuera del área de datos; la figura de velocidad de S7 pasa a cajas
   con atípicos (Paderborn, 2559 puntos, era una mancha). Solo presentación: `--replot` comprobó que metrics.json y
   report.md no cambian.
+
+### 2026-12-01 · Decisiones de Julián para cerrar el Paso 13 (PROTOCOL_v9)
+- **No hubo revisores externos**: revisión interna adversarial con 3 agentes de IA (`feedback/`).
+- **PROTOCOL_v9** (commit `ef83d82`, blob de PROTOCOL.md `9a42ff18d277b041954d11d8ea02e688e890d1e9`, guardado ANTES de
+  recalcular nada): IC por unidad de las falsas alarmas = Chernoff–Hoeffding en forma KL (Clopper-Pearson si cada
+  unidad aporta ≤ 1 decisión); validación previa por simulación de cobertura con criterio fijado (≥ 94 % en todas las
+  celdas, si no BLOQUEADO); recálculo desde los ficheros guardados en `results/`, sin `bench.final`. No retroactivo:
+  BENCHMARK conserva los veredictos originales; lo público usa los de v9.
+- **Rama `paso7-borrador`**: archivada como la etiqueta anotada `archive/paso7-blind-speed` (→ `64d69b4`); rama local
+  y remota borradas.
+- **Historial**: no se hace nada en GitHub; decisión anotada fuera del repositorio.
