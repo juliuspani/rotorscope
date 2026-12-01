@@ -38,8 +38,8 @@ usuario nuevo (wheel en un Python 3.11 limpio). Informes en `feedback/review-{re
 1. **PROTOCOL_v9** para el IC de falsas alarmas con pocas unidades (issues 26 y 28): p. ej. límite superior =
    máx(bootstrap, Clopper-Pearson sobre decisiones agrupadas por unidad). Cambiaría veredictos publicados ("potencia
    insuficiente" seguiría igual; IMS 16 h dejaría de parecer 0,6 % [0,0; 1,8]).
-2. **Commit huérfano 6e76ebf** (accesible en GitHub por su SHA; rutas locales y nombre del vault, sin secretos):
-   pedir a GitHub Support que lo purgue (recomendado), no hacer nada, o publicar en un repo nuevo. No reescribir.
+2. Auditoría del historial antes de hacer público el repositorio: informe y opciones en `feedback/private/`
+   (fuera del repositorio). No reescribir.
 3. Rama remota `paso7-borrador`: ¿se borra antes de hacer público el repo?
 
 **Siguiente paso**: decisiones de Julián; después, issues abiertos de prioridad media (35, 42) y Paso 14.

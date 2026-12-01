@@ -275,7 +275,8 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
     siendo `shaft_harmonic_overlap`. También hay abstención con σ_f no finito o con f̂ en el borde de su ventana.
   - Con `rpm=None` la API sigue como en el Paso 6: no hay identificación y el motivo es `rpm_missing`. No se muestra
     ninguna velocidad estimada, porque sería engañosa.
-- **Borrador** (sin evaluar) en la rama `paso7-borrador`: estimador a ciegas, API con `rpm=None` y módulo S7 (error de
+- **Borrador** (sin evaluar) en la rama `paso7-borrador`, archivada el 2026-12-01 como la etiqueta anotada
+  `archive/paso7-blind-speed` (commit `64d69b4`; la rama se borró): estimador a ciegas, API con `rpm=None` y módulo S7 (error de
   velocidad por fuente y brazos de identificación real / estimada).
 - **Decisión pendiente para Julián**, una de dos:
   - (A) la API pide una velocidad **aproximada** (`--rpm-nominal`, de placa) y estima la real en ±5 % con el
