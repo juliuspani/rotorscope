@@ -109,3 +109,56 @@ def false_alarm_verdict(point: float, lo: float, hi: float, n_units: int, alpha:
     if point > 2 * alpha:
         return FAILS
     return MEETS if hi <= 2 * alpha else COMPATIBLE
+
+
+# ------------------------------------------------------------------------- PROTOCOL_v9 a): IC de Chernoff-Hoeffding
+def _kl(a: float, q: float) -> float:
+    """KL(Bernoulli(a) ‖ Bernoulli(q)), con 0·ln 0 = 0."""
+    eps = 1e-300
+    out = 0.0
+    if a > 0:
+        out += a * np.log(a / max(q, eps))
+    if a < 1:
+        out += (1 - a) * np.log((1 - a) / max(1 - q, eps))
+    return float(out)
+
+
+def kl_bounds(mean: float, n: int, conf: float = 0.95) -> tuple[float, float]:
+    """Two-sided Chernoff-Hoeffding (KL form) interval for the mean of n independent variables in [0, 1]
+    (Hoeffding 1963, th. 1): {q : n·KL(mean ‖ q) ≤ ln(2/(1 − conf))} on each side, solved by bisection.
+    Valid in finite samples for any distribution on [0, 1]; equals Clopper-Pearson at mean = 0 or 1."""
+    if n <= 0:
+        return (float("nan"), float("nan"))
+    m = min(max(float(mean), 0.0), 1.0)
+    level = float(np.log(2.0 / (1.0 - conf))) / n
+
+    def solve(lo: float, hi: float, upper: bool) -> float:
+        for _ in range(200):  # bisección: tolerancia ≪ 1e-9
+            mid = 0.5 * (lo + hi)
+            inside = _kl(m, mid) <= level
+            if upper:
+                lo, hi = (mid, hi) if inside else (lo, mid)
+            else:
+                lo, hi = (lo, mid) if inside else (mid, hi)
+        return hi if upper else lo
+
+    up = 1.0 if m >= 1.0 or _kl(m, 1.0 - 1e-15) <= level else solve(m, 1.0, True)
+    dn = 0.0 if m <= 0.0 or _kl(m, 1e-15) <= level else solve(0.0, m, False)
+    return dn, up
+
+
+def false_alarm_ci_v9(rates: Sequence[float], decisions: Sequence[int], conf: float = 0.95) -> FalseAlarmCI:
+    """Per-unit CI of the FPR, PROTOCOL_v9 a): Clopper-Pearson on k = Σ rates if every unit contributes ≤ 1 decision;
+    otherwise the Chernoff-Hoeffding (KL) interval for the mean of the per-unit rates. Point = mean of the rates."""
+    r = [float(v) for v in rates]
+    if len(r) != len(decisions) or not r:
+        raise ValueError("rates and decisions must have the same length (> 0).")
+    if any(not 0.0 <= v <= 1.0 for v in r):
+        raise ValueError("per-unit rates must lie in [0, 1].")
+    n = len(r)
+    point = float(np.mean(r))
+    if max(decisions) <= 1:
+        lo, hi = clopper_pearson(int(round(sum(r))), n, conf)
+        return FalseAlarmCI(point, lo, hi, n, "clopper-pearson")
+    lo, hi = kl_bounds(point, n, conf)
+    return FalseAlarmCI(point, lo, hi, n, "kl-hoeffding")

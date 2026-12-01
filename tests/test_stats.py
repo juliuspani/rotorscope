@@ -67,3 +67,41 @@ def test_false_alarm_ci_methods():
     assert ci.method == "bootstrap" and ci.lo < ci.point < ci.hi
     with pytest.raises(ValueError):
         false_alarm_ci([0.0], [1, 1])
+
+
+# ---------------------------------------------------------------- PROTOCOL_v9 a)
+def test_kl_bounds_match_clopper_pearson_at_zero() -> None:
+    from rotorscope.stats import clopper_pearson, kl_bounds
+    for n in (3, 6, 15):
+        lo, hi = kl_bounds(0.0, n)
+        assert lo == 0.0
+        assert abs(hi - clopper_pearson(0, n)[1]) < 1e-6  # 1 − 0,025^(1/n): sin salto entre 0 y > 0
+
+
+def test_v9_is_continuous_and_covers_the_mean() -> None:
+    """Issue 26: one unit with a few false alarms must not shrink the upper bound (v8 went 45,9 % → 2,5 %)."""
+    from rotorscope.stats import false_alarm_ci_v9
+    zero = false_alarm_ci_v9([0.0] * 6, [30] * 6)
+    one = false_alarm_ci_v9([0.0] * 5 + [1 / 30], [30] * 6)
+    assert one.hi >= zero.hi > 0.45
+    assert one.lo <= one.point <= one.hi and one.method == "kl-hoeffding"
+
+
+def test_v9_equal_nonzero_rates_no_spurious_violation() -> None:
+    """Issue 28: 12 units all at exactly 5 % → v8 used CP(12/12) = [0,735; 1] (a spurious 'violación')."""
+    from rotorscope.stats import false_alarm_ci_v9, false_alarm_verdict
+    ci = false_alarm_ci_v9([0.05] * 12, [40] * 12)
+    assert ci.lo < 0.05 < ci.hi
+    assert false_alarm_verdict(ci.point, ci.lo, ci.hi, ci.n_units, 0.05) != "violación"
+
+
+def test_v9_bernoulli_units_use_clopper_pearson() -> None:
+    from rotorscope.stats import clopper_pearson, false_alarm_ci_v9
+    ci = false_alarm_ci_v9([0.0] * 14 + [1.0], [1] * 15)
+    assert ci.method == "clopper-pearson" and (ci.lo, ci.hi) == clopper_pearson(1, 15)
+
+
+def test_v9_rejects_bad_input() -> None:
+    from rotorscope.stats import false_alarm_ci_v9
+    with pytest.raises(ValueError):
+        false_alarm_ci_v9([0.1, 1.2], [5, 5])
