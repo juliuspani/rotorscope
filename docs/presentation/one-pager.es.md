@@ -4,9 +4,9 @@
 
 ## El problema
 
-Las herramientas de vigilancia por vibración dan puntuaciones y umbrales, pero rara vez dicen cuántas falsas alarmas
-esperar en una máquina sana. Los modelos entrenados con otras máquinas suelen fallar en la tuya, y las etiquetas de
-avería se dan sin la evidencia que las sostiene, o cuando no la hay.
+Las herramientas de vibración dan puntuaciones y umbrales, pero rara vez dicen cuántas falsas alarmas esperar en una
+máquina sana. Los modelos entrenados con otras máquinas suelen fallar en la tuya, y las averías se nombran sin la
+evidencia que las sostiene.
 
 ## La solución
 
@@ -19,8 +19,8 @@ avería se dan sin la evidencia que las sostiene, o cuando no la hay.
 
 ## La evidencia
 
-- **Protocolos pre-registrados**: cada protocolo de evaluación se guardó en git, con su hash en `DECISIONS.md`, antes
-  de cargar los datos de test; el código de evaluación se niega a ejecutarse si no.
+- **Protocolos pre-registrados**: cada protocolo se guardó en git, con su hash en `DECISIONS.md`, antes de cargar
+  los datos de test.
 - **La unidad es la máquina, nunca la ventana**: todos los intervalos de confianza al 95 % son por rodamiento.
 - **Reproducible**: el benchmark entero se repitió desde un clon limpio y todas las cifras coincidieron (`REPRO.md`).
 
@@ -50,5 +50,4 @@ Después, pilotos industriales (nivel 3), drones (se buscan datos) y otros domin
 
 ## Contacto
 
-GitHub: [juliuspani/rotorscope](https://github.com/juliuspani/rotorscope) · se agradecen issues y aportaciones de
-datos.
+GitHub: [juliuspani/rotorscope](https://github.com/juliuspani/rotorscope) · se agradecen issues y datos.

@@ -22,6 +22,12 @@ First public release. Feature freeze since 2026-11-26: only fixes after that dat
   loaded, per-unit confidence intervals, five-level false-alarm verdict (PROTOCOL_v8). Results in `results/`,
   summary in `BENCHMARK.md`, full reproduction in `REPRO.md`.
 - Documentation (mkdocs-material), model and benchmark cards, three runnable examples, CI.
+- README sections "Assumptions and limits" and "Validation levels"; installation from the release wheel.
+- `CITATION.cff` with the author; manual-only PyPI trusted-publishing workflow (`publish.yml`, not run).
+- Presentation material in `docs/presentation/` (one-pager in Markdown and PDF, article, short post; English and
+  Spanish), with every number checked against `BENCHMARK.md` by `scripts/check_readme.py`, which now also checks image
+  sizes and alternative texts.
+- Coverage simulation of the false-alarm confidence intervals (`scripts/sim_ci_coverage.py`, `results/v9_sim/`).
 
 ### Fixed
 - A constant signal (dead, disconnected or stuck sensor) raised a machine alarm; it is now rejected as a channel

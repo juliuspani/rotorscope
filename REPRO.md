@@ -9,6 +9,20 @@ evaluation commit hashes. All `metrics.json` values are identical (|Δ| = 0), an
 per-measurement tables (e.g. S4: 829,542 windows and 113,631 measurements, row by row). The differences found and their
 causes are listed in §4; none changes a figure.
 
+## 0. Release run (v0.1.0, 2026-12-01/02)
+
+Before tagging v0.1.0, the whole benchmark was run once more in a fresh clone of the **exact code released**, commit
+`2c0f0302f3f1a020577fc099ebeb2054ad5ab086` (same steps as §2, plus `scripts/sim_ci_coverage.py` for `results/v9_sim/`),
+with the same comparison method (§5). The laptop was shut down during S4; the run resumed from S4 in the same clone and
+at the same commit (each `bench final` step is independent and writes its own `results/<step>/`), so dev and S1–S3 ran
+on 2026-12-01 and S4–S9, the drone audit and the simulation on 2026-12-02.
+
+**Result: every number matches again**, including `results/v9_sim/` (worst-case coverage v8 27.6 %, t 43.0 %, v9
+100 %). The only differences are those already listed in §4 (commit lines, zero-valued abstention keys — now also
+`envelope_range` —, the hand-added S2 observation and the longer 203KD citation). `BENCHMARK.md` and the figures were
+then regenerated from the repository's `results/`: `BENCHMARK.md` is unchanged and the figures differ only in the date
+and commit of their title block. Plugged-in times for the long steps: S4 25 min, S4_v5 25 min, S5 7.5 min, S9 14 min.
+
 ## 1. Requirements
 
 | | used in the run | notes |
