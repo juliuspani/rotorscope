@@ -5,6 +5,49 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 
 ---
 
+## 2026-12-01/02 · Paso 14 (benchmark final, README final, release v0.1.0 preparada, presentación) · **COMPLETADO**
+
+**Informe**: explica en lenguaje sencillo el p-valor mínimo de la línea base (2·k/(n_cal + 1); 0,0392 = el aviso más
+fuerte posible, no uno débil), con test (`test_report_explains_min_p`); cajetín "v9 · ef83d82" (ISSUES 42).
+
+**Benchmark final** sobre el código exacto que se publica (`2c0f0302f3f1a020577fc099ebeb2054ad5ab086`), clon limpio, ≤ 6
+procesos × 1 hilo BLAS. Un apagado del portátil a mitad de S4 obligó a reanudar desde S4 en el mismo clon y commit
+(pasos independientes). **Todas las cifras coinciden** con `results/` (JSON valor a valor, tablas exactas, textos línea
+a línea), también `results/v9_sim/`. Solo difieren los commits, claves de abstención a 0 y dos textos añadidos a mano
+después (ya en REPRO §4). En el repo: BENCHMARK.md regenerado sin cambios; figuras regeneradas, solo cambia el cajetín
+(fecha y commit). Detalle en `REPRO.md` §0.
+
+**README final** (en/es): "Assumptions and limits", "Validation levels" (1 sí; 2 solo en parte; 3 pendiente de pilotos),
+la frase de las ~40 máquinas, sin afirmaciones de validación industrial ni de aptitud para decisiones críticas,
+instalación desde el wheel de la release. `scripts/check_readme.py` (enlaces, números contra BENCHMARK, imágenes
+< 500 KB salvo el GIF, textos alternativos) en verde.
+
+**Release**: versión 0.1.0 (pyproject e `__init__`), CHANGELOG fechado, `CITATION.cff` (Julián Paniagua, MIT). `uv build`
+→ wheel 313 KB y sdist 295 KB; el wheel instalado en un entorno limpio de Python 3.11 ejecuta el quickstart con la
+salida esperada. Tag anotado `v0.1.0` (→ 09e331b) subido; **borrador** de release con wheel y sdist y notas (qué hace,
+resultados con IC v9, límites, REPRO). PyPI: el nombre `rotorscope` está libre; `publish.yml` (solo manual, OIDC)
+preparado y **no lanzado**. Repositorio **sigue privado**; release **sin publicar**.
+
+**Presentación** (`docs/presentation/`, en y es): one-pager .md + PDF de 1 página con el estilo de la hoja de ensayo
+(`scripts/make_onepager.py`), artículo (~1560 palabras), post corto (~150 palabras). Cifras comprobadas contra BENCHMARK.
+
+**Auditoría final** (101 commits alcanzables y árbol): 0 rutas locales, 0 correos (noreply), 0 tokens; `6e76ebf` solo en
+dos versiones antiguas de PROGRESS.md (ya decidido). `.gitignore` cubre `.vault_path`, `obsidian_outbox/`, `data/` y
+`feedback/private/`. Nada nuevo. Pasos de publicación en `feedback/private/PUBLISH_CHECKLIST.md` (ignorado).
+
+**Calidad**: ruff y 133 tests en verde. **CI**: `gh run list --limit 3` → CI en verde (run 46882416533, commit 09e331b, el
+ código del tag v0.1.0); Docs se salta (repo privado).
+
+**Decisiones pendientes para Julián**
+1. Publicar siguiendo `feedback/private/PUBLISH_CHECKLIST.md`: repo público, Pages, imagen social, publicar la release.
+2. PyPI (opcional): crear cuenta y "pending publisher"; lanzar `publish.yml` a mano.
+3. CHANGELOG y CITATION dicen 2026-12-01; si publicas otro día, no pasa nada (la fecha queda como la del corte).
+
+**Siguiente paso**: Paso 15, después de la publicación — levantar (o no) la congelación por escrito en DECISIONS y
+abrir la v0.2 (banco con ≥ 10 máquinas sanas y grabaciones largas; ISSUES 14 para PyPI).
+
+---
+
 ## 2026-12-01 (2.ª parte) · Paso 13 (cierre con las decisiones de Julián) · **COMPLETADO**
 
 **PROTOCOL_v9** (decisión de Julián; commit `ef83d82` y hash en DECISIONS **antes** de recalcular nada)
