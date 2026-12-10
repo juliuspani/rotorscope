@@ -2,11 +2,25 @@
 
 <p align="center"><a href="https://github.com/juliuspani/rotorscope/actions/workflows/ci.yml"><img src="https://github.com/juliuspani/rotorscope/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a> <a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.11%20%7C%203.12-blue.svg" alt="Python 3.11 | 3.12"></a></p>
 
-<p align="center"><a href="docs/index.md">Docs</a> · <a href="BENCHMARK.md">Benchmark</a> · <a href="MODEL_CARD.md">Model card</a> · <a href="docs/README.es.md">Español</a></p>
+<p align="center"><a href="docs/index.md">Docs</a> · <a href="BENCHMARK.md">Benchmark</a> · <a href="MODEL_CARD.md">Model card</a> · <a href="#about-the-author">About the author</a> · <a href="docs/README.es.md">Español</a></p>
 
 <p align="center"><a href="docs/assets/figures/hoja-ensayo-en.svg"><img src="docs/assets/figures/hoja-ensayo-en.png" alt="Test sheet with four views: A, the HTML report (alarm yes, part: I don't know); B, IMS run to failure, similarity to the healthy machine drops below the alarm limit before the end; C, CWRU OR021 envelope spectrum with the outer-race (BPFO) peaks; D, promised versus real false alarms on 15 healthy Ottawa bearings" width="100%"></a></p>
 
 <sub>**Notes.** (1) Scores are not probabilities; the conformal p-value holds only under exchangeability (same machine, same operating condition, same sensor). (2) The false-alarm guarantee is marginal, per window: not per machine or per hour. (3) Every number on the sheet is read from `results/` (see [BENCHMARK.md](BENCHMARK.md)); confidence intervals are per unit (bearing). View C uses development data, not a test.</sub>
+
+## At a glance
+
+- **What it is**: a Python package and CLI that raises vibration alarms with a **stated false-alarm rate**
+  (conformal p-values against the machine's own healthy history), shows the **physical evidence** (envelope spectrum,
+  bearing defect frequencies) and says **"I don't know"** when that evidence is weak.
+- **How it was tested**: nine evaluation steps on four public bearing datasets (CWRU, Ottawa, Paderborn, IMS). Each
+  protocol was committed to git *before* the test data were loaded, confidence intervals are per machine (never per
+  window), and the whole benchmark was re-run from a clean clone with every number reproduced ([REPRO.md](REPRO.md)).
+- **Headline result**: on 15 healthy Ottawa bearings, 2.7 % false alarms [0.0; 29.2] at α = 5 % (compatible with
+  the promise), and the faulty state detected in 15/15. **Failures are published too**: calibrated on *other*
+  machines (Paderborn), healthy bearings raised alarms on 98.3 % of measurements, so that mode is not recommended.
+- **Engineering**: typed Python (`mypy --strict`), more than 130 tests, CI on two Python versions, a wheel release,
+  a documentation site, and model and benchmark cards.
 
 ## The problem
 
@@ -237,6 +251,26 @@ The loaders (`rotorscope.io.drones`) and the protocol ([PROTOCOL_DRONES.md](PROT
 - **v0.2**: shaft speed from the motor current; a rig with ≥ 10 healthy machines and long recordings to measure the
   cold start properly; propeller pack for drones if suitable data appears.
 - **Then, in order**: industry (real equipment, level 3) → drones → electronics and telecommunications.
+
+## About the author
+
+Rotorscope is designed, run and maintained by **Julián Paniagua** ([@juliuspani](https://github.com/juliuspani)).
+What the project shows, with the evidence in this repository:
+
+- **Signal processing for machinery**: envelope analysis, spectral kurtosis, bearing kinematics (BPFO, BPFI, BSF,
+  FTF), shaft-speed estimation ([`src/rotorscope/`](src/rotorscope)).
+- **Statistics for decisions under uncertainty**: conformal prediction, per-unit confidence intervals, a coverage
+  simulation that led to replacing an interval that was too optimistic ([PROTOCOL.md](PROTOCOL.md), `results/v9_sim/`).
+- **Research software engineering**: pre-registered and reproducible evaluation, a typed and tested package, CI, a
+  release and documentation ([REPRO.md](REPRO.md), [DECISIONS.md](DECISIONS.md)).
+- **Scientific honesty**: negative results and failure modes are published, and claims stop where the data stop
+  ([BENCHMARK.md](BENCHMARK.md), [ISSUES.md](ISSUES.md)).
+
+Built with an AI coding assistant (Claude Code). Every protocol, threshold and decision was set or approved by the
+author and is recorded, with its date, in [DECISIONS.md](DECISIONS.md).
+
+**Open to roles and collaborations** in condition monitoring, signal processing and applied machine learning, and to
+pilots on real equipment. Get in touch through [GitHub](https://github.com/juliuspani).
 
 ## Contributing, license, citation and docs
 

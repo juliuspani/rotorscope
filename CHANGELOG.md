@@ -6,6 +6,9 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Changed
+- README (English and Spanish): "At a glance" summary and "About the author" section (#64).
+
 ## [0.1.0] - 2026-12-01
 
 First public release. Feature freeze since 2026-11-26: only fixes after that date.

@@ -2,11 +2,27 @@
 
 <p align="center"><a href="https://github.com/juliuspani/rotorscope/actions/workflows/ci.yml"><img src="https://github.com/juliuspani/rotorscope/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="Licencia: MIT"></a> <a href="../pyproject.toml"><img src="https://img.shields.io/badge/python-3.11%20%7C%203.12-blue.svg" alt="Python 3.11 | 3.12"></a></p>
 
-<p align="center"><a href="index.md">Docs</a> · <a href="../BENCHMARK.md">Benchmark</a> · <a href="../MODEL_CARD.md">Model card</a> · <a href="../README.md">English</a></p>
+<p align="center"><a href="index.md">Docs</a> · <a href="../BENCHMARK.md">Benchmark</a> · <a href="../MODEL_CARD.md">Model card</a> · <a href="#sobre-el-autor">Sobre el autor</a> · <a href="../README.md">English</a></p>
 
 <p align="center"><a href="assets/figures/hoja-ensayo-es.svg"><img src="assets/figures/hoja-ensayo-es.png" alt="Hoja de ensayo con cuatro vistas: A, el informe HTML (alarma sí, pieza: no lo sé); B, IMS hasta el fallo, el parecido a la máquina sana cae por debajo del límite de alarma antes del final; C, espectro de envolvente de CWRU OR021 con los picos de la pista exterior (BPFO); D, falsas alarmas prometidas frente a reales en 15 rodamientos sanos de Ottawa" width="100%"></a></p>
 
 <sub>**Notas.** (1) Las puntuaciones no son probabilidades; el p-valor conformal solo vale bajo intercambiabilidad (misma máquina, misma condición de funcionamiento, mismo sensor). (2) La garantía de falsas alarmas es marginal, por ventana: no por máquina ni por hora. (3) Todas las cifras de la hoja se leen de `results/` (ver [BENCHMARK.md](../BENCHMARK.md)); los IC son por unidad (rodamiento). La vista C usa datos de desarrollo, no de test.</sub>
+
+## De un vistazo
+
+- **Qué es**: un paquete de Python con línea de comandos que da alarmas de vibración con una **tasa de falsas alarmas
+  declarada** (p-valores conformales frente a la historia sana de la propia máquina), muestra la **evidencia física**
+  (espectro de envolvente, frecuencias de defecto del rodamiento) y dice **"no lo sé"** cuando esa evidencia es débil.
+- **Cómo se ha probado**: nueve pasos de evaluación en cuatro bancos públicos de rodamientos (CWRU, Ottawa, Paderborn,
+  IMS). Cada protocolo se guardó en git *antes* de cargar los datos de test, los intervalos de confianza son por
+  máquina (nunca por ventana) y el benchmark entero se repitió desde un clon limpio con todas las cifras iguales
+  ([REPRO.md](../REPRO.md)).
+- **Resultado principal**: en 15 rodamientos sanos de Ottawa, 2,7 % de falsas alarmas [0,0; 29,2] con α = 5 %
+  (compatible con lo prometido) y el estado de fallo detectado en 15/15. **También se publican los fallos**:
+  calibrado con *otras* máquinas (Paderborn), los rodamientos sanos dieron alarma en el 98,3 % de las mediciones, así
+  que ese modo no se recomienda.
+- **Ingeniería**: Python tipado (`mypy --strict`), más de 130 tests, CI con dos versiones de Python, release con wheel,
+  web de documentación y fichas del modelo y del benchmark.
 
 ## El problema
 
@@ -240,6 +256,27 @@ plantilla de issue "Aportar datos".
 - **v0.2**: velocidad a partir de la corriente del motor; un banco con ≥ 10 máquinas sanas y grabaciones largas para
   medir bien el arranque en frío; pack de hélices para drones si aparecen datos adecuados.
 - **Después, en este orden**: industria (equipos reales, nivel 3) → drones → electrónica y telecomunicaciones.
+
+## Sobre el autor
+
+Rotorscope lo diseña, ejecuta y mantiene **Julián Paniagua** ([@juliuspani](https://github.com/juliuspani)). Lo que
+demuestra el proyecto, con la evidencia en este repositorio:
+
+- **Procesado de señal para maquinaria**: análisis de envolvente, curtosis espectral, cinemática de rodamientos (BPFO,
+  BPFI, BSF, FTF) y estimación de la velocidad del eje ([`src/rotorscope/`](../src/rotorscope)).
+- **Estadística para decidir con incertidumbre**: predicción conformal, intervalos de confianza por unidad y una
+  simulación de cobertura que llevó a sustituir un intervalo demasiado optimista ([PROTOCOL.md](../PROTOCOL.md),
+  `results/v9_sim/`).
+- **Ingeniería de software de investigación**: evaluación pre-registrada y reproducible, paquete tipado y con tests,
+  CI, release y documentación ([REPRO.md](../REPRO.md), [DECISIONS.md](../DECISIONS.md)).
+- **Honestidad científica**: se publican los resultados negativos y los modos de fallo, y las afirmaciones llegan
+  hasta donde llegan los datos ([BENCHMARK.md](../BENCHMARK.md), [ISSUES.md](../ISSUES.md)).
+
+Desarrollado con un asistente de programación con IA (Claude Code). Cada protocolo, umbral y decisión lo fijó o aprobó
+el autor y queda registrado, con su fecha, en [DECISIONS.md](../DECISIONS.md).
+
+**Abierto a puestos y colaboraciones** en monitorización de condición, procesado de señal y aprendizaje automático
+aplicado, y a pilotos con equipos reales. Contacto a través de [GitHub](https://github.com/juliuspani).
 
 ## Contribuir, licencia, cita y documentación
 
