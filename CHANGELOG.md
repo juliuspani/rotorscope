@@ -7,7 +7,8 @@ All notable changes to this project are documented in this file. The format is b
 ## [Unreleased]
 
 ### Changed
-- README (English and Spanish): "At a glance" summary and "About the author" section (#64).
+- README (English and Spanish) rewritten shorter (about a third of the length), with an "About the author" section;
+  the full detail stays in BENCHMARK.md, MODEL_CARD.md and the documentation (#64).
 
 ## [0.1.0] - 2026-12-01
 

@@ -100,7 +100,7 @@ Issues 23–63: **revisión interna del Paso 13 (2026-12-01)**, hecha con tres a
 | 61 | Baja | (STAT-15) El "p = 0,000" de McNemar del combinado en el escenario I es trivial (no puede alarmar por construcción). | ABIERTO |
 | 62 | Baja | (NU-10) El quickstart y la ayuda remiten a "BENCHMARK §S9", `results/…` y "PROTOCOL_v6", que no tiene quien instala el wheel: harán falta enlaces absolutos al repositorio cuando sea público. | ABIERTO (Paso 14) |
 | 63 | Baja | (STAT-13) La copia que vieron los agentes no tenía DECISIONS.md ni el historial; en el repositorio público sí estarán. | NO SE HACE (no aplica al repositorio público) |
-| 64 | Baja | (Julián, 2026-12-10) El README no resumía en pocas líneas qué es el proyecto, cómo se ha probado y qué demuestra de su autor. Solución (documentación): secciones "At a glance" / "De un vistazo" y "About the author" / "Sobre el autor" en README.md y docs/README.es.md, con cifras de BENCHMARK.md; comprobadas con `scripts/check_readme.py`. | CERRADO |
+| 64 | Baja | (Julián, 2026-12-10) El README no resumía en pocas líneas qué es el proyecto, cómo se ha probado y qué demuestra de su autor. Solución (documentación): secciones "At a glance" / "De un vistazo" y "About the author" / "Sobre el autor" en README.md y docs/README.es.md, con cifras de BENCHMARK.md; comprobadas con `scripts/check_readme.py`. Después (misma fecha), README reescrito más corto (≈ 2960 → ≈ 955 palabras): resultados en una tabla de preguntas, límites y niveles de validación resumidos; el detalle sigue en BENCHMARK.md, MODEL_CARD.md y la documentación. | CERRADO |
 
 ## Peticiones de función (hoja de ruta; no se implementan durante la congelación)
 
