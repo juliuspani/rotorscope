@@ -5,6 +5,26 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 
 ---
 
+## 2026-12-10 · Publicación de la v0.1.0 (a petición de Julián) · **COMPLETADO**
+
+- Revisión de privacidad antes de publicar: árbol e historial sin rutas locales, correos, claves ni datos personales;
+  sin secretos ni variables en GitHub. Lo único expuesto es el commit huérfano ya decidido (usuario genérico de
+  Windows y nombre de la carpeta de notas; ningún dato personal).
+- README en/es reescrito más corto (≈ 2960 → ≈ 955 palabras), pensado también para quien evalúe al autor: pregunta
+  inicial, qué lo hace distinto, prueba en un minuto, resultados en forma de preguntas, límites, niveles de validación
+  y "Sobre el autor" (ISSUES 64). `check_readme.py` y `mkdocs build --strict` en verde.
+- Repositorio **público**, con descripción, web y temas. GitHub Pages activado (GitHub Actions):
+  https://juliuspani.github.io/rotorscope/. Comprobado sin sesión: portada, badges, imágenes, GIF, datos de ejemplo y
+  web responden 200.
+- Release **v0.1.0 publicada** (latest). Quickstart repetido con el wheel y los datos descargados de GitHub en Python
+  3.11 limpio: `Alarm: YES (conformal p-value 0.0392 …)`.
+- **CI**: `gh run list --limit 3` → CI y Docs en verde (runs 48569540127 y 48569540169, commit dd8c117).
+
+**Pendiente para Julián**: imagen social (Settings → General → Social preview); PyPI opcional (crear cuenta); post de
+LinkedIn; decisión escrita en DECISIONS.md sobre la congelación antes del Paso 15.
+
+---
+
 ## 2026-12-01/02 · Paso 14 (benchmark final, README final, release v0.1.0 preparada, presentación) · **COMPLETADO**
 
 **Informe**: explica en lenguaje sencillo el p-valor mínimo de la línea base (2·k/(n_cal + 1); 0,0392 = el aviso más
