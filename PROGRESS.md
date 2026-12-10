@@ -5,6 +5,39 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 
 ---
 
+## 2026-12-10 (2.ª parte) · v0.1.1 (correcciones) y búsqueda de datos para la v0.2 · **COMPLETADO**
+
+**Correcciones** (congelación vigente: solo arreglos, cada una con test en `tests/test_fixes_v011.py` y entrada en
+ISSUES):
+- #62: enlaces absolutos a BENCHMARK.md en la CLI, la pista del detector reducido y el pie del informe.
+- #14: README con enlaces e imágenes absolutos; `check_readme.py` lo exige y sigue comprobando los destinos.
+- #44 (en parte): `null` en vez de `NaN` en `diagnosis.json` (JSON válido) y "—" en el informe.
+- #45 (en parte): nombres de rodamiento sin distinguir mayúsculas, aviso al sobrescribir y pista sobre `--rpm`.
+- #20: sin RuntimeWarning, mismo resultado.
+- #5 y #16: docstring corregido y código muerto eliminado.
+- #15: test de `python -m rotorscope`.
+
+**Ninguna cifra cambia**: `make_benchmark --check` coincide. Versión 0.1.1 (pyproject, `__init__`, CITATION);
+CHANGELOG. Wheel probado en Python 3.11 limpio. Tag `v0.1.1` subido y release en **borrador** con wheel y sdist.
+
+**Datos para la v0.2** (`DATA_V02.md`, solo bibliografía, nada descargado ni evaluado): ningún conjunto público cumple
+todo a la vez. El mejor es **XJTU-SY**: 15 rodamientos hasta el fallo, a velocidad fija y con 25,6 kHz. Lo "sano" es
+el primer tramo de vida, y su fin hay que fijarlo en el protocolo. Juntando XJTU-SY y FEMTO (y Ferrara) salen unas 38
+unidades. Hay que comprobar Paderborn LDM 2024 y SCA.
+
+**Calidad**: ruff, mypy --strict, tests, `check_readme.py`, `make_benchmark --check` y `mkdocs build --strict` en verde.
+**CI**: `gh run list --limit 3` → CI y Docs en verde (runs 48579751468 y 48579751809, commit a4991a8).
+
+**Decisiones pendientes para Julián**
+1. Publicar la release v0.1.1. Después, cambiar el enlace del wheel del README de v0.1.0 a v0.1.1.
+2. Levantar o no la congelación (DECISIONS.md) para la v0.2.
+3. Elegir el conjunto de la v0.2: XJTU-SY solo, o XJTU-SY + FEMTO (+ Ferrara).
+
+**Siguiente paso**: Paso 15, si se levanta la congelación: verificar licencia, geometría y estructura de XJTU-SY y
+escribir PROTOCOL_v10 (regla de "fin de lo sano") antes de cargar ningún dato de test.
+
+---
+
 ## 2026-12-10 · Publicación de la v0.1.0 (a petición de Julián) · **COMPLETADO**
 
 - Revisión de privacidad antes de publicar: árbol e historial sin rutas locales, correos, claves ni datos personales;
