@@ -1,8 +1,8 @@
-<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/banner-dark.svg"><img src="docs/assets/brand/banner-light.svg" alt="Rotorscope — Rotating-machinery diagnostics that know their limits: alarms calibrated against the machine's own healthy history, physical evidence, explicit abstention." width="100%"></picture></h1>
+<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/juliuspani/rotorscope/main/docs/assets/brand/banner-dark.svg"><img src="https://raw.githubusercontent.com/juliuspani/rotorscope/main/docs/assets/brand/banner-light.svg" alt="Rotorscope — Rotating-machinery diagnostics that know their limits: alarms calibrated against the machine's own healthy history, physical evidence, explicit abstention." width="100%"></picture></h1>
 
-<p align="center"><a href="https://github.com/juliuspani/rotorscope/actions/workflows/ci.yml"><img src="https://github.com/juliuspani/rotorscope/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a> <a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.11%20%7C%203.12-blue.svg" alt="Python 3.11 | 3.12"></a></p>
+<p align="center"><a href="https://github.com/juliuspani/rotorscope/actions/workflows/ci.yml"><img src="https://github.com/juliuspani/rotorscope/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/juliuspani/rotorscope/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a> <a href="https://github.com/juliuspani/rotorscope/blob/main/pyproject.toml"><img src="https://img.shields.io/badge/python-3.11%20%7C%203.12-blue.svg" alt="Python 3.11 | 3.12"></a></p>
 
-<p align="center"><a href="https://juliuspani.github.io/rotorscope/">Docs</a> · <a href="BENCHMARK.md">Benchmark</a> · <a href="#about-the-author">About the author</a> · <a href="docs/README.es.md">Español</a></p>
+<p align="center"><a href="https://juliuspani.github.io/rotorscope/">Docs</a> · <a href="https://github.com/juliuspani/rotorscope/blob/main/BENCHMARK.md">Benchmark</a> · <a href="#about-the-author">About the author</a> · <a href="https://github.com/juliuspani/rotorscope/blob/main/docs/README.es.md">Español</a></p>
 
 **Is this machine still healthy? If not, which part is failing, and how sure are we?**
 
@@ -10,7 +10,7 @@ Rotorscope listens to a machine's vibration and answers those questions **withou
 with a stated false-alarm rate, names the failing bearing part only when the physics backs it, and otherwise says
 **"I don't know"** and why.
 
-<p align="center"><a href="docs/assets/figures/hoja-ensayo-en.svg"><img src="docs/assets/figures/hoja-ensayo-en.png" alt="Test sheet with four views: A, the HTML report (alarm yes, part: I don't know); B, IMS run to failure, similarity to the healthy machine drops below the alarm limit before the end; C, CWRU OR021 envelope spectrum with the outer-race (BPFO) peaks; D, promised versus real false alarms on 15 healthy Ottawa bearings" width="100%"></a></p>
+<p align="center"><a href="https://raw.githubusercontent.com/juliuspani/rotorscope/main/docs/assets/figures/hoja-ensayo-en.svg"><img src="https://raw.githubusercontent.com/juliuspani/rotorscope/main/docs/assets/figures/hoja-ensayo-en.png" alt="Test sheet with four views: A, the HTML report (alarm yes, part: I don't know); B, IMS run to failure, similarity to the healthy machine drops below the alarm limit before the end; C, CWRU OR021 envelope spectrum with the outer-race (BPFO) peaks; D, promised versus real false alarms on 15 healthy Ottawa bearings" width="100%"></a></p>
 
 ## Why it is different
 
@@ -21,7 +21,7 @@ with a stated false-alarm rate, names the failing bearing part only when the phy
 - 🤷 **Honest abstention.** When the evidence is weak, it says "I don't know" and gives the reason.
 - 🧪 **Tested like a study, not a demo.** Every protocol was committed to git *before* the test data were loaded.
   Confidence intervals are per machine, and the whole benchmark was re-run from a clean clone with every number
-  reproduced ([REPRO.md](REPRO.md)).
+  reproduced ([REPRO.md](https://github.com/juliuspani/rotorscope/blob/main/REPRO.md)).
 
 ## Try it in one minute
 
@@ -33,17 +33,17 @@ rotorscope fit-baseline ottawa_H_1_0.npy --fs 42000 --rpm 1819 --load 400 --asse
 rotorscope diagnose ottawa_I_1_2_2s.npy -b base --fs 42000 --rpm 1819 --load 400 --asset-id ottawa-01 --bearing 6203ZZ --bearing FAFNIR_203KD --detector rms -o diagnosis.json --html report.html
 ```
 
-<p align="center"><img src="docs/assets/demo/demo.gif" width="760"
+<p align="center"><img src="https://raw.githubusercontent.com/juliuspani/rotorscope/main/docs/assets/demo/demo.gif" width="760"
 alt="Terminal recording: fit-baseline suggests --detector rms; diagnose raises an alarm and abstains on the part"></p>
 
 Python 3.11 or 3.12, ideally in a fresh virtual environment; in Windows PowerShell, type `curl.exe` instead of
 `curl`. The install takes a few minutes. The example is a small excerpt of the Ottawa dataset
-(CC BY 4.0, [attribution](examples/data/ATTRIBUTION.md)). Your own files can be CSV, WAV, MAT or NPY, and
-[examples/](examples) has more examples.
+(CC BY 4.0, [attribution](https://github.com/juliuspani/rotorscope/blob/main/examples/data/ATTRIBUTION.md)). Your own files can be CSV, WAV, MAT or NPY, and
+[examples/](https://github.com/juliuspani/rotorscope/tree/main/examples) has more examples.
 
 ## Results
 
-Each line comes from [BENCHMARK.md](BENCHMARK.md), which a seeded script generates from `results/`.
+Each line comes from [BENCHMARK.md](https://github.com/juliuspani/rotorscope/blob/main/BENCHMARK.md), which a seeded script generates from `results/`.
 
 | question | answer |
 |---|---|
@@ -66,7 +66,7 @@ multiple-comparison caveats and how a coverage simulation led to wider, honest i
 - **Bearings only, fixed speed** (about 900–2200 rpm). Shaft, gear and electrical faults are not covered, and nor are
   variable-speed drives.
 - **Scores are not probabilities**, and it is a research tool: not for safety or critical decisions without human
-  supervision. More in the [model card](MODEL_CARD.md).
+  supervision. More in the [model card](https://github.com/juliuspani/rotorscope/blob/main/MODEL_CARD.md).
 
 ## Validation levels
 
@@ -90,17 +90,17 @@ Built by **Julián Paniagua** ([@juliuspani](https://github.com/juliuspani)). Th
 - **honesty about failure**: negative results are published, and claims stop where the data stop.
 
 Built with an AI coding assistant (Claude Code). Every protocol, threshold and decision is the author's, recorded in
-[DECISIONS.md](DECISIONS.md).
+[DECISIONS.md](https://github.com/juliuspani/rotorscope/blob/main/DECISIONS.md).
 
 **Open to roles and collaborations** in condition monitoring, signal processing and applied ML, and to pilots on real
 machines. Get in touch through [GitHub](https://github.com/juliuspani).
 
 ## More
 
-[Documentation](https://juliuspani.github.io/rotorscope/) · [Benchmark](BENCHMARK.md) · [Model card](MODEL_CARD.md) ·
-[Reproduce](REPRO.md) · [Contributing](CONTRIBUTING.md) (healthy-machine data is the most valuable contribution) ·
-[Citation](CITATION.cff) · MIT license. Data are not redistributed apart from a 2-file Ottawa excerpt; Paderborn is
-CC BY-NC 4.0 ([DATA.md](DATA.md)).
+[Documentation](https://juliuspani.github.io/rotorscope/) · [Benchmark](https://github.com/juliuspani/rotorscope/blob/main/BENCHMARK.md) · [Model card](https://github.com/juliuspani/rotorscope/blob/main/MODEL_CARD.md) ·
+[Reproduce](https://github.com/juliuspani/rotorscope/blob/main/REPRO.md) · [Contributing](https://github.com/juliuspani/rotorscope/blob/main/CONTRIBUTING.md) (healthy-machine data is the most valuable contribution) ·
+[Citation](https://github.com/juliuspani/rotorscope/blob/main/CITATION.cff) · MIT license. Data are not redistributed apart from a 2-file Ottawa excerpt; Paderborn is
+CC BY-NC 4.0 ([DATA.md](https://github.com/juliuspani/rotorscope/blob/main/DATA.md)).
 
 **Next (v0.2):** a rig with 10 or more healthy machines, shaft speed from the motor current, then industrial pilots
-and drones (the drone datasets are [audit-only for now](DATA_DRONES.md)).
+and drones (the drone datasets are [audit-only for now](https://github.com/juliuspani/rotorscope/blob/main/DATA_DRONES.md)).

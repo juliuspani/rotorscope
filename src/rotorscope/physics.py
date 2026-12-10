@@ -95,7 +95,8 @@ def evidence(env_spectrum: Array, freqs: Array, f_shaft: float, geom: BearingGeo
     (k = 1..shaft_k_max) no cuentan: el score es la media de los z de las líneas utilizables (NaN si no queda ninguna).
     Con sigma_f (regla C1 revisada, PROTOCOL_v4) el solape se decide con la tolerancia física
     tol_k = max(2·Δf_bin, 3·k·σ_f) en lugar del ±tol·f_line fijo; Δf_bin = resolución de ``freqs``.
-    Bandas laterales (se reportan, no entran en el score): BPFI ± f_eje y BSF ± FTF en el primer armónico.
+    Bandas laterales (se calculan y se guardan en `sidebands`, pero ni entran en el score ni se muestran;
+    ISSUES 5): BPFI ± f_eje y BSF ± FTF en el primer armónico.
     """
     f = defect_frequencies(geom, f_shaft)
     out: dict[str, DefectEvidence] = {}

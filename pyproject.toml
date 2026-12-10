@@ -1,6 +1,6 @@
 [project]
 name = "rotorscope"
-version = "0.1.0"
+version = "0.1.1"
 description = "Rotating-machinery vibration diagnostics: calibrated alarms, physical evidence, explicit abstention."
 readme = "README.md"
 license = "MIT"

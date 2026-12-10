@@ -74,7 +74,9 @@ def n_cal_required(detector: str, alpha: float) -> int:
     return math.floor(RECORDING_FACTOR * k / alpha + 1e-9)
 
 
-REDUCED_HINT = "with this data you can use --detector rms (limited evidence: see BENCHMARK §S9)"
+# Enlace absoluto: quien instala el wheel no tiene BENCHMARK.md (ISSUES 62).
+BENCHMARK_URL = "https://github.com/juliuspani/rotorscope/blob/main/BENCHMARK.md"
+REDUCED_HINT = f"with this data you can use --detector rms (limited evidence: see BENCHMARK §S9, {BENCHMARK_URL})"
 
 
 def reduced_hint(baseline: Baseline, detector: str, alpha: float) -> str | None:
@@ -351,6 +353,11 @@ def check_validity(baseline: Baseline, fs: float, asset_id: str | None, rpm: flo
     return Validity(status, tuple(mismatch + missing))
 
 
+def _finite(x: float) -> float | None:
+    """Un valor no finito (NaN, ±inf) se guarda como null: "NaN" no es JSON válido (ISSUES 44)."""
+    return float(x) if math.isfinite(x) else None
+
+
 # ----------------------------------------------------------------------------------------------------- diagnosis
 @dataclass
 class Diagnosis:
@@ -532,8 +539,8 @@ def diagnose(signal: Array, fs: float, baseline: Baseline, *, rpm: float | None 
             1 - ID_TOL) * ID_F_MAX_ENV:  # ISSUES 35: la línea 3× más alta cae fuera del espectro analizado
         ident.defect = ABSTAIN
         ident.reasons = [*ident.reasons, "envelope_range"]
-    evid = {g: {d: {"score": e.score, "n_usable": e.n_usable,
-                    "peaks": [[p.label, p.f_expected, p.f_found, p.z, p.usable] for p in e.peaks]}
+    evid = {g: {d: {"score": _finite(e.score), "n_usable": e.n_usable,  # ISSUES 44: NaN → null (JSON válido)
+                    "peaks": [[p.label, p.f_expected, _finite(p.f_found), _finite(p.z), p.usable] for p in e.peaks]}
                 for d, e in ev.items()} for g, ev in ev_by_geom.items()}
     f_def = {g: defect_frequencies(geo, f_hat) for g, geo in geoms.items()} if f_hat is not None else {}
     return Diagnosis(

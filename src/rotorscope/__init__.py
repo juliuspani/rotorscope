@@ -3,7 +3,7 @@
 API pública: `Baseline.fit`, `diagnose`, `Diagnosis`, `render_html`. CLI: `rotorscope --help`.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 from rotorscope.api import (  # noqa: E402
     DETECTORS,

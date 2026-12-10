@@ -13,7 +13,6 @@ ABSTAIN = "ABSTAIN"
 REASONS = ("no_alarm", "rpm_missing", "geometry_unverified", "fs_insufficient", "clipping", "weak_evidence",
            "ambiguous", "geometry_ambiguous", "shaft_harmonic_overlap", "rpm_uncertain",
            "envelope_range")
-OVERLAP_RULES = ("none", "any", "exclude")
 
 
 @dataclass(frozen=True)
@@ -94,8 +93,15 @@ def identify(evidence_by_geom: dict[str, dict[str, DefectEvidence]], geoms: dict
     return Diagnosis(next(iter(passing.values())), [], ranking)
 
 
+def _mean_ignoring_nan(values: list[float]) -> float:
+    """Como np.nanmean, pero NaN sin RuntimeWarning cuando todos son NaN (ISSUES 20)."""
+    arr = np.asarray(values, dtype=np.float64)
+    arr = arr[~np.isnan(arr)]
+    return float(arr.mean()) if arr.size else float("nan")
+
+
 def always_diagnose(evidence_by_geom: dict[str, dict[str, DefectEvidence]]) -> str:
     """Referencia sin abstención: el defecto con mayor score medio entre geometrías."""
     defects = list(next(iter(evidence_by_geom.values())))
-    mean = {d: float(np.nanmean([ev[d].score for ev in evidence_by_geom.values()])) for d in defects}
+    mean = {d: _mean_ignoring_nan([ev[d].score for ev in evidence_by_geom.values()]) for d in defects}
     return max(defects, key=lambda d: mean[d] if np.isfinite(mean[d]) else -np.inf)

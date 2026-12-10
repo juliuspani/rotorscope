@@ -10,6 +10,7 @@ from typing import Annotated
 import typer
 
 from rotorscope.api import (
+    BENCHMARK_URL,
     DETECTORS,
     Baseline,
     Diagnosis,
@@ -31,13 +32,14 @@ DETECTOR_HELP = ("Detector: combo (default; RMS + Mahalanobis + envelope-SK, PRO
                  "on 3/4 failing bearings; 0.22 false alarms per 100 h with the S5 event rule, which the CLI does not "
                  "apply), rms (IMS: warned on 4/4; Ottawa-II: as good as the combination), mahalanobis (Ottawa-I: "
                  "best AUROC 0.99), env_sk (Paderborn-A, cross-machine: AUROC 0.94 on 3 healthy bearings; weak on "
-                 "Ottawa and IMS). See BENCHMARK.md.")
+                 "Ottawa and IMS). See " + BENCHMARK_URL + ".")
 
 Fs = Annotated[float | None, typer.Option("--fs", help="Sampling rate in Hz (not needed for WAV).")]
 Channel = Annotated[int | None, typer.Option("--channel", help="Column/channel with the vibration (0 = first).")]
 Rpm = Annotated[float | None, typer.Option("--rpm", help="Measured shaft speed in rpm (tachometer).")]
 RpmNominal = Annotated[float | None, typer.Option(
-    "--rpm-nominal", help="EXPERIMENTAL (validated only on CWRU; on other rigs it often failed, see BENCHMARK §S7). "
+    "--rpm-nominal", help="EXPERIMENTAL (validated only on CWRU; on other rigs it often failed, see BENCHMARK §S7, "
+                          + BENCHMARK_URL + "). "
                           "Nameplate or drive set-point speed in rpm. Without --rpm, the real speed is estimated from "
                           "the vibration within ±5 % of it. With neither, the part is not identified.")]
 Load = Annotated[float | None, typer.Option("--load", help="Load (any unit, the same as the baseline).")]
@@ -67,8 +69,9 @@ def bearing_from(spec: str) -> BearingGeometry:
     """Nombre del catálogo o fichero JSON {name, n_balls, d_ball, d_pitch, contact_angle_deg, source, verified}.
     Sin `source` la geometría queda verified=false (regla 6) y la identificación se abstiene."""
     cat = catalog()
-    if spec in cat:
-        return cat[spec]
+    by_name = {k.casefold(): v for k, v in cat.items()}  # ISSUES 45: sin distinguir mayúsculas
+    if spec.casefold() in by_name:
+        return by_name[spec.casefold()]
     p = Path(spec)
     if not p.exists():
         raise RotorscopeError(f"--bearing '{spec}' is neither in the catalogue ({', '.join(cat)}) nor a JSON file. "
@@ -121,6 +124,7 @@ def fit_baseline(
         assert rate is not None
         bl = Baseline.fit(sigs, rate, rpm=rpm, load=load, asset_id=asset_id, win_s=cfg.window_s,
                           interference=[_band(b) for b in exclude_band or []])
+        _warn_overwrite(out.with_suffix(".npz"), out.with_suffix(".json"))
         npz, js = bl.save(out)
     except RotorscopeError as e:
         raise _fail(e) from None
@@ -166,6 +170,7 @@ def diagnose_cmd(
         d = diagnose(x, rate, bl, rpm=rpm, load=load, asset_id=asset_id, bearing=geoms or None,
                      detector=detector or cfg.detector, alpha=alpha if alpha is not None else cfg.alpha,
                      z_min=cfg.z_min, m_min=cfg.m_min, rpm_nominal=rpm_nominal)
+        _warn_overwrite(out, *([html] if html is not None else []))
         d.to_json(out)
         if html is not None:
             _write_report(d, html, lang)
@@ -177,16 +182,26 @@ def diagnose_cmd(
                f"detector {d.detector}) · state: {state} · validity: {d.validity}")
     if "single_detector" in d.warnings:
         typer.echo(f"Reduced detector ({d.detector}): limited evidence — 8 s of healthy signal were enough only on one "
-                   "rig (Ottawa, 0 of 15 false alarms; does not rule out up to 22 %). See BENCHMARK §S9.")
+                   "rig (Ottawa, 0 of 15 false alarms; does not rule out up to 22 %). "
+                   f"See BENCHMARK §S9: {BENCHMARK_URL}")
     if d.measurement.get("rpm_estimated") is not None:
         m = d.measurement
         typer.echo(f"Estimated speed: {m['rpm_estimated']:.1f} ± {m['rpm_estimated_sigma']:.1f} rpm "
                    f"(from the nominal {m['rpm_nominal']:g} rpm)")
         typer.echo("EXPERIMENTAL: speed estimated from the nominal — validated only on CWRU; on other rigs it often "
-                   "failed (see BENCHMARK §S7).")
+                   f"failed (see BENCHMARK §S7: {BENCHMARK_URL}).")
     if "cross_machine" in d.warnings:
         typer.echo("WARNING: cross-machine mode: not validated (" + ", ".join(d.validity_issues) + ")")
+        if "speed_outside" in d.validity_issues:
+            typer.echo("If this is the same machine, check --rpm: it is outside the baseline's speed range.")
     typer.echo(f"→ {out}" + (f" + {html}" if html is not None else ""))
+
+
+def _warn_overwrite(*paths: Path) -> None:
+    """ISSUES 45: `-o` sobrescribe; se avisa (en stderr) en lugar de hacerlo en silencio."""
+    for p in paths:
+        if p.exists():
+            typer.echo(f"Note: overwriting {p}", err=True)
 
 
 def _write_report(d: Diagnosis, out: Path, lang: str) -> None:
@@ -207,6 +222,7 @@ def report_cmd(
     try:
         if not diagnosis.exists():
             raise RotorscopeError(f"'{diagnosis}' does not exist: create it with `rotorscope diagnose`.")
+        _warn_overwrite(out)
         _write_report(Diagnosis.from_json(diagnosis), out, lang)
     except RotorscopeError as e:
         raise _fail(e) from None

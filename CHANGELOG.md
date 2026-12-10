@@ -6,6 +6,25 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-10
+
+Fixes only (feature freeze). No benchmark number changes.
+
+### Fixed
+- Links to the benchmark in the CLI messages, the reduced-detector hint and the HTML report footer are now absolute,
+  so they work for people who installed the wheel (#62).
+- README links and images are absolute, so they also render outside GitHub (e.g. on PyPI); `scripts/check_readme.py`
+  enforces it and still checks that the targets exist (#14).
+- `diagnosis.json` stores missing evidence values as `null` instead of `NaN` (which is not valid JSON), and the report
+  shows "—" instead of "nan" (#44, in part).
+- Bearing names in `--bearing` are case-insensitive; `-o`/`--html` say when they overwrite a file; a speed outside the
+  baseline's range suggests checking `--rpm` (#45, in part).
+- No more `RuntimeWarning: Mean of empty slice` from the identification reference (#20).
+- Dead code removed and a misleading docstring fixed (#5, #16); test for `python -m rotorscope` (#15).
+
+### Added
+- `DATA_V02.md`: search for public datasets with many healthy units, for v0.2 (literature only, nothing evaluated).
+
 ### Changed
 - README (English and Spanish) rewritten shorter (about a third of the length), with an "About the author" section;
   the full detail stays in BENCHMARK.md, MODEL_CARD.md and the documentation (#64).
@@ -69,5 +88,6 @@ First public release. Feature freeze since 2026-11-26: only fixes after that dat
 ### Removed
 - `REVIEWER_PACKAGE.md`, replaced by "How to review / report issues" in `CONTRIBUTING.md`.
 
-[Unreleased]: https://github.com/juliuspani/rotorscope/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/juliuspani/rotorscope/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/juliuspani/rotorscope/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/juliuspani/rotorscope/releases/tag/v0.1.0

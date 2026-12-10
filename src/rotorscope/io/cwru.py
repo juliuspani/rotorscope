@@ -17,7 +17,6 @@ from rotorscope.io import Recording
 from rotorscope.physics import BearingGeometry
 
 FS = 12000.0
-NORMAL_FS = 48000.0
 NOMINAL_RPM = {0: 1797.0, 1: 1772.0, 2: 1750.0, 3: 1730.0}  # CWRU, tabla de cargas del motor
 FILES: dict[str, list[int]] = {
     "normal": [97, 98, 99, 100],

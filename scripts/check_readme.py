@@ -29,14 +29,34 @@ def prose(text: str) -> str:
     return re.sub(r"\]\([^)]*\)|(?:src|srcset|href)=\"[^\"]*\"", "", text)  # el texto alternativo sí se comprueba
 
 
+REPO_BLOB = "https://github.com/juliuspani/rotorscope/blob/main/"
+REPO_PREFIXES = (REPO_BLOB, "https://github.com/juliuspani/rotorscope/tree/main/",
+                 "https://raw.githubusercontent.com/juliuspani/rotorscope/main/")
+
+
+def repo_path(target: str) -> Path | None:
+    """Fichero local al que apunta un enlace absoluto a este repositorio (rama main), o None si no lo es (ISSUES 14)."""
+    for prefix in REPO_PREFIXES:
+        if target.startswith(prefix):
+            return ROOT / target[len(prefix):]
+    return None
+
+
 def main() -> None:
     bench = set(NUM.findall((ROOT / "BENCHMARK.md").read_text(encoding="utf-8")))  # números exactos, no subcadenas
     errors: list[str] = []
     for f in FILES:
         text = f.read_text(encoding="utf-8")
         for target in LINK.findall(text):
+            own = repo_path(target)
+            if own is not None:
+                if not own.exists():
+                    errors.append(f"{f.name}: enlace o imagen rota → {target}")
+                continue
             if target.startswith(("http://", "https://", "mailto:")):
                 continue
+            if f == ROOT / "README.md":  # es la descripción del paquete: en PyPI un enlace relativo no funciona
+                errors.append(f"{f.name}: enlace relativo (en PyPI no funciona; usa {REPO_BLOB}…) → {target}")
             if not (f.parent / target).resolve().exists():
                 errors.append(f"{f.name}: enlace o imagen rota → {target}")
         imgs = [(re.search(r'alt="([^"]*)"', tag), re.search(r'src="([^"]+)"', tag)) for tag in IMG.findall(text)]
@@ -46,8 +66,10 @@ def main() -> None:
             path = src.group(2 if src.re is MD_IMG else 1) if src is not None else ""
             if not alt_txt.strip():
                 errors.append(f"{f.name}: imagen sin texto alternativo → {path or '?'}")
-            local = f.parent / path
-            if path and not path.startswith("http") and local.exists() and local.suffix.lower() != ".gif":
+            own = repo_path(path)
+            local = own if own is not None else f.parent / path
+            if path and (own is not None or not path.startswith("http")) and local.exists() \
+                    and local.suffix.lower() != ".gif":
                 kb = local.stat().st_size / 1024
                 if kb >= MAX_IMG_KB:
                     errors.append(f"{f.name}: imagen de {kb:.0f} KB (≥ {MAX_IMG_KB} KB) → {path}")

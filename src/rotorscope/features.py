@@ -21,10 +21,6 @@ N_HARMONICS = 5
 HARMONIC_TOL_HZ = 5.0
 
 SOURCE_FS = 12000.0  # referencia "source-only": se entrena en CWRU (12 kHz); Ottawa se remuestrea a 12 kHz
-TIME_FEATURES = ["max", "min", "mean", "std", "rms", "skew", "kurtosis", "crest", "form"]
-
-FEATURE_NAMES = ["log_rms_rel", "log_kurtosis", "log_crest", "max_spectral_kurtosis", "log_env_energy_sel",
-                 "log_harmonic_fraction"]
 
 
 @dataclass
@@ -38,7 +34,8 @@ class WindowStats:
     band_env: Array
     harmonic_fraction: Array
     env_fixed: Array
-    tf9: Array  # (n, 9) features temporales de la referencia source-only (TIME_FEATURES), a 12 kHz
+    tf9: Array  # (n, 9) features temporales de la referencia source-only, a 12 kHz:
+    # max, min, mean, std, rms, skew, kurtosis, crest, form
     src_score: Array  # score source-only = 1 − P(normal) del XGBoost entrenado en CWRU (0 si no hay modelo)
 
 
@@ -125,7 +122,8 @@ def concat(parts: list[WindowStats]) -> WindowStats:
 
 
 def protocol_features(s: WindowStats, rms_ref: float, band: int) -> Array:
-    """Matriz (n, 6) de features adimensionales; columnas en FEATURE_NAMES."""
+    """Matriz (n, 6) de features adimensionales: log_rms_rel, log_kurtosis, log_crest, max_spectral_kurtosis,
+    log_env_energy_sel y log_harmonic_fraction."""
     eps = 1e-12
     return np.column_stack([
         np.log(s.rms / rms_ref),
