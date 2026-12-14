@@ -24,6 +24,9 @@ verificarlo en la fuente antes de escribir un protocolo.
 | KAIST, HUST, Ottawa UOEMD, MAFAULDA, MFPT, SEU, JNU, DIRG, UNSW | 1–5 | 5–120 s | 12,8–97 kHz | varía | varía | varía | no sirve (pocas unidades) |
 | CARE to Compare, MIMII / DCASE | muchas | SCADA cada 10 min o sonido a 16 kHz | — | — | no | CC BY(-SA/-NC-SA) | no sirve (no es vibración) |
 
+**Decisión de Julián (2026-12-14, DECISIONS.md):** la v0.2 queda aplazada hasta después de sergeant y de los
+exámenes de enero. Si se retoma, se empieza solo con XJTU-SY, y FEMTO y Ferrara se valoran después.
+
 **Propuesta para la v0.2** (decide Julián; nada de esto está evaluado):
 1. **XJTU-SY**: el primer tramo de cada rodamiento sirve de línea base y el siguiente tramo sano, de test. Antes de
    mirar el test hay que fijar en PROTOCOL_vN una regla objetiva de "fin de lo sano", por ejemplo un instante de

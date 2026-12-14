@@ -350,6 +350,8 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
   desarrollarlo y evaluarlo con su propio protocolo.
 - **Cuántos minutos de datos sanos necesita una máquina nueva** para que las alarmas sean fiables (curva de FPR y
   detección frente a la duración de la línea base, con la regla 10 de validez de falsas alarmas).
+- **Aplazada (decisión de Julián, 2026-12-14)**: no se empieza hasta después de sergeant y de los exámenes de enero;
+  datos: primero solo XJTU-SY (ver la decisión de esa fecha y `DATA_V02.md`).
 - **Banco con ≥ 10 máquinas sanas y grabaciones largas** (decisión de Julián tras S9): para medir de verdad el
   arranque en frío con el detector combinado (necesita ≥ 24 s sanos) y la curva de falsas alarmas frente a la
   duración de la línea base con potencia suficiente.
@@ -443,3 +445,10 @@ Registro de decisiones con fecha y motivo. Los hashes de los protocolos congelad
 - **Rama `paso7-borrador`**: archivada como la etiqueta anotada `archive/paso7-blind-speed` (→ `64d69b4`); rama local
   y remota borradas.
 - **Historial**: no se hace nada en GitHub; decisión anotada fuera del repositorio.
+
+### 2026-12-14 · Fin de la etapa v0.1 (decisión de Julián)
+- **La congelación se mantiene.** La **v0.1.1 es la versión final de esta etapa**.
+- **La v0.2 queda aplazada** hasta después de sergeant y de los exámenes de enero.
+- Si se retoma, se empezará **solo con XJTU-SY** (`DATA_V02.md`), y se valorará añadir FEMTO y Ferrara después. Antes
+  de cargar datos de test habrá que verificar en la fuente su licencia, geometría y estructura, y guardar el protocolo
+  (con la regla de "fin de lo sano") en git.

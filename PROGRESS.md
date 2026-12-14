@@ -5,6 +5,24 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 
 ---
 
+## 2026-12-14 (2.ª parte) · Cierre de la etapa v0.1 · **COMPLETADO**
+
+- **Decisión de Julián** (registrada en DECISIONS.md, 2026-12-14):
+  - la congelación se mantiene;
+  - la **v0.1.1 es la versión final de esta etapa**;
+  - la v0.2 queda aplazada hasta después de sergeant y de los exámenes de enero;
+  - si se retoma, se empieza solo con XJTU-SY, y FEMTO y Ferrara se valoran después.
+- DATA_V02.md y el ROADMAP de DECISIONS.md lo anotan. No se ha cambiado código ni resultados.
+
+**Pendiente para Julián**: nada en esta etapa.
+
+**Siguiente paso** (cuando Julián lo retome, después de enero):
+1. Levantar la congelación por escrito en DECISIONS.md.
+2. Verificar en la fuente la licencia, la geometría y la estructura de XJTU-SY.
+3. Guardar en git PROTOCOL_v10, con la regla de "fin de lo sano", antes de cargar datos de test.
+
+---
+
 ## 2026-12-14 · v0.1.1 publicada (a petición de Julián) · **COMPLETADO**
 
 - Release v0.1.1 publicada y marcada como "latest"; el wheel se descarga sin sesión.
