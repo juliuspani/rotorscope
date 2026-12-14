@@ -26,8 +26,8 @@ dice **"no lo sé"** y explica por qué.
 ## Pruébalo en un minuto
 
 ```bash
-pip install https://github.com/juliuspani/rotorscope/releases/download/v0.1.0/rotorscope-0.1.0-py3-none-any.whl
-curl -LO https://raw.githubusercontent.com/juliuspani/rotorscope/v0.1.0/examples/data/ottawa_H_1_0.npy -LO https://raw.githubusercontent.com/juliuspani/rotorscope/v0.1.0/examples/data/ottawa_I_1_2_2s.npy
+pip install https://github.com/juliuspani/rotorscope/releases/download/v0.1.1/rotorscope-0.1.1-py3-none-any.whl
+curl -LO https://raw.githubusercontent.com/juliuspani/rotorscope/v0.1.1/examples/data/ottawa_H_1_0.npy -LO https://raw.githubusercontent.com/juliuspani/rotorscope/v0.1.1/examples/data/ottawa_I_1_2_2s.npy
 
 rotorscope fit-baseline ottawa_H_1_0.npy --fs 42000 --rpm 1819 --load 400 --asset-id ottawa-01 -o base
 rotorscope diagnose ottawa_I_1_2_2s.npy -b base --fs 42000 --rpm 1819 --load 400 --asset-id ottawa-01 --bearing 6203ZZ --bearing FAFNIR_203KD --detector rms -o diagnosis.json --html report.html --lang es

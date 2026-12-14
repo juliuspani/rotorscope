@@ -5,6 +5,19 @@ resultados (ruta a results/) · decisiones pendientes para Julián · siguiente 
 
 ---
 
+## 2026-12-14 · v0.1.1 publicada (a petición de Julián) · **COMPLETADO**
+
+- Release v0.1.1 publicada y marcada como "latest"; el wheel se descarga sin sesión.
+- README y README.es instalan desde v0.1.1 (wheel y datos de ejemplo del tag v0.1.1).
+- Quickstart repetido con lo publicado, en Python 3.11 limpio: versión 0.1.1, `Alarm: YES (conformal p-value
+  0.0392 …)`, igual que la v0.1.0.
+- **CI**: ver el commit de esta entrada en `gh run list --limit 3`.
+
+**Pendiente para Julián**: decidir en DECISIONS.md si se levanta la congelación para la v0.2 y qué datos usar
+(`DATA_V02.md`: XJTU-SY solo o XJTU-SY + FEMTO + Ferrara).
+
+---
+
 ## 2026-12-10 (2.ª parte) · v0.1.1 (correcciones) y búsqueda de datos para la v0.2 · **COMPLETADO**
 
 **Correcciones** (congelación vigente: solo arreglos, cada una con test en `tests/test_fixes_v011.py` y entrada en
