@@ -20,7 +20,10 @@ dice **"no lo sé"** y explica por qué.
 |---|---|---|
 | falsas alarmas en 15 rodamientos sanos, frente a un 5 % prometido ([comprobar](../BENCHMARK.md#regla-vigente-con-el-ic-de-protocol_v9-falsas-alarmas)) | rodamientos con fallo vistos en estado "fallo", banco de Ottawa ([comprobar](../BENCHMARK.md#intra-unidad-escenario-i-calibrado-con-el-mismo-rodamiento-sano)) | aviso antes del fallo en el ensayo hasta el fallo más claro, IMS ([comprobar](../BENCHMARK.md#ims-ensayos-hasta-el-fallo-paso-5)) |
 
-## Pruébalo en un minuto
+## Pruébalo en 1 minuto
+
+Necesitas Python 3.11 o 3.12, mejor en un entorno virtual nuevo. En PowerShell de Windows, escribe `curl.exe` en vez de
+`curl`. La instalación tarda unos minutos; el ejemplo en sí, unos segundos.
 
 ```bash
 pip install https://github.com/juliuspani/rotorscope/releases/download/v0.1.1/rotorscope-0.1.1-py3-none-any.whl
@@ -43,8 +46,7 @@ Alarm: YES (conformal p-value 0.0392, α = 0.05, detector rms) · state: I don't
 
 La respuesta completa está en `diagnosis.json` y, para personas, en `report.html`.
 
-Necesitas Python 3.11 o 3.12, mejor en un entorno virtual nuevo. En PowerShell de Windows, escribe `curl.exe` en vez de
-`curl`. La instalación tarda unos minutos. El ejemplo es un recorte del conjunto de Ottawa
+El ejemplo es un recorte del conjunto de Ottawa
 (CC BY 4.0, [atribución](../examples/data/ATTRIBUTION.md)). Puedes usar tus propios ficheros en CSV, WAV, MAT o NPY, y
 hay más ejemplos en [examples/](../examples).
 
@@ -69,10 +71,10 @@ corchetes son intervalos de confianza del 95 % calculados por máquina.
 
 | pregunta | respuesta | comprobar |
 |---|---|---|
-| Falsas alarmas en rodamientos sanos (Ottawa, 15 máquinas, α = 5 %) | **2,7 %** [0,0; 29,2], compatible con lo prometido | [BENCHMARK](../BENCHMARK.md#regla-vigente-con-el-ic-de-protocol_v9-falsas-alarmas) |
+| Falsas alarmas en rodamientos sanos (Ottawa, 15 máquinas, α = 5 %, detector Mahalanobis) | **2,7 %** [0,0; 29,2], compatible con lo prometido | [BENCHMARK](../BENCHMARK.md#regla-vigente-con-el-ic-de-protocol_v9-falsas-alarmas) |
 | Una máquina nueva con solo 8 s de datos sanos (Ottawa) | **0/15** falsas alarmas, IC [0,0; 21,8] % | [BENCHMARK](../BENCHMARK.md#cuántos-datos-sanos-necesita-una-máquina-nueva-paso-9) |
-| ¿Ve el fallo? (Ottawa) | el estado "fallo" en **15/15** rodamientos | [BENCHMARK](../BENCHMARK.md#intra-unidad-escenario-i-calibrado-con-el-mismo-rodamiento-sano) |
-| Aviso anticipado (IMS, ensayos hasta el fallo) | 3 de 4 rodamientos que fallan, con **79,0 h** y **74,7 h** de antelación en los casos claros | [BENCHMARK](../BENCHMARK.md#ims-ensayos-hasta-el-fallo-paso-5) |
+| ¿Ve el fallo? (Ottawa, detector Mahalanobis) | el estado "fallo" en **15/15** rodamientos | [BENCHMARK](../BENCHMARK.md#intra-unidad-escenario-i-calibrado-con-el-mismo-rodamiento-sano) |
+| Aviso anticipado (IMS, ensayos hasta el fallo, detector combinado RMS + Mahalanobis + envolvente) | 3 de 4 rodamientos que fallan, con **79,0 h** y **74,7 h** de antelación en los casos claros | [BENCHMARK](../BENCHMARK.md#ims-ensayos-hasta-el-fallo-paso-5) |
 | Nombrar la pieza (Ottawa) | contesta en 0,33 [0,13; 0,53] de los fallos y acierta en 0,60 [0,00; 0,91] de esos | [BENCHMARK](../BENCHMARK.md#identificación-tipo-de-defecto) |
 | Calibrado con *otras* máquinas (Paderborn) | **falla**: 98,3 % de falsas alarmas, así que no se recomienda | [BENCHMARK](../BENCHMARK.md#regla-vigente-con-el-ic-de-protocol_v9-falsas-alarmas) |
 
@@ -107,7 +109,8 @@ está en [REPRO.md](../REPRO.md) (en inglés).
 
 ## Estado
 
-**v0.1.1**, con las funciones congeladas: solo correcciones (de errores, mensajes, documentación, empaquetado y tests).
+**v0.1.1**, la versión final de esta etapa, con las funciones congeladas: solo correcciones (de errores, mensajes,
+documentación, empaquetado y tests).
 
 | nivel de validación | estado |
 |---|---|
@@ -118,7 +121,8 @@ está en [REPRO.md](../REPRO.md) (en inglés).
 **Todavía no se puede certificar el "cumple".** Harían falta unas 40 máquinas sanas, y el mayor banco público tiene 15.
 El veredicto honesto es "compatible con lo prometido".
 
-**Lo siguiente (v0.2):** un banco con 10 o más máquinas sanas y la velocidad del eje a partir de la corriente del
+**Lo siguiente (v0.2), aplazado hasta después de enero de 2027;** si se retoma, empieza solo con el conjunto
+XJTU-SY ([DATA_V02.md](../DATA_V02.md)). El plan más amplio: un banco con 10 o más máquinas sanas y la velocidad del eje a partir de la corriente del
 motor. Después, pilotos industriales y drones (los conjuntos de datos de drones solo están [auditados por
 ahora](../DATA_DRONES.md)).
 

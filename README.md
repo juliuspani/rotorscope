@@ -20,7 +20,10 @@ with a stated false-alarm rate, names the failing bearing part only when the phy
 |---|---|---|
 | false alarms on 15 healthy bearings, against a promised 5 % ([check](https://github.com/juliuspani/rotorscope/blob/main/BENCHMARK.md#regla-vigente-con-el-ic-de-protocol_v9-falsas-alarmas)) | faulty bearings seen in the "faulty" state, Ottawa rig ([check](https://github.com/juliuspani/rotorscope/blob/main/BENCHMARK.md#intra-unidad-escenario-i-calibrado-con-el-mismo-rodamiento-sano)) | warning ahead of failure in the clearest run-to-failure test, IMS ([check](https://github.com/juliuspani/rotorscope/blob/main/BENCHMARK.md#ims-ensayos-hasta-el-fallo-paso-5)) |
 
-## Try it in one minute
+## Try it in 1 minute
+
+You need Python 3.11 or 3.12, ideally in a fresh virtual environment; in Windows PowerShell, type `curl.exe` instead
+of `curl`. The install takes a few minutes; the example itself, a few seconds.
 
 ```bash
 pip install https://github.com/juliuspani/rotorscope/releases/download/v0.1.1/rotorscope-0.1.1-py3-none-any.whl
@@ -42,8 +45,7 @@ Alarm: YES (conformal p-value 0.0392, α = 0.05, detector rms) · state: I don't
 
 The full answer is in `diagnosis.json` and, for people, in `report.html`.
 
-Python 3.11 or 3.12, ideally in a fresh virtual environment; in Windows PowerShell, type `curl.exe` instead of
-`curl`. The install takes a few minutes. The example is a small excerpt of the Ottawa dataset
+The example is a small excerpt of the Ottawa dataset
 (CC BY 4.0, [attribution](https://github.com/juliuspani/rotorscope/blob/main/examples/data/ATTRIBUTION.md)). Your own files can be CSV, WAV, MAT or NPY, and
 [examples/](https://github.com/juliuspani/rotorscope/tree/main/examples) has more examples.
 
@@ -67,10 +69,10 @@ Each line comes from [BENCHMARK.md](https://github.com/juliuspani/rotorscope/blo
 
 | question | answer | check |
 |---|---|---|
-| False alarms on healthy bearings (Ottawa, 15 machines, α = 5 %) | **2.7 %** [0.0; 29.2], compatible with the promise | [BENCHMARK](https://github.com/juliuspani/rotorscope/blob/main/BENCHMARK.md#regla-vigente-con-el-ic-de-protocol_v9-falsas-alarmas) |
+| False alarms on healthy bearings (Ottawa, 15 machines, α = 5 %, Mahalanobis detector) | **2.7 %** [0.0; 29.2], compatible with the promise | [BENCHMARK](https://github.com/juliuspani/rotorscope/blob/main/BENCHMARK.md#regla-vigente-con-el-ic-de-protocol_v9-falsas-alarmas) |
 | A new machine with only 8 s of healthy data (Ottawa) | **0/15** false alarms, CI [0.0; 21.8] % | [BENCHMARK](https://github.com/juliuspani/rotorscope/blob/main/BENCHMARK.md#cuántos-datos-sanos-necesita-una-máquina-nueva-paso-9) |
-| Does it see the fault? (Ottawa) | the "faulty" state in **15/15** bearings | [BENCHMARK](https://github.com/juliuspani/rotorscope/blob/main/BENCHMARK.md#intra-unidad-escenario-i-calibrado-con-el-mismo-rodamiento-sano) |
-| Early warning (IMS run-to-failure tests) | 3 of 4 failing bearings, **79.0 h** and **74.7 h** ahead in the clear cases | [BENCHMARK](https://github.com/juliuspani/rotorscope/blob/main/BENCHMARK.md#ims-ensayos-hasta-el-fallo-paso-5) |
+| Does it see the fault? (Ottawa, Mahalanobis detector) | the "faulty" state in **15/15** bearings | [BENCHMARK](https://github.com/juliuspani/rotorscope/blob/main/BENCHMARK.md#intra-unidad-escenario-i-calibrado-con-el-mismo-rodamiento-sano) |
+| Early warning (IMS run-to-failure tests, combined RMS + Mahalanobis + envelope detector) | 3 of 4 failing bearings, **79.0 h** and **74.7 h** ahead in the clear cases | [BENCHMARK](https://github.com/juliuspani/rotorscope/blob/main/BENCHMARK.md#ims-ensayos-hasta-el-fallo-paso-5) |
 | Naming the part (Ottawa) | answers for 0.33 [0.13; 0.53] of faults, right in 0.60 [0.00; 0.91] of those | [BENCHMARK](https://github.com/juliuspani/rotorscope/blob/main/BENCHMARK.md#identificación-tipo-de-defecto) |
 | Calibrated on *other* machines (Paderborn) | **fails**: 98.3 % false alarms, so it is not recommended | [BENCHMARK](https://github.com/juliuspani/rotorscope/blob/main/BENCHMARK.md#regla-vigente-con-el-ic-de-protocol_v9-falsas-alarmas) |
 
@@ -104,7 +106,8 @@ step, is in [REPRO.md](https://github.com/juliuspani/rotorscope/blob/main/REPRO.
 
 ## Status
 
-**v0.1.1**, feature-frozen: only fixes (errors, messages, documentation, packaging and tests).
+**v0.1.1**, the final version of this stage, feature-frozen: only fixes (errors, messages, documentation, packaging
+and tests).
 
 | validation level | status |
 |---|---|
@@ -115,7 +118,8 @@ step, is in [REPRO.md](https://github.com/juliuspani/rotorscope/blob/main/REPRO.
 **"Meets" cannot be certified yet.** That would take about 40 healthy machines, and the largest public rig has 15. The
 honest verdict is "compatible with the promise".
 
-**Next (v0.2):** a rig with 10 or more healthy machines, shaft speed from the motor current, then industrial pilots
+**Next (v0.2), postponed until after January 2027;** if resumed, it starts with the XJTU-SY dataset only
+([DATA_V02.md](https://github.com/juliuspani/rotorscope/blob/main/DATA_V02.md)). The wider plan: a rig with 10 or more healthy machines, shaft speed from the motor current, then industrial pilots
 and drones (the drone datasets are [audit-only for now](https://github.com/juliuspani/rotorscope/blob/main/DATA_DRONES.md)).
 
 ## License and contact
