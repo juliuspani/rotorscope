@@ -1,6 +1,6 @@
 <p align="right"><b>English</b> · <a href="https://github.com/juliuspani/rotorscope/blob/main/docs/README.es.md">Español</a></p>
 
-<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/juliuspani/rotorscope/main/docs/assets/brand/banner-dark.svg"><img src="https://raw.githubusercontent.com/juliuspani/rotorscope/main/docs/assets/brand/banner-light.svg" alt="Rotorscope — Rotating-machinery diagnostics that know their limits: alarms calibrated against the machine's own healthy history, physical evidence, explicit abstention." width="100%"></picture></h1>
+<h1 align="center"><img src="https://raw.githubusercontent.com/juliuspani/rotorscope/main/docs/assets/brand/cover-en.png" alt="Rotorscope: vibration diagnostics for rotating machinery. Envelope spectra of real bearings (CWRU, Ottawa), with the fault peaks in amber." width="100%"></h1>
 
 <p align="center"><a href="https://github.com/juliuspani/rotorscope/actions/workflows/ci.yml"><img src="https://github.com/juliuspani/rotorscope/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/juliuspani/rotorscope/releases/tag/v0.1.1"><img src="https://img.shields.io/badge/release-v0.1.1-blue.svg" alt="Release v0.1.1"></a> <a href="https://github.com/juliuspani/rotorscope/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a></p>
 

@@ -1,6 +1,6 @@
 <p align="right"><a href="../README.md">English</a> · <b>Español</b></p>
 
-<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/brand/banner-dark.svg"><img src="assets/brand/banner-light.svg" alt="Rotorscope — Diagnóstico de maquinaria rotativa que conoce sus límites: alarmas calibradas con la historia sana de la propia máquina, evidencia física y abstención explícita." width="100%"></picture></h1>
+<h1 align="center"><img src="assets/brand/cover-es.png" alt="Rotorscope: diagnóstico por vibraciones para maquinaria rotativa. Espectros de envolvente de rodamientos reales (CWRU, Ottawa), con los picos de fallo en ámbar." width="100%"></h1>
 
 <p align="center"><a href="https://github.com/juliuspani/rotorscope/actions/workflows/ci.yml"><img src="https://github.com/juliuspani/rotorscope/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/juliuspani/rotorscope/releases/tag/v0.1.1"><img src="https://img.shields.io/badge/release-v0.1.1-blue.svg" alt="Versión v0.1.1"></a> <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="Licencia: MIT"></a></p>
 
