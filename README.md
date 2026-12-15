@@ -10,7 +10,7 @@
 
 Rotorscope listens to a machine's vibration and answers those questions **without overselling**. It raises an alarm
 with a stated false-alarm rate, names the failing bearing part only when the physics backs it, and otherwise says
-**"I don't know"** and why.
+**“I don't know”** and why.
 
 <p align="center"><a href="https://raw.githubusercontent.com/juliuspani/rotorscope/main/docs/assets/figures/hoja-ensayo-en.svg"><img src="https://raw.githubusercontent.com/juliuspani/rotorscope/main/docs/assets/figures/hoja-ensayo-en.png" alt="Test sheet with four views: A, the HTML report (alarm yes, part: I don't know); B, IMS run to failure, similarity to the healthy machine drops below the alarm limit before the end; C, CWRU OR021 envelope spectrum with the outer-race (BPFO) peaks; D, promised versus real false alarms on 15 healthy Ottawa bearings" width="100%"></a></p>
 
@@ -18,7 +18,7 @@ with a stated false-alarm rate, names the failing bearing part only when the phy
 
 | **2.7 %** | **15/15** | **79.0 h** |
 |---|---|---|
-| false alarms on 15 healthy bearings, against a promised 5 % ([check](https://github.com/juliuspani/rotorscope/blob/main/BENCHMARK.md#regla-vigente-con-el-ic-de-protocol_v9-falsas-alarmas)) | faulty bearings seen in the "faulty" state, Ottawa rig ([check](https://github.com/juliuspani/rotorscope/blob/main/BENCHMARK.md#intra-unidad-escenario-i-calibrado-con-el-mismo-rodamiento-sano)) | warning ahead of failure in the clearest run-to-failure test, IMS ([check](https://github.com/juliuspani/rotorscope/blob/main/BENCHMARK.md#ims-ensayos-hasta-el-fallo-paso-5)) |
+| false alarms on 15 healthy bearings, against a promised 5 % ([check](https://github.com/juliuspani/rotorscope/blob/main/BENCHMARK.md#regla-vigente-con-el-ic-de-protocol_v9-falsas-alarmas)) | faulty bearings seen in the “faulty” state, Ottawa rig ([check](https://github.com/juliuspani/rotorscope/blob/main/BENCHMARK.md#intra-unidad-escenario-i-calibrado-con-el-mismo-rodamiento-sano)) | warning ahead of failure in the clearest run-to-failure test, IMS ([check](https://github.com/juliuspani/rotorscope/blob/main/BENCHMARK.md#ims-ensayos-hasta-el-fallo-paso-5)) |
 
 ## Try it in 1 minute
 
@@ -37,7 +37,7 @@ rotorscope diagnose ottawa_I_1_2_2s.npy -b base --fs 42000 --rpm 1819 --load 400
 alt="Terminal recording: fit-baseline suggests --detector rms; diagnose raises an alarm and abstains on the part"></p>
 
 What you should see: `fit-baseline` says the default detector cannot alarm with so little healthy data and suggests
-`--detector rms`; `diagnose` then raises an **alarm** and answers **"I don't know"** for the part, with its reasons:
+`--detector rms`; `diagnose` then raises an **alarm** and answers **“I don't know”** for the part, with its reasons:
 
 ```text
 Alarm: YES (conformal p-value 0.0392, α = 0.05, detector rms) · state: I don't know (shaft_harmonic_overlap, weak_evidence) · validity: verified
@@ -57,7 +57,7 @@ The example is a small excerpt of the Ottawa dataset
 - 🔬 **Evidence, not guesses.** A fault is named only if its frequencies (BPFO, BPFI, BSF, FTF: the characteristic
   rates of a defect on the outer race, the inner race, the rolling elements and the cage) stand out in the envelope spectrum (the
   spectrum of the impacts, not of the raw vibration), and only with a bearing geometry that has a cited source.
-- 🤷 **Honest abstention.** When the evidence is weak, it says "I don't know" and gives the reason.
+- 🤷 **Honest abstention.** When the evidence is weak, it says “I don't know” and gives the reason.
 - 🧪 **Tested like a study, not a demo.** Every protocol was committed to git *before* the test data were loaded.
   Confidence intervals are per machine, and the whole benchmark was re-run from a clean clone with every number
   reproduced ([REPRO.md](https://github.com/juliuspani/rotorscope/blob/main/REPRO.md)).
@@ -71,7 +71,7 @@ Each line comes from [BENCHMARK.md](https://github.com/juliuspani/rotorscope/blo
 |---|---|---|
 | False alarms on healthy bearings (Ottawa, 15 machines, α = 5 %, Mahalanobis detector) | **2.7 %** [0.0; 29.2], compatible with the promise | [BENCHMARK](https://github.com/juliuspani/rotorscope/blob/main/BENCHMARK.md#regla-vigente-con-el-ic-de-protocol_v9-falsas-alarmas) |
 | A new machine with only 8 s of healthy data (Ottawa) | **0/15** false alarms, CI [0.0; 21.8] % | [BENCHMARK](https://github.com/juliuspani/rotorscope/blob/main/BENCHMARK.md#cuántos-datos-sanos-necesita-una-máquina-nueva-paso-9) |
-| Does it see the fault? (Ottawa, Mahalanobis detector) | the "faulty" state in **15/15** bearings | [BENCHMARK](https://github.com/juliuspani/rotorscope/blob/main/BENCHMARK.md#intra-unidad-escenario-i-calibrado-con-el-mismo-rodamiento-sano) |
+| Does it see the fault? (Ottawa, Mahalanobis detector) | the “faulty” state in **15/15** bearings | [BENCHMARK](https://github.com/juliuspani/rotorscope/blob/main/BENCHMARK.md#intra-unidad-escenario-i-calibrado-con-el-mismo-rodamiento-sano) |
 | Early warning (IMS run-to-failure tests, combined RMS + Mahalanobis + envelope detector) | 3 of 4 failing bearings, **79.0 h** and **74.7 h** ahead in the clear cases | [BENCHMARK](https://github.com/juliuspani/rotorscope/blob/main/BENCHMARK.md#ims-ensayos-hasta-el-fallo-paso-5) |
 | Naming the part (Ottawa) | answers for 0.33 [0.13; 0.53] of faults, right in 0.60 [0.00; 0.91] of those | [BENCHMARK](https://github.com/juliuspani/rotorscope/blob/main/BENCHMARK.md#identificación-tipo-de-defecto) |
 | Calibrated on *other* machines (Paderborn) | **fails**: 98.3 % false alarms, so it is not recommended | [BENCHMARK](https://github.com/juliuspani/rotorscope/blob/main/BENCHMARK.md#regla-vigente-con-el-ic-de-protocol_v9-falsas-alarmas) |
@@ -115,8 +115,8 @@ and tests).
 | 2 · different rigs (Paderborn, IMS) | ⚠️ only partly: too few healthy machines for a verdict |
 | 3 · real industrial equipment | ⏳ pending pilots |
 
-**"Meets" cannot be certified yet.** That would take about 40 healthy machines, and the largest public rig has 15. The
-honest verdict is "compatible with the promise".
+**“Meets” cannot be certified yet.** That would take about 40 healthy machines, and the largest public rig has 15. The
+honest verdict is “compatible with the promise”.
 
 **Next (v0.2), postponed until after January 2027;** if resumed, it starts with the XJTU-SY dataset only
 ([DATA_V02.md](https://github.com/juliuspani/rotorscope/blob/main/DATA_V02.md)). The wider plan: a rig with 10 or more healthy machines, shaft speed from the motor current, then industrial pilots

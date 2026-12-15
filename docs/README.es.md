@@ -10,7 +10,7 @@
 
 Rotorscope escucha la vibración de una máquina y responde a esas preguntas **sin vender humo**. Da una alarma con una
 tasa de falsas alarmas declarada y nombra la pieza del rodamiento que falla solo cuando la física lo respalda. Si no,
-dice **"no lo sé"** y explica por qué.
+dice **«no lo sé»** y explica por qué.
 
 <p align="center"><a href="assets/figures/hoja-ensayo-es.svg"><img src="assets/figures/hoja-ensayo-es.png" alt="Hoja de ensayo con cuatro vistas: A, el informe HTML (alarma sí, pieza: no lo sé); B, IMS hasta el fallo, el parecido a la máquina sana cae por debajo del límite de alarma antes del final; C, espectro de envolvente de CWRU OR021 con los picos de la pista exterior (BPFO); D, falsas alarmas prometidas frente a reales en 15 rodamientos sanos de Ottawa" width="100%"></a></p>
 
@@ -18,7 +18,7 @@ dice **"no lo sé"** y explica por qué.
 
 | **2,7 %** | **15/15** | **79,0 h** |
 |---|---|---|
-| falsas alarmas en 15 rodamientos sanos, frente a un 5 % prometido ([comprobar](../BENCHMARK.md#regla-vigente-con-el-ic-de-protocol_v9-falsas-alarmas)) | rodamientos con fallo vistos en estado "fallo", banco de Ottawa ([comprobar](../BENCHMARK.md#intra-unidad-escenario-i-calibrado-con-el-mismo-rodamiento-sano)) | aviso antes del fallo en el ensayo hasta el fallo más claro, IMS ([comprobar](../BENCHMARK.md#ims-ensayos-hasta-el-fallo-paso-5)) |
+| falsas alarmas en 15 rodamientos sanos, frente a un 5 % prometido ([comprobar](../BENCHMARK.md#regla-vigente-con-el-ic-de-protocol_v9-falsas-alarmas)) | rodamientos con fallo vistos en estado «fallo», banco de Ottawa ([comprobar](../BENCHMARK.md#intra-unidad-escenario-i-calibrado-con-el-mismo-rodamiento-sano)) | aviso antes del fallo en el ensayo hasta el fallo más claro, IMS ([comprobar](../BENCHMARK.md#ims-ensayos-hasta-el-fallo-paso-5)) |
 
 ## Pruébalo en 1 minuto
 
@@ -37,7 +37,7 @@ rotorscope diagnose ottawa_I_1_2_2s.npy -b base --fs 42000 --rpm 1819 --load 400
 alt="Grabación de terminal: fit-baseline sugiere --detector rms; diagnose da alarma y se abstiene sobre la pieza"></p>
 
 Lo que deberías ver: `fit-baseline` avisa de que el detector por defecto no puede dar alarma con tan pocos datos
-sanos y sugiere `--detector rms`; después, `diagnose` da **alarma** y contesta **"no lo sé"** ("I don't know") sobre la
+sanos y sugiere `--detector rms`; después, `diagnose` da **alarma** y contesta **«no lo sé»** («I don't know») sobre la
 pieza, con sus motivos. La terminal está en inglés; `--lang es` traduce el informe HTML:
 
 ```text
@@ -59,7 +59,7 @@ hay más ejemplos en [examples/](../examples).
   característicos de un defecto en la pista exterior, la pista interior, los elementos rodantes y la jaula) destacan
   en el espectro de envolvente (el espectro de los golpes, no de la vibración en bruto), y solo con una geometría de
   rodamiento que tenga una fuente citada.
-- 🤷 **Abstención honesta.** Si la evidencia es débil, dice "no lo sé" y da el motivo.
+- 🤷 **Abstención honesta.** Si la evidencia es débil, dice «no lo sé» y da el motivo.
 - 🧪 **Probado como un estudio, no como una demo.** Cada protocolo se guardó en git *antes* de cargar los datos de
   test. Los intervalos de confianza son por máquina, y el benchmark entero se repitió desde un clon limpio con todas
   las cifras iguales ([REPRO.md](../REPRO.md)).
@@ -73,7 +73,7 @@ corchetes son intervalos de confianza del 95 % calculados por máquina.
 |---|---|---|
 | Falsas alarmas en rodamientos sanos (Ottawa, 15 máquinas, α = 5 %, detector Mahalanobis) | **2,7 %** [0,0; 29,2], compatible con lo prometido | [BENCHMARK](../BENCHMARK.md#regla-vigente-con-el-ic-de-protocol_v9-falsas-alarmas) |
 | Una máquina nueva con solo 8 s de datos sanos (Ottawa) | **0/15** falsas alarmas, IC [0,0; 21,8] % | [BENCHMARK](../BENCHMARK.md#cuántos-datos-sanos-necesita-una-máquina-nueva-paso-9) |
-| ¿Ve el fallo? (Ottawa, detector Mahalanobis) | el estado "fallo" en **15/15** rodamientos | [BENCHMARK](../BENCHMARK.md#intra-unidad-escenario-i-calibrado-con-el-mismo-rodamiento-sano) |
+| ¿Ve el fallo? (Ottawa, detector Mahalanobis) | el estado «fallo» en **15/15** rodamientos | [BENCHMARK](../BENCHMARK.md#intra-unidad-escenario-i-calibrado-con-el-mismo-rodamiento-sano) |
 | Aviso anticipado (IMS, ensayos hasta el fallo, detector combinado RMS + Mahalanobis + envolvente) | 3 de 4 rodamientos que fallan, con **79,0 h** y **74,7 h** de antelación en los casos claros | [BENCHMARK](../BENCHMARK.md#ims-ensayos-hasta-el-fallo-paso-5) |
 | Nombrar la pieza (Ottawa) | contesta en 0,33 [0,13; 0,53] de los fallos y acierta en 0,60 [0,00; 0,91] de esos | [BENCHMARK](../BENCHMARK.md#identificación-tipo-de-defecto) |
 | Calibrado con *otras* máquinas (Paderborn) | **falla**: 98,3 % de falsas alarmas, así que no se recomienda | [BENCHMARK](../BENCHMARK.md#regla-vigente-con-el-ic-de-protocol_v9-falsas-alarmas) |
@@ -118,8 +118,8 @@ documentación, empaquetado y tests).
 | 2 · bancos distintos (Paderborn, IMS) | ⚠️ solo en parte: pocas máquinas sanas para un veredicto |
 | 3 · equipos industriales reales | ⏳ pendiente de pilotos |
 
-**Todavía no se puede certificar el "cumple".** Harían falta unas 40 máquinas sanas, y el mayor banco público tiene 15.
-El veredicto honesto es "compatible con lo prometido".
+**Todavía no se puede certificar el «cumple».** Harían falta unas 40 máquinas sanas, y el mayor banco público tiene 15.
+El veredicto honesto es «compatible con lo prometido».
 
 **Lo siguiente (v0.2), aplazado hasta después de enero de 2027;** si se retoma, empieza solo con el conjunto
 XJTU-SY ([DATA_V02.md](../DATA_V02.md)). El plan más amplio: un banco con 10 o más máquinas sanas y la velocidad del eje a partir de la corriente del
