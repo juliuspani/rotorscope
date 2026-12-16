@@ -106,8 +106,7 @@ step, is in [REPRO.md](https://github.com/juliuspani/rotorscope/blob/main/REPRO.
 
 ## Status
 
-**v0.1.1**, the final version of this stage, feature-frozen: only fixes (errors, messages, documentation, packaging
-and tests).
+**v0.1.1**, the final version. The project is closed: no new versions are planned.
 
 | validation level | status |
 |---|---|
@@ -118,7 +117,7 @@ and tests).
 **“Meets” cannot be certified yet.** That would take about 40 healthy machines, and the largest public rig has 15. The
 honest verdict is “compatible with the promise”.
 
-**Next (v0.2), postponed until after January 2027;** if resumed, it starts with the XJTU-SY dataset only
+**No v0.2 is planned.** For anyone who continues the work, the next step would be the XJTU-SY dataset only
 ([DATA_V02.md](https://github.com/juliuspani/rotorscope/blob/main/DATA_V02.md)). The wider plan: a rig with 10 or more healthy machines, shaft speed from the motor current, then industrial pilots
 and drones (the drone datasets are [audit-only for now](https://github.com/juliuspani/rotorscope/blob/main/DATA_DRONES.md)).
 

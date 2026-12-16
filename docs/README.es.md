@@ -109,8 +109,7 @@ está en [REPRO.md](../REPRO.md) (en inglés).
 
 ## Estado
 
-**v0.1.1**, la versión final de esta etapa, con las funciones congeladas: solo correcciones (de errores, mensajes,
-documentación, empaquetado y tests).
+**v0.1.1**, la versión final. El proyecto está cerrado: no hay previstas versiones nuevas.
 
 | nivel de validación | estado |
 |---|---|
@@ -121,7 +120,7 @@ documentación, empaquetado y tests).
 **Todavía no se puede certificar el «cumple».** Harían falta unas 40 máquinas sanas, y el mayor banco público tiene 15.
 El veredicto honesto es «compatible con lo prometido».
 
-**Lo siguiente (v0.2), aplazado hasta después de enero de 2027;** si se retoma, empieza solo con el conjunto
+**No hay prevista una v0.2.** Para quien quiera continuar el trabajo, el siguiente paso sería solo el conjunto
 XJTU-SY ([DATA_V02.md](../DATA_V02.md)). El plan más amplio: un banco con 10 o más máquinas sanas y la velocidad del eje a partir de la corriente del
 motor. Después, pilotos industriales y drones (los conjuntos de datos de drones solo están [auditados por
 ahora](../DATA_DRONES.md)).
